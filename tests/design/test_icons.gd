@@ -1,15 +1,19 @@
 extends "res://tests/unit_test.gd"
 ## Every icon of ARCHITECTURE section 7 exists, builds real shapes that stay
 ## inside their square at small and large sizes, and draws without error in
-## the button colors of both skins, as a direct draw, a texture and an
+## the button colors of all five skins, as a direct draw, a texture and an
 ## IconView.
 
 const CONTRACT: Array[StringName] = [
 	&"undo", &"erase", &"mode_place", &"mode_cross_out", &"hint", &"pause",
 	&"play", &"settings", &"back", &"close", &"check", &"lock", &"coffee",
+	&"trophy", &"calendar", &"flame", &"star", &"medal", &"next",
 ]
 const SIDES: Array[float] = [10.0, 20.0, 24.0, 48.0, 96.0, 512.0]
-const SKIN_PATHS: Array[String] = ["res://src/skins/pop_light.tres", "res://src/skins/pop_dark.tres"]
+const SKIN_PATHS: Array[String] = [
+	"res://src/skins/pop_light.tres", "res://src/skins/pop_dark.tres", "res://src/skins/pop_mint.tres",
+	"res://src/skins/pop_grape.tres", "res://src/skins/pop_ocean.tres",
+]
 
 
 func _skins() -> Array[GameSkin]:
@@ -20,7 +24,7 @@ func _skins() -> Array[GameSkin]:
 
 
 func test_icon_list_matches_the_contract() -> void:
-	assert_eq(Icons.ALL.size(), CONTRACT.size(), "thirteen icons")
+	assert_eq(Icons.ALL.size(), CONTRACT.size(), "nineteen icons")
 	for icon: StringName in CONTRACT:
 		assert_true(Icons.has_icon(icon), "has %s" % icon)
 
@@ -133,3 +137,43 @@ func _area(points: PackedVector2Array) -> float:
 		var b: Vector2 = points[(i + 1) % points.size()]
 		total += a.x * b.y - b.x * a.y
 	return total * 0.5
+
+
+func test_new_icons_have_their_constants() -> void:
+	var names: Dictionary[StringName, StringName] = {
+		Icons.TROPHY: &"trophy", Icons.CALENDAR: &"calendar", Icons.FLAME: &"flame",
+		Icons.STAR: &"star", Icons.MEDAL: &"medal", Icons.NEXT: &"next",
+	}
+	for constant: StringName in names:
+		assert_eq(constant, names[constant], "constant for %s" % names[constant])
+		assert_true(Icons.has_icon(constant), "has %s" % constant)
+
+
+func test_next_is_back_mirrored() -> void:
+	for side: float in [24.0, 96.0]:
+		var rect: Rect2 = Rect2(0.0, 0.0, side, side)
+		var back: Array[PackedVector2Array] = Icons.polygons(Icons.BACK, rect)
+		var next: Array[PackedVector2Array] = Icons.polygons(Icons.NEXT, rect)
+		assert_eq(back.size(), next.size(), "same number of strokes at %d" % side)
+		# The arrowhead tip of BACK is at x 0.24 and of NEXT at x 0.76.
+		var back_left: float = side
+		var next_right: float = 0.0
+		for shape: PackedVector2Array in back:
+			for point: Vector2 in shape:
+				back_left = minf(back_left, point.x)
+		for shape: PackedVector2Array in next:
+			for point: Vector2 in shape:
+				next_right = maxf(next_right, point.x)
+		assert_true(absf((side - next_right) - back_left) < 0.05 * side, "the arrow points the other way at %d" % side)
+
+
+func test_star_is_one_pointed_shape_with_the_tip_up() -> void:
+	var rect: Rect2 = Rect2(0.0, 0.0, 240.0, 240.0)
+	var top: float = 240.0
+	var bottom: float = 0.0
+	for shape: PackedVector2Array in Icons.polygons(Icons.STAR, rect):
+		for point: Vector2 in shape:
+			top = minf(top, point.y)
+			bottom = maxf(bottom, point.y)
+	assert_true(absf(top - 26.0) < 1.0, "the tip is 2.6 units from the top, at %.1f" % top)
+	assert_true(bottom > 200.0 and bottom < 215.0, "two feet near 20.7 units, at %.1f" % bottom)

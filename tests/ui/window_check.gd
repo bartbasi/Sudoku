@@ -56,11 +56,13 @@ func _run() -> void:
 	_skin = load("res://src/skins/pop_light.tres") as GameSkin
 	for window: Shape in _shapes():
 		await _check_play(window)
+		await _check_play(window, true)
 		await _check_title(window)
 		await _check_main_menu(window, false)
 		await _check_main_menu(window, true)
 		await _check_first_launch(window)
 		await _check_pause(window)
+		await _check_pause(window, true)
 		await _check_completion(window)
 		await _check_lists(window)
 		await _check_dialog(window)
@@ -226,12 +228,17 @@ func _settle(screen: Control) -> void:
 
 # The play screen ---------------------------------------------------------------------
 
-func _check_play(window: Shape) -> void:
+func _check_play(window: Shape, daily: bool = false) -> void:
 	_new_app(window)
-	_app.start_new_puzzle(Levels.MEDIUM)
+	if daily:
+		# The longest daily sticker, "Daily Beginner", at the narrowest band (11.7).
+		_app.date_source = func() -> String: return "2026-12-02"
+		_app.start_daily("2026-11-20", Levels.BEGINNER)
+	else:
+		_app.start_new_puzzle(Levels.MEDIUM)
 	_app.session.add_time(3725.0)
 	var screen: Control = await _fit(window)
-	var where: String = "%s, play" % window.label
+	var where: String = "%s, play%s" % [window.label, " (daily)" if daily else ""]
 	var area: PlayArea = screen.get(&"play_area") as PlayArea
 	var hud: PlayHud = screen.get(&"hud") as PlayHud
 	hud.refresh()
@@ -330,16 +337,24 @@ func _check_main_menu(window: Shape, with_puzzle: bool) -> void:
 	var where: String = "%s, main menu%s" % [window.label, " with Continue" if with_puzzle else ""]
 	var about: Button = screen.get(&"about_button") as Button
 	var coffee: Button = screen.get(&"coffee_button") as Button
-	_check_buttons([screen.get(&"continue_button"), screen.get(&"new_button"), screen.get(&"lessons_button"), screen.get(&"stats_button"), screen.get(&"settings_button"), about, coffee], window.safe, where)
-	var stats: Button = screen.get(&"stats_button") as Button
+	var new_puzzle: Button = screen.get(&"new_button") as Button
+	var daily: Button = screen.get(&"daily_button") as Button
+	var scores: Button = screen.get(&"scores_button") as Button
 	var lessons: Button = screen.get(&"lessons_button") as Button
 	var settings: Button = screen.get(&"settings_button") as Button
-	_ok(absf(_rect(lessons).position.y - _rect(stats).position.y) <= SLACK and absf(_rect(settings).position.y - _rect(about).position.y) <= SLACK, "%s: Lessons and Stats share a row, Settings and About the next" % where)
-	_ok(_rect(about).position.y > _rect(stats).end.y and _rect(settings).position.x < _rect(about).position.x, "%s: Settings and About under Lessons and Stats, About at the right" % where)
+	_check_buttons([screen.get(&"continue_button"), new_puzzle, daily, lessons, scores, settings, about, coffee], window.safe, where)
+	_ok(absf(_rect(new_puzzle).position.y - _rect(daily).position.y) <= SLACK and absf(_rect(lessons).position.y - _rect(scores).position.y) <= SLACK and absf(_rect(settings).position.y - _rect(about).position.y) <= SLACK, "%s: New puzzle and Daily, Lessons and Scores, Settings and About share a row each" % where)
+	_ok(_rect(lessons).position.y > _rect(new_puzzle).end.y and _rect(settings).position.y > _rect(lessons).end.y, "%s: three rows, New puzzle then Lessons then Settings" % where)
+	_ok(_rect(new_puzzle).position.x < _rect(daily).position.x and _rect(lessons).position.x < _rect(scores).position.x and _rect(settings).position.x < _rect(about).position.x, "%s: Daily, Scores and About at the right" % where)
+	var continue_button: Button = screen.get(&"continue_button") as Button
+	if with_puzzle:
+		_ok(continue_button.theme_type_variation == ThemeFactory.BUTTON_PRIMARY and new_puzzle.theme_type_variation == ThemeFactory.BUTTON_HALF, "%s: Continue is the primary button" % where)
+	else:
+		_ok(new_puzzle.theme_type_variation == ThemeFactory.BUTTON_HALF_PRIMARY, "%s: New puzzle is the primary button" % where)
 	var content_end: float = window.safe.grow(-_skin.page_margin).end.x
-	for button: Button in [stats, about]:
+	for button: Button in [daily, scores, about]:
 		_ok(_rect(button).end.x <= content_end + SLACK, "%s: %s ends at %.0f inside the content box %.0f" % [where, button.name, _rect(button).end.x, content_end])
-	for button: Button in [lessons, stats, settings, about]:
+	for button: Button in [new_puzzle, daily, lessons, scores, settings, about]:
 		_ok(button.get_combined_minimum_size().x <= _rect(button).size.x + SLACK, "%s: %s %.0f wide holds its label (needs %.0f)" % [where, button.name, _rect(button).size.x, button.get_combined_minimum_size().x])
 	_check_coffee(coffee, about, screen.find_child("Hero", true, false) as Control, window, where)
 	_check_halves(screen.get(&"halves") as HalvesBox, window, where)
@@ -399,14 +414,18 @@ func _check_first_launch(window: Shape) -> void:
 	_ok(_inside(card, window.safe), "%s: the card %s inside the safe rect" % [where, card])
 
 
-func _check_pause(window: Shape) -> void:
+func _check_pause(window: Shape, daily: bool = false) -> void:
 	_new_app(window)
-	_app.start_new_puzzle(Levels.HARD)
+	if daily:
+		_app.date_source = func() -> String: return "2026-12-02"
+		_app.start_daily("2026-11-20", Levels.BEGINNER)
+	else:
+		_app.start_new_puzzle(Levels.HARD)
 	var screen: Control = await _fit(window)
 	screen.call(&"show_pause")
 	await _settle(screen)
 	var pause: PauseMenu = screen.get(&"pause_menu") as PauseMenu
-	var where: String = "%s, pause menu" % window.label
+	var where: String = "%s, pause menu%s" % [window.label, " (daily)" if daily else ""]
 	_check_buttons([pause.resume_button, pause.settings_button, pause.menu_button, pause.about_button, pause.coffee_button], window.safe, where)
 	_ok(_rect(pause.about_button).position.y > _rect(pause.menu_button).end.y, "%s: About under Menu" % where)
 	_check_coffee(pause.coffee_button, pause.about_button, pause.time_label, window, where)
@@ -424,6 +443,10 @@ func _completion_result() -> CompletionResult:
 	result.final_score = 1400
 	result.hints_used = 5
 	result.new_best = Stats.NEW_BEST_TIME | Stats.NEW_BEST_SCORE
+	result.rank = 3
+	result.daily_date = "2026-12-02"
+	result.streak = 4
+	result.new_trophies = [&"speedy", &"streak_3", &"solved_10", &"graduate"]
 	return result
 
 
@@ -444,7 +467,7 @@ func _check_completion(window: Shape) -> void:
 	_ok(shown.end.y <= _rect(play_again).position.y + SLACK, "%s: the receipt sits above the buttons" % where)
 	var content: Rect2 = window.safe.grow(-_skin.page_margin)
 	_ok(_touch(coffee).end.y >= content.end.y - 1.0, "%s: Buy me a coffee is pinned at the bottom, the buttons right above it" % where)
-	var receipt: Control = screen.find_child("Receipt", true, false) as Control
+	var receipt: Control = screen.find_child("ReceiptBody", true, false) as Control
 	if window.expected == Layout.Arrangement.SIDE:
 		_ok(scroll.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_AUTO, "%s: the receipt scrolls side by side" % where)
 	elif scroll.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_DISABLED:
@@ -468,6 +491,50 @@ func _check_completion(window: Shape) -> void:
 	for pair: Array in [["SOLVED!", solved_face], ["level sticker", level_face]]:
 		_ok(not _overlap(pair[1] as Rect2, shown), "%s: the %s %s stays off the receipt %s" % [where, pair[0], pair[1], shown])
 		_ok(_inside(pair[1] as Rect2, window.safe), "%s: the %s %s inside the safe rect" % [where, pair[0], pair[1]])
+	_check_completion_v11(screen, window, where, shown)
+
+
+## The 1.1 completion screen (11.6) with every new line and four new trophies,
+## the tallest it gets: three stickers and "And 1 more". The lines and the
+## stickers are in the scrolling receipt; stickers that show sit inside the
+## safe rect and never overlap each other or the buttons; the confetti runs,
+## takes no tap and does not start again when the window changes.
+func _check_completion_v11(screen: Control, window: Shape, where: String, shown: Rect2) -> void:
+	for line: StringName in [&"rank_value", &"daily_value", &"streak_value"]:
+		_ok(screen.get(line) != null, "%s: the %s line is there" % [where, line])
+	var medal: Control = screen.get(&"rank_medal") as Control
+	_ok(medal != null and absf(medal.size.x - UiSizes.MEDAL) <= SLACK and absf(medal.size.y - UiSizes.MEDAL) <= SLACK, "%s: the medal is 24 by 24" % where)
+	var stickers: Array = screen.get(&"trophy_stickers")
+	_ok(stickers.size() == 3 and screen.get(&"more_sticker") != null, "%s: three trophy stickers and the more sticker" % where)
+	var scroll: ScrollContainer = screen.get(&"receipt_scroll") as ScrollContainer
+	var scrolls: bool = scroll.vertical_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED and scroll.get_v_scroll_bar().max_value > scroll.get_v_scroll_bar().page + 0.5
+	var buttons: Rect2 = _rect(screen.get(&"play_again_button") as Control)
+	var faces: Array[Rect2] = []
+	var items: Array = stickers.duplicate()
+	items.append(screen.get(&"more_sticker"))
+	for item: Variant in items:
+		var face: Rect2 = _tilted((item as Control).get_node(^"Face") as Control)
+		faces.append(face)
+		_ok(face.position.x >= shown.position.x - SLACK and face.end.x <= shown.end.x + SLACK, "%s: the sticker %s inside the receipt column %s sideways" % [where, face, shown])
+		for other: Rect2 in faces:
+			if other != face:
+				_ok(not _overlap(face, other), "%s: trophy stickers %s and %s overlap" % [where, face, other])
+		if not scrolls:
+			_ok(_inside(face, window.safe), "%s: the sticker %s inside the safe rect" % [where, face])
+			_ok(face.end.y <= buttons.position.y + SLACK, "%s: the sticker %s above the buttons" % [where, face])
+	for sticker: Variant in stickers:
+		var label: Label = (sticker as Control).find_children("*", "Label", true, false)[0] as Label
+		_ok(label.get_line_count() <= 2, "%s: a trophy sticker wraps to two lines at most, has %d" % [where, label.get_line_count()])
+	var confetti: Confetti = screen.get(&"confetti") as Confetti
+	_ok(confetti.mouse_filter == Control.MOUSE_FILTER_IGNORE and confetti.focus_mode == Control.FOCUS_NONE, "%s: the confetti takes no tap" % where)
+	_ok(screen.get_child(screen.get_child_count() - 1) == confetti, "%s: the confetti is the last child" % where)
+	_ok(_rect(confetti) == _rect(screen), "%s: the confetti covers the screen" % where)
+	_ok(confetti.is_running(), "%s: the confetti was thrown when the screen opened" % where)
+	for i: int in 40:
+		confetti.advance(0.1)
+	_ok(not confetti.is_running(), "%s: the confetti ends by itself" % where)
+	_app.apply_window(window.safe)
+	_ok(not confetti.is_running(), "%s: a change of window does not throw it again" % where)
 
 
 ## Level select, stats and settings: one scrolling column with the title row
@@ -490,11 +557,43 @@ func _check_lists(window: Shape) -> void:
 			var list: Control = scroll.get_child(0) as Control
 			_ok(list.size.x <= rect.size.x + SLACK, "%s: the list %.0f is no wider than its scroll %.0f" % [where, list.size.x, rect.size.x])
 		if screen_id == AppService.SETTINGS:
+			await _check_settings_skins(screen, where)
 			await _check_settings_end(screen, window, where)
 		var back: Control = screen.find_child("Back", true, false) as Control
 		_ok(back != null and _inside(_rect(back), window.safe), "%s: the title row's Back inside the safe rect" % where)
 		if back != null:
 			_ok(_rect(back).size.y >= Layout.TOUCH_MIN - SLACK and _rect(back).size.x >= Layout.TOUCH_MIN - SLACK, "%s: Back is 48 by 48" % where)
+
+
+## Settings (11.10): the five skin cards in two columns, 120 dp tall at least,
+## Ocean alone at the left under Light and Mint; each inside the list and
+## 48 dp or more across. The Light candidates row sits between Show
+## candidates and Auto Cross, inside the list.
+func _check_settings_skins(screen: Control, where: String) -> void:
+	var scroll: ScrollContainer = _first_scroll(screen)
+	var grid: Control = screen.find_child("Skins", true, false) as Control
+	scroll.scroll_vertical = int(grid.get_global_rect().position.y - scroll.get_global_rect().position.y) + scroll.scroll_vertical - 40
+	await _settle(screen)
+	var cards: Array[Rect2] = []
+	for id: StringName in Settings.SKIN_IDS:
+		var button: Control = (screen.get(&"skin_buttons") as Dictionary)[id] as Control
+		var card: Rect2 = _rect(button)
+		cards.append(card)
+		_ok(card.size.y >= UiSizes.SKIN_OPTION_H - SLACK and card.size.x >= Layout.TOUCH_MIN, "%s: the %s card %s is at least 120 tall and 48 wide" % [where, id, card.size])
+		_ok(card.position.x >= _rect(scroll).position.x - SLACK and card.end.x <= _rect(scroll).end.x + SLACK, "%s: the %s card %s inside the list %s sideways" % [where, id, card, _rect(scroll)])
+	_ok(absf(cards[0].position.y - cards[1].position.y) <= SLACK and cards[1].position.x > cards[0].end.x, "%s: Light and Dark in one row" % where)
+	_ok(absf(cards[2].position.y - cards[3].position.y) <= SLACK and cards[2].position.y >= cards[0].end.y, "%s: Mint and Grape in the next row" % where)
+	_ok(cards[4].position.y >= cards[2].end.y and absf(cards[4].position.x - cards[0].position.x) <= SLACK, "%s: Ocean alone at the left of the third row" % where)
+	for i: int in cards.size():
+		for j: int in range(i + 1, cards.size()):
+			_ok(not _overlap(cards[i], cards[j]), "%s: skin cards %d and %d overlap" % [where, i, j])
+	scroll.scroll_vertical = 0
+	var faint: Control = screen.find_child("LightCandidates", true, false) as Control
+	var show_row: Control = screen.find_child("ShowCandidates", true, false) as Control
+	var auto_row: Control = screen.find_child("AutoCross", true, false) as Control
+	await _settle(screen)
+	_ok(show_row.get_index() + 1 == faint.get_index() and faint.get_index() + 1 == auto_row.get_index(), "%s: Light candidates between Show candidates and Auto Cross" % where)
+	_ok(_rect(faint).end.x <= _rect(scroll).end.x + SLACK and _rect(faint).position.x >= _rect(scroll).position.x - SLACK, "%s: the Light candidates row inside the list" % where)
 
 
 ## Settings ends with Reset stats, About and Buy me a coffee (GDD 15.7):

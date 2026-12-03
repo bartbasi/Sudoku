@@ -285,7 +285,7 @@ func test_the_order_on_each_screen_ends_with_about_then_coffee() -> void:
 	app.goto(AppService.MAIN_MENU)
 	var menu: Control = app.current_screen_node()
 	var reading: Array[Button] = []
-	for row: Node in (menu.get(&"new_button") as Button).get_parent().get_children():
+	for row: Node in (menu.get(&"continue_button") as Button).get_parent().get_children():
 		if row is Button:
 			reading.append(row as Button)
 		for child: Node in row.get_children():
@@ -294,7 +294,7 @@ func test_the_order_on_each_screen_ends_with_about_then_coffee() -> void:
 	var names: PackedStringArray = PackedStringArray()
 	for button: Button in reading:
 		names.append(button.name)
-	assert_eq(names, PackedStringArray(["Continue", "NewPuzzle", "Lessons", "Stats", "Settings", "About"]), "the main menu in GDD 15.7 reading order")
+	assert_eq(names, PackedStringArray(["Continue", "NewPuzzle", "Daily", "Lessons", "Scores", "Settings", "About"]), "the main menu in GDD 21.1 reading order")
 	assert_eq((menu.get(&"coffee_touch") as Control).get_index(), (menu.get(&"coffee_touch") as Control).get_parent().get_child_count() - 1, "Buy me a coffee last")
 	_free_all([app])
 

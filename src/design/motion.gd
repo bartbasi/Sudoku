@@ -38,6 +38,11 @@ const LESSON_PULSE: float = 1.200
 const MAKING_DELAY: float = 0.300
 const MAKING_MIN: float = 0.400
 const MAKING_LOOP: float = 0.900
+const GROUP_FLASH: float = 0.140
+const GROUP_STAGGER: float = 0.014
+const TROPHY_IN: float = 0.200
+const TROPHY_STAGGER: float = 0.120
+const CONFETTI: float = 2.200
 
 ## Details given in the "What moves" column of the same table.
 const SCRIM_IN: float = 0.150 ## The scrim fades in over this while a dialog appears.
@@ -46,8 +51,8 @@ const DIALOG_FROM_SCALE: float = 0.9 ## A dialog card scales from this to 1.
 const MAKING_ROCK_DEG: float = 4.0 ## The making a puzzle hero rocks this many degrees either side.
 
 ## Transition and ease per constant: x is the Tween.TransitionType, y the
-## Tween.EaseType. COMPLETE_STAGGER, MAKING_DELAY and MAKING_MIN are waits and
-## have none.
+## Tween.EaseType. COMPLETE_STAGGER, MAKING_DELAY, MAKING_MIN, GROUP_STAGGER,
+## TROPHY_STAGGER and CONFETTI are waits or run on their own curves, and have none.
 const CURVES: Dictionary[StringName, Vector2i] = {
 	&"PRESS_DOWN": Vector2i(Tween.TRANS_QUAD, Tween.EASE_OUT),
 	&"PRESS_UP": Vector2i(Tween.TRANS_BACK, Tween.EASE_OUT),
@@ -77,12 +82,17 @@ const CURVES: Dictionary[StringName, Vector2i] = {
 	&"PRAISE_IN": Vector2i(Tween.TRANS_QUART, Tween.EASE_OUT),
 	&"LESSON_PULSE": Vector2i(Tween.TRANS_SINE, Tween.EASE_IN_OUT),
 	&"MAKING_LOOP": Vector2i(Tween.TRANS_SINE, Tween.EASE_IN_OUT),
+	&"GROUP_FLASH": Vector2i(Tween.TRANS_SINE, Tween.EASE_IN_OUT),
+	&"TROPHY_IN": Vector2i(Tween.TRANS_BACK, Tween.EASE_OUT),
 }
 
 const _META_PRESS: StringName = &"_motion_press"
 const _META_SHOW: StringName = &"_motion_show"
 const _META_EFFECTS: StringName = &"_motion_effects"
 const _META_ROCK: StringName = &"_motion_rock"
+## Running GROUP flashes are stored under this plus the cell, apart from the
+## cell's other effect.
+const _GROUP_KEY_BASE: int = 1000
 
 ## Styles a press animates: the raised looks only. A held button already
 ## shows its theme's pressed look.
@@ -103,6 +113,8 @@ static func ease_of(constant: StringName) -> Tween.EaseType:
 ## Duration of a board effect, its stagger delay not included.
 static func effect_duration(kind: int) -> float:
 	match kind:
+		CellEffect.Kind.GROUP:
+			return GROUP_FLASH
 		CellEffect.Kind.PLACE:
 			return PLACE
 		CellEffect.Kind.ERASE:
@@ -246,25 +258,44 @@ static func rock(node: CanvasItem) -> Tween:
 	return tween
 
 
+## Seconds an effect waits after the call before its progress starts: the
+## COMPLETE wave waits COMPLETE_STAGGER per step of row plus column, and a
+## GROUP flash waits PLACE (so the placed digit has landed) plus
+## GROUP_STAGGER times effect.step. Zero for the other kinds.
+static func effect_delay(effect: CellEffect) -> float:
+	if effect.kind == CellEffect.Kind.COMPLETE:
+		return COMPLETE_STAGGER * float(effect.cell / 9 + effect.cell % 9)
+	if effect.kind == CellEffect.Kind.GROUP:
+		return PLACE + GROUP_STAGGER * float(effect.step)
+	return 0.0
+
+
 ## Drives effect.progress from 0 to 1 with the effect's duration and easing,
 ## and calls on_step() (no arguments) after every change so the caller can
 ## redraw its effects layer. COMPLETE waits COMPLETE_STAGGER for every step
 ## of row plus column first. progress is eased: PLACE uses BACK, so it runs
-## a little past 1 before settling on 1. A new effect on the same cell
-## finishes the running one at once.
+## a little past 1 before settling on 1. GROUP waits effect_delay(): PLACE
+## plus GROUP_STAGGER per effect.step. A new effect on the same cell finishes
+## the running one at once (a GROUP flash only another GROUP flash; any other
+## effect also finishes the cell's flash).
 static func effect_tween(owner: Node, effect: CellEffect, on_step: Callable) -> Tween:
 	var running: Dictionary = owner.get_meta(_META_EFFECTS, {}) as Dictionary
-	var old: Tween = running.get(effect.cell, null) as Tween
-	if old != null and old.is_valid():
-		_finish_tween(old)
+	# A GROUP flash runs beside the cell's PLACE effect (it starts after it),
+	# so it has its own slot; any other effect ends both of the cell's.
+	var key: int = _effect_key(effect)
+	var keys: Array[int] = [key]
+	if effect.kind != CellEffect.Kind.GROUP:
+		keys.append(_GROUP_KEY_BASE + effect.cell)
+	for old_key: int in keys:
+		var old: Tween = running.get(old_key, null) as Tween
+		if old != null and old.is_valid():
+			_finish_tween(old)
 	var curve: StringName = _effect_curve(effect.kind)
 	var tween: Tween = _tween_for(owner)
 	effect.progress = 0.0
-	if effect.kind == CellEffect.Kind.COMPLETE:
-		# Row plus column of the cell (cell = row * 9 + col).
-		var steps: int = effect.cell / 9 + effect.cell % 9
-		if steps > 0:
-			tween.tween_interval(COMPLETE_STAGGER * float(steps))
+	var delay: float = effect_delay(effect)
+	if delay > 0.0:
+		tween.tween_interval(delay)
 	# Weak references to owner, so no lambda captures a node that may be freed
 	# while its SceneTree tween still runs. Once owner is gone, on_step is not
 	# called: it redraws owner's layer.
@@ -274,7 +305,7 @@ static func effect_tween(owner: Node, effect: CellEffect, on_step: Callable) -> 
 		if owner_ref.get_ref() != null and on_step.is_valid():
 			on_step.call()
 	tween.tween_method(step, 0.0, 1.0, effect_duration(effect.kind)).set_trans(trans(curve)).set_ease(ease_of(curve))
-	running[effect.cell] = tween
+	running[key] = tween
 	owner.set_meta(_META_EFFECTS, running)
 	# A weak reference, so the tween does not keep itself alive through its
 	# own signal.
@@ -283,13 +314,19 @@ static func effect_tween(owner: Node, effect: CellEffect, on_step: Callable) -> 
 		var target: Node = owner_ref.get_ref() as Node
 		if target != null and target.has_meta(_META_EFFECTS):
 			var now: Dictionary = target.get_meta(_META_EFFECTS) as Dictionary
-			if now.get(effect.cell, null) == mine.get_ref():
-				now.erase(effect.cell))
+			if now.get(key, null) == mine.get_ref():
+				now.erase(key))
 	return tween
+
+
+static func _effect_key(effect: CellEffect) -> int:
+	return _GROUP_KEY_BASE + effect.cell if effect.kind == CellEffect.Kind.GROUP else effect.cell
 
 
 static func _effect_curve(kind: int) -> StringName:
 	match kind:
+		CellEffect.Kind.GROUP:
+			return &"GROUP_FLASH"
 		CellEffect.Kind.PLACE:
 			return &"PLACE"
 		CellEffect.Kind.ERASE:

@@ -3,7 +3,7 @@ extends RefCounted
 ## The player's settings (GDD 14).
 
 ## The built-in skins (CLAUDE.md: Pop light, the default, and Pop dark).
-const SKIN_IDS: Array[StringName] = [&"pop_light", &"pop_dark"]
+const SKIN_IDS: Array[StringName] = [&"pop_light", &"pop_dark", &"pop_mint", &"pop_grape", &"pop_ocean"]
 const DEFAULT_SKIN_ID := &"pop_light"
 
 var sound: bool = true
@@ -14,6 +14,8 @@ var first_launch_answered: bool = false
 var last_level: int = Levels.EASY
 ## False hides the candidate ring on the play screen (GDD Show candidates).
 var show_candidates: bool = true
+## True draws crossed candidates faint instead of struck through (ARCHITECTURE 17.10).
+var faint_candidates: bool = false
 
 
 func to_dict() -> Dictionary:
@@ -24,6 +26,7 @@ func to_dict() -> Dictionary:
 		"first_launch_answered": first_launch_answered,
 		"last_level": last_level,
 		"show_candidates": show_candidates,
+		"faint_candidates": faint_candidates,
 	}
 
 
@@ -50,6 +53,9 @@ static func from_dict(data: Variant) -> Settings:
 	var show_value: Variant = dict.get("show_candidates")
 	if typeof(show_value) == TYPE_BOOL:
 		settings.show_candidates = show_value
+	var faint_value: Variant = dict.get("faint_candidates")
+	if typeof(faint_value) == TYPE_BOOL:
+		settings.faint_candidates = faint_value
 	return settings
 
 

@@ -1,7 +1,8 @@
 extends UiScreen
-## Settings (GDD 4.5, 5.2, 13.2, 14 and 15.7, DESIGN_SYSTEM.md 7.11): Sound,
-## Show candidates and Auto Cross with their one line each, the skin picker
-## (Pop light and Pop dark), Reset Stats with its confirmation, then About
+## Settings (GDD 4.5, 4.6, 5.2, 13.2, 14, 15.7 and 21.6, DESIGN_SYSTEM.md 7.11
+## and 11.10): Sound, Show candidates, Light candidates and Auto Cross with
+## their one line each, the skin picker (the five built in skins, two
+## columns), Reset Stats with its confirmation, then About
 ## and, last, the smaller Buy me a coffee button. Opens from the main menu
 ## and from the pause menu; Back returns to where it came from. About opens
 ## over this screen and Back there comes back here. Buy me a coffee hands
@@ -11,10 +12,12 @@ extends UiScreen
 
 const SHOW_CANDIDATES_LINE: String = "Shows the candidate ring in empty cells. Off, every tap places a digit. Your marks stay."
 const AUTO_CROSS_LINE: String = "Crosses out ring digits the board rules out. Your marks stay."
-const RESET_TEXT: String = "Reset all stats? This cannot be undone."
+const LIGHT_CANDIDATES_LINE: String = "Draws the candidate ring in light grey, so the big digits stand out. Your marks stay."
+const RESET_TEXT: String = "Reset all stats and scores? This cannot be undone."
 
 var sound_switch: CheckButton = null
 var show_candidates_switch: CheckButton = null
+var faint_candidates_switch: CheckButton = null
 var auto_cross_switch: CheckButton = null
 var skin_buttons: Dictionary[StringName, Button] = {}
 var reset_button: Button = null
@@ -55,6 +58,16 @@ func build() -> void:
 	show_box.add_child(show_candidates_switch)
 	show_box.add_child(UiKit.label(ThemeFactory.BODY_MUTED, SHOW_CANDIDATES_LINE, true))
 
+	var faint_card: PanelContainer = _row_card()
+	faint_card.name = "LightCandidates"
+	rows.add_child(faint_card)
+	var faint_box: VBoxContainer = UiKit.vbox(0.0)
+	faint_card.add_child(faint_box)
+	faint_candidates_switch = _switch("Light candidates")
+	faint_candidates_switch.toggled.connect(func(on: bool) -> void: app.set_faint_candidates(on))
+	faint_box.add_child(faint_candidates_switch)
+	faint_box.add_child(UiKit.label(ThemeFactory.BODY_MUTED, LIGHT_CANDIDATES_LINE, true))
+
 	var auto_card: PanelContainer = _row_card()
 	auto_card.name = "AutoCross"
 	rows.add_child(auto_card)
@@ -66,7 +79,13 @@ func build() -> void:
 	auto_box.add_child(UiKit.label(ThemeFactory.BODY_MUTED, AUTO_CROSS_LINE, true))
 
 	rows.add_child(UiKit.label(ThemeFactory.CAPTION, "Skin"))
-	var options: HBoxContainer = UiKit.hbox(s.space_m)
+	# Five cards in two columns at every width: Light and Dark, Mint and Grape,
+	# Ocean alone at the left (DESIGN_SYSTEM.md 11.10).
+	var options: GridContainer = GridContainer.new()
+	options.columns = 2
+	options.add_theme_constant_override(&"h_separation", roundi(s.space_s))
+	options.add_theme_constant_override(&"v_separation", roundi(s.space_m))
+	options.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	options.name = "Skins"
 	rows.add_child(options)
 	var group: ButtonGroup = ButtonGroup.new()
@@ -124,6 +143,7 @@ func refresh() -> void:
 		return
 	sound_switch.set_pressed_no_signal(app.settings.sound)
 	show_candidates_switch.set_pressed_no_signal(app.settings.show_candidates)
+	faint_candidates_switch.set_pressed_no_signal(app.settings.faint_candidates)
 	auto_cross_switch.set_pressed_no_signal(app.settings.auto_cross)
 	for id: StringName in skin_buttons:
 		skin_buttons[id].set_pressed_no_signal(id == app.settings.skin_id)

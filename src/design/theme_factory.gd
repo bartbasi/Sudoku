@@ -34,6 +34,7 @@ const CELEBRATE_DISPLAY: StringName = &"CelebrateDisplay"
 const HINT_TAG_LABEL: StringName = &"HintTagLabel"
 const PRIMARY_LABEL: StringName = &"PrimaryLabel"
 const PRIMARY_CAPTION: StringName = &"PrimaryCaption"
+const CELEBRATE_STICKER_LABEL: StringName = &"CelebrateStickerLabel"
 
 # Panels (base PanelContainer, except PAGE and SCRIM: Panel)
 const PAGE: StringName = &"Page"
@@ -48,6 +49,7 @@ const HUD_SCORE: StringName = &"HudScore"
 const STICKER: StringName = &"Sticker"
 const CELEBRATE_STICKER: StringName = &"CelebrateSticker"
 const HINT_TAG: StringName = &"HintTag"
+const CALENDAR_CARD: StringName = &"CalendarCard"
 
 # Controls
 const BUTTON_PRIMARY: StringName = &"ButtonPrimary"
@@ -64,6 +66,15 @@ const SKIN_OPTION: StringName = &"SkinOption"
 const SWITCH: StringName = &"Switch"
 const RULE: StringName = &"Rule"
 const STAT_BAR: StringName = &"StatBar"
+const TAB_BUTTON: StringName = &"TabButton"
+const BUTTON_HALF: StringName = &"ButtonHalf"
+const BUTTON_HALF_PRIMARY: StringName = &"ButtonHalfPrimary"
+const DAY_BUTTON: StringName = &"DayButton"
+const DAY_BUTTON_DONE: StringName = &"DayButtonDone"
+const DAY_BUTTON_ALL: StringName = &"DayButtonAll"
+const BADGE_BUTTON: StringName = &"BadgeButton"
+const PAD_KEY_PLACE_DONE: StringName = &"PadKeyPlaceDone"
+const PAD_KEY_CROSS_DONE: StringName = &"PadKeyCrossDone"
 
 ## Every type variation and the Godot class it is based on.
 const VARIATIONS: Dictionary[StringName, StringName] = {
@@ -82,6 +93,10 @@ const VARIATIONS: Dictionary[StringName, StringName] = {
 	PAD_KEY_CROSS: &"Button", PAD_ACTION: &"Button", MODE_BUTTON: &"Button",
 	LIST_BUTTON: &"Button", SKIN_OPTION: &"Button", SWITCH: &"CheckButton",
 	RULE: &"HSeparator", STAT_BAR: &"ProgressBar",
+	CELEBRATE_STICKER_LABEL: &"Label", CALENDAR_CARD: &"PanelContainer",
+	TAB_BUTTON: &"Button", BUTTON_HALF: &"Button", BUTTON_HALF_PRIMARY: &"Button",
+	DAY_BUTTON: &"Button", DAY_BUTTON_DONE: &"Button", DAY_BUTTON_ALL: &"Button",
+	BADGE_BUTTON: &"Button", PAD_KEY_PLACE_DONE: &"Button", PAD_KEY_CROSS_DONE: &"Button",
 }
 
 # Type roles (DESIGN_SYSTEM.md section 3.2)
@@ -99,6 +114,9 @@ const ROLE_CAPTION: StringName = &"caption"
 const ROLE_PAD_CAPTION: StringName = &"pad_caption"
 const ROLE_HUD_VALUE: StringName = &"hud_value"
 const ROLE_PAD_DIGIT: StringName = &"pad_digit"
+## The remaining count on a pad key (DESIGN_SYSTEM.md 11.7, 11.12). It has no
+## variation: NumberPad draws it through role_font.
+const ROLE_PAD_COUNT: StringName = &"pad_count"
 
 ## Weights (section 3.1) as variation_embolden on the built-in font.
 const SEMIBOLD: float = 0.0
@@ -122,6 +140,7 @@ const ROLES: Dictionary[StringName, Array] = {
 	ROLE_PAD_CAPTION: [10, HEAVY, true, 0.75, 1.0, 1.2],
 	ROLE_HUD_VALUE: [20, HEAVY, false, 0.0, 0.86, 1.0],
 	ROLE_PAD_DIGIT: [26, HEAVY, false, 0.0, 1.0, 1.0],
+	ROLE_PAD_COUNT: [11, HEAVY, false, 0.0, 1.0, 1.0],
 }
 
 ## Roles whose line box is trimmed by this many dp at the top and at the
@@ -142,6 +161,10 @@ const VARIATION_ROLES: Dictionary[StringName, StringName] = {
 	PAD_KEY_CROSS: ROLE_PAD_DIGIT, PAD_ACTION: ROLE_PAD_CAPTION, MODE_BUTTON: ROLE_MODE,
 	LIST_BUTTON: ROLE_HEADING, SKIN_OPTION: ROLE_HEADING, SWITCH: ROLE_HEADING,
 	STAT_BAR: ROLE_CAPTION,
+	CELEBRATE_STICKER_LABEL: ROLE_BUTTON, TAB_BUTTON: ROLE_BUTTON, BUTTON_HALF: ROLE_BUTTON,
+	BUTTON_HALF_PRIMARY: ROLE_BUTTON, DAY_BUTTON: ROLE_HEADING, DAY_BUTTON_DONE: ROLE_HEADING,
+	DAY_BUTTON_ALL: ROLE_HEADING, BADGE_BUTTON: ROLE_CAPTION, PAD_KEY_PLACE_DONE: ROLE_PAD_DIGIT,
+	PAD_KEY_CROSS_DONE: ROLE_PAD_DIGIT,
 }
 
 ## Condensing pulls the letters back together by this share of the size
@@ -161,6 +184,14 @@ const PAD_ACTION_PAD_Y: float = 2.0
 const STRIPE_NEAR: float = 10.0
 const STRIPE_FAR: float = 20.0
 const STAT_BAR_H: float = 16.0
+## Calendar cell padding on every side, wide enough for the 3 dp selected frame.
+const DAY_PAD: float = 3.0
+## Calendar cell lines, dp (the board's cell line weight).
+const DAY_LINE_W: float = 1.0
+## The selected calendar cell's frame, dp.
+const DAY_FRAME_W: float = 3.0
+## CALENDAR_CARD padding at the sides (11.12).
+const CALENDAR_CARD_PAD_X: float = 2.0
 
 static var _fonts: Dictionary[StringName, FontVariation] = {}
 
@@ -257,6 +288,7 @@ static func _add_labels(theme: Theme, skin: GameSkin) -> void:
 	_label(theme, HINT_TAG_LABEL, ROLE_CAPTION, skin.hint_tag_text)
 	_label(theme, PRIMARY_LABEL, ROLE_BUTTON, skin.button_primary_text)
 	_label(theme, PRIMARY_CAPTION, ROLE_CAPTION, skin.button_primary_text)
+	_label(theme, CELEBRATE_STICKER_LABEL, ROLE_BUTTON, skin.celebrate_text)
 
 
 static func _label(theme: Theme, type: StringName, role: StringName, color: Color) -> void:
@@ -321,6 +353,10 @@ static func _add_panels(theme: Theme, skin: GameSkin) -> void:
 	tag.set_padding(s, HINT_TAG_PAD_Y, s, HINT_TAG_PAD_Y)
 	tag.refresh()
 	theme.set_stylebox(&"panel", HINT_TAG, tag)
+
+	var calendar: PopBox = _raised(skin, skin.surface_bg, skin.radius_card)
+	_pad(calendar, skin, CALENDAR_CARD_PAD_X, m, CALENDAR_CARD_PAD_X, m)
+	theme.set_stylebox(&"panel", CALENDAR_CARD, calendar)
 
 
 ## A face with the outline and the hard shadow.
@@ -391,10 +427,80 @@ static func _add_buttons(theme: Theme, skin: GameSkin) -> void:
 			box.badge_icon_side = skin.space_xl - 2.0 * skin.space_xs
 		box.refresh()
 
-	for type: StringName in [BUTTON_PRIMARY, BUTTON_SECONDARY, BUTTON_DANGER, LIST_BUTTON, SKIN_OPTION]:
+	_add_buttons_v11(theme, skin)
+
+	for type: StringName in [BUTTON_PRIMARY, BUTTON_SECONDARY, BUTTON_DANGER, LIST_BUTTON, SKIN_OPTION, BUTTON_HALF, BUTTON_HALF_PRIMARY]:
 		theme.set_constant(&"h_separation", type, roundi(s))
-	for type: StringName in [BUTTON_PRIMARY, BUTTON_SECONDARY, BUTTON_DANGER, HINT_BUTTON, PAD_ACTION, MODE_BUTTON, LIST_BUTTON, SKIN_OPTION]:
+	for type: StringName in [BUTTON_PRIMARY, BUTTON_SECONDARY, BUTTON_DANGER, HINT_BUTTON, PAD_ACTION, MODE_BUTTON, LIST_BUTTON, SKIN_OPTION, BUTTON_HALF, BUTTON_HALF_PRIMARY, TAB_BUTTON]:
 		theme.set_constant(&"icon_max_width", type, roundi(Icons.SIZE_BUTTON))
+
+
+## The buttons of version 1.1 (DESIGN_SYSTEM.md 11.12).
+static func _add_buttons_v11(theme: Theme, skin: GameSkin) -> void:
+	var s: float = skin.space_s
+	var xs: float = skin.space_xs
+	# The main menu's half width rows: the same faces with 8 dp at the sides.
+	var half_pad: Vector4 = Vector4(s, s, s, s)
+	_button(theme, BUTTON_HALF, skin, skin.button_bg, skin.button_text, skin.button_text, ROLE_BUTTON, half_pad)
+	_button(theme, BUTTON_HALF_PRIMARY, skin, skin.button_primary_bg, skin.button_primary_text, skin.button_primary_text, ROLE_BUTTON, half_pad)
+
+	# A tab is a mode button with the button role label.
+	var tab_boxes: Array[PopBox] = _button(theme, TAB_BUTTON, skin, skin.mode_toggle_bg, skin.mode_toggle_text, skin.mode_toggle_active_text, ROLE_BUTTON, Vector4(xs, xs, xs, xs))
+	for box: PopBox in tab_boxes:
+		if box.press >= 1.0:
+			box.face = skin.mode_toggle_active_bg
+			box.refresh()
+	theme.set_constant(&"h_separation", TAB_BUTTON, roundi(s))
+
+	# The pad keys of a digit that is all placed.
+	var key_pad: Vector4 = Vector4(xs, xs, xs, xs)
+	_button(theme, PAD_KEY_PLACE_DONE, skin, skin.pad_done_bg, skin.pad_done_text, skin.pad_done_text, ROLE_PAD_DIGIT, key_pad)
+	var done_cross: Array[PopBox] = _button(theme, PAD_KEY_CROSS_DONE, skin, skin.pad_done_bg, skin.pad_done_text, skin.pad_done_text, ROLE_PAD_DIGIT, key_pad)
+	for box: PopBox in done_cross:
+		box.stripe = skin.pad_key_cross_mark
+		box.stripe_near = STRIPE_NEAR
+		box.stripe_far = STRIPE_FAR
+		box.refresh()
+
+	# Calendar cells: flat, square, 1 dp lines, selected inverted with a 3 dp frame.
+	_day_button(theme, DAY_BUTTON, skin, skin.surface_bg, skin.text)
+	_day_button(theme, DAY_BUTTON_DONE, skin, skin.sticker_bg, skin.sticker_text)
+	_day_button(theme, DAY_BUTTON_ALL, skin, skin.celebrate_bg, skin.celebrate_text)
+
+	# A trophy cell: nothing when still, a quiet face while held.
+	var still: PopBox = PopBox.new()
+	still.refresh()
+	var held: PopBox = PopBox.new()
+	held.face = skin.surface_alt_bg
+	held.radius = skin.radius_control
+	held.refresh()
+	_install_button(theme, BADGE_BUTTON, still, held, still, skin.text_muted, skin.text_muted, ROLE_CAPTION, skin)
+
+
+## A calendar cell: flat, no shadow. Pressed is the selected look.
+static func _day_button(theme: Theme, type: StringName, skin: GameSkin, face: Color, text: Color) -> void:
+	var normal: PopBox = PopBox.new()
+	normal.face = face
+	normal.outline = skin.line_cell
+	normal.outline_w = DAY_LINE_W
+	normal.set_padding(DAY_PAD, DAY_PAD, DAY_PAD, DAY_PAD)
+	normal.refresh()
+	var pressed: PopBox = PopBox.new()
+	pressed.face = skin.mode_toggle_active_bg
+	pressed.outline = skin.outline
+	pressed.outline_w = DAY_FRAME_W
+	pressed.set_padding(DAY_PAD, DAY_PAD, DAY_PAD, DAY_PAD)
+	pressed.refresh()
+	var disabled: PopBox = PopBox.new()
+	disabled.face = skin.button_disabled_bg
+	disabled.outline = skin.button_disabled_outline
+	disabled.outline_w = DAY_LINE_W
+	disabled.hatch = skin.button_disabled_hatch
+	disabled.hatch_w = skin.hatch_w
+	disabled.hatch_gap = skin.hatch_gap
+	disabled.set_padding(DAY_PAD, DAY_PAD, DAY_PAD, DAY_PAD)
+	disabled.refresh()
+	_install_button(theme, type, normal, pressed, disabled, text, skin.mode_toggle_active_text, ROLE_HEADING, skin)
 
 
 ## Every state of a Pop button (section 4.2): normal raised, pressed sunk into
@@ -420,6 +526,12 @@ static func _button(theme: Theme, type: StringName, skin: GameSkin, face: Color,
 	disabled.set_padding(normal.pad_left, normal.pad_top, normal.pad_right, normal.pad_bottom)
 	disabled.refresh()
 
+	_install_button(theme, type, normal, pressed, disabled, text, pressed_text, role, skin)
+	return [normal, pressed]
+
+
+## Puts the three looks of a button and its font and colors in the theme.
+static func _install_button(theme: Theme, type: StringName, normal: PopBox, pressed: PopBox, disabled: PopBox, text: Color, pressed_text: Color, role: StringName, skin: GameSkin) -> void:
 	theme.set_stylebox(&"normal", type, normal)
 	theme.set_stylebox(&"hover", type, normal)
 	theme.set_stylebox(&"pressed", type, pressed)
@@ -437,7 +549,6 @@ static func _button(theme: Theme, type: StringName, skin: GameSkin, face: Color,
 		theme.set_color(item, type, pressed_text)
 	theme.set_color(&"font_disabled_color", type, skin.button_disabled_text)
 	theme.set_color(&"icon_disabled_color", type, skin.button_disabled_text)
-	return [normal, pressed]
 
 
 # Switch, rule and stat bar

@@ -1,11 +1,20 @@
 extends "res://tests/unit_test.gd"
-## ThemeFactory builds a Theme for both skins with every style of
+## ThemeFactory builds a Theme for all five skins with every style of
 ## DESIGN_SYSTEM.md section 5, the type roles of section 3.2, the built-in
 ## font only, and the button states of section 4.2.
 
 const DesignDoc := preload("res://tests/design/design_doc.gd")
 const PopBox := preload("res://src/design/pop_box.gd")
-const SKIN_PATHS: Array[String] = ["res://src/skins/pop_light.tres", "res://src/skins/pop_dark.tres"]
+const SKIN_PATHS: Array[String] = [
+	"res://src/skins/pop_light.tres", "res://src/skins/pop_dark.tres", "res://src/skins/pop_mint.tres",
+	"res://src/skins/pop_grape.tres", "res://src/skins/pop_ocean.tres",
+]
+
+
+## Version 1.1 buttons that are flat by design (11.12): calendar cells and the trophy cell.
+const FLAT_BUTTONS: Array[StringName] = [
+	ThemeFactory.DAY_BUTTON, ThemeFactory.DAY_BUTTON_DONE, ThemeFactory.DAY_BUTTON_ALL, ThemeFactory.BADGE_BUTTON,
+]
 
 
 func _skins() -> Array[GameSkin]:
@@ -41,7 +50,7 @@ func _style_rows() -> Array[PackedStringArray]:
 
 
 func test_design_system_lists_the_styles() -> void:
-	assert_eq(_style_rows().size(), 47, "section 5 has 21 text, 12 panel and 14 control styles")
+	assert_eq(_style_rows().size(), 58, "section 5 has 22 text, 13 panel and 23 control styles")
 
 
 func test_every_style_has_its_constant() -> void:
@@ -135,7 +144,7 @@ func test_button_states_differ_by_more_than_color() -> void:
 	for skin: GameSkin in _skins():
 		var theme: Theme = ThemeFactory.build(skin)
 		for type: StringName in ThemeFactory.VARIATIONS:
-			if ThemeFactory.VARIATIONS[type] != &"Button":
+			if ThemeFactory.VARIATIONS[type] != &"Button" or type in FLAT_BUTTONS:
 				continue
 			var normal: PopBox = theme.get_stylebox(&"normal", type) as PopBox
 			var pressed: PopBox = theme.get_stylebox(&"pressed", type) as PopBox
@@ -211,7 +220,8 @@ func test_panels_follow_section_5() -> void:
 
 func test_roles_match_section_3_2() -> void:
 	var rows: Array[PackedStringArray] = DesignDoc.rows("### 3.2")
-	assert_eq(rows.size(), ThemeFactory.ROLES.size(), "one role per row")
+	# pad_count is defined in 11.12, not in the table of 3.2.
+	assert_eq(rows.size() + 1, ThemeFactory.ROLES.size(), "one role per row, and pad_count")
 	for cells: PackedStringArray in rows:
 		var role: StringName = StringName(cells[0])
 		assert_true(ThemeFactory.ROLES.has(role), "role %s exists" % role)
@@ -433,3 +443,164 @@ func test_icon_button_face_is_the_layout_constant() -> void:
 		var box: PopBox = theme.get_stylebox(&"normal", ThemeFactory.ICON_BUTTON) as PopBox
 		var face: float = box.pad_left + box.pad_right + Icons.SIZE_ICON_BUTTON
 		assert_eq(face, Layout.ICON_FACE, "icon button face %.0f dp in %s" % [face, skin.id])
+
+
+# Version 1.1 (DESIGN_SYSTEM.md 11.12)
+
+func _box(theme: Theme, state: StringName, type: StringName) -> PopBox:
+	return theme.get_stylebox(state, type) as PopBox
+
+
+func _pad_of(box: PopBox) -> Vector4:
+	return Vector4(box.pad_left, box.pad_top, box.pad_right, box.pad_bottom)
+
+
+func test_five_skins_are_tested() -> void:
+	assert_eq(_skins().size(), 5, "light, dark, mint, grape and ocean")
+
+
+func test_pad_count_role_is_11_heavy_untrimmed() -> void:
+	assert_eq(ThemeFactory.ROLE_PAD_COUNT, &"pad_count", "role name")
+	var spec: Array = ThemeFactory.ROLES[ThemeFactory.ROLE_PAD_COUNT]
+	assert_eq(int(spec[0]), 11, "11 dp, the candidate floor")
+	assert_eq(float(spec[1]), ThemeFactory.HEAVY, "heavy")
+	assert_false(bool(spec[2]), "no capitals")
+	assert_eq(float(spec[3]), 0.0, "tracking 0")
+	assert_eq(float(spec[4]), 1.0, "width 1.0")
+	assert_eq(float(spec[5]), 1.0, "line height 1.0")
+	assert_false(ThemeFactory.VARIATION_ROLES.values().has(ThemeFactory.ROLE_PAD_COUNT), "the role has no variation")
+	assert_true(ThemeFactory.role_font(ThemeFactory.ROLE_PAD_COUNT) is FontVariation, "a built-in font variation")
+
+
+func test_new_labels_and_panels_in_every_skin() -> void:
+	for skin: GameSkin in _skins():
+		var theme: Theme = ThemeFactory.build(skin)
+		var label: StringName = ThemeFactory.CELEBRATE_STICKER_LABEL
+		assert_eq(theme.get_color(&"font_color", label), skin.celebrate_text, "sticker label color in %s" % skin.id)
+		assert_eq(ThemeFactory.VARIATION_ROLES[label], ThemeFactory.ROLE_BUTTON, "button role")
+		assert_eq(ThemeFactory.display_text(label, "And 2 more"), "AND 2 MORE", "button role sets capitals")
+		var card: PopBox = _box(theme, &"panel", ThemeFactory.CARD)
+		var calendar: PopBox = _box(theme, &"panel", ThemeFactory.CALENDAR_CARD)
+		assert_eq(calendar.face, skin.surface_bg, "calendar card face in %s" % skin.id)
+		assert_eq(calendar.radius, card.radius, "a card's corners")
+		assert_eq(calendar.outline, card.outline, "a card's outline")
+		assert_eq(calendar.shadow, card.shadow, "a card's shadow")
+		var o: float = skin.outline_w
+		assert_eq(_pad_of(calendar), Vector4(2.0 + o, skin.space_m + o, 2.0 + o, skin.space_m + o), "calendar card padding in %s" % skin.id)
+
+
+func test_half_buttons_are_the_secondary_and_primary_with_8_dp_sides() -> void:
+	for skin: GameSkin in _skins():
+		var theme: Theme = ThemeFactory.build(skin)
+		var pairs: Dictionary[StringName, Array] = {
+			ThemeFactory.BUTTON_HALF: [ThemeFactory.BUTTON_SECONDARY, skin.button_bg, skin.button_text],
+			ThemeFactory.BUTTON_HALF_PRIMARY: [ThemeFactory.BUTTON_PRIMARY, skin.button_primary_bg, skin.button_primary_text],
+		}
+		for type: StringName in pairs:
+			var full: StringName = pairs[type][0]
+			var half: PopBox = _box(theme, &"normal", type)
+			var whole: PopBox = _box(theme, &"normal", full)
+			assert_eq(half.face, pairs[type][1] as Color, "%s face in %s" % [type, skin.id])
+			assert_eq(theme.get_color(&"font_color", type), pairs[type][2] as Color, "%s text in %s" % [type, skin.id])
+			assert_eq(half.pad_left, skin.space_s + skin.outline_w, "%s side padding space_s" % type)
+			assert_eq(whole.pad_left, skin.space_m + skin.outline_w, "%s keeps space_m" % full)
+			assert_eq(half.shadow, whole.shadow, "%s shadow" % type)
+			assert_eq(half.radius, whole.radius, "%s radius" % type)
+			assert_eq(theme.get_font(&"font", type), theme.get_font(&"font", full), "%s button role font" % type)
+			assert_eq(_box(theme, &"pressed", type).press, 1.0, "%s sinks" % type)
+
+
+func test_tab_button_is_a_mode_button_with_the_button_role() -> void:
+	for skin: GameSkin in _skins():
+		var theme: Theme = ThemeFactory.build(skin)
+		var tab: StringName = ThemeFactory.TAB_BUTTON
+		assert_eq(ThemeFactory.VARIATION_ROLES[tab], ThemeFactory.ROLE_BUTTON, "button role label")
+		assert_eq(_box(theme, &"normal", tab).face, skin.mode_toggle_bg, "raised in mode_toggle_bg in %s" % skin.id)
+		assert_eq(theme.get_color(&"font_color", tab), skin.mode_toggle_text, "normal text")
+		var active: PopBox = _box(theme, &"pressed", tab)
+		assert_eq(active.face, skin.mode_toggle_active_bg, "active tab face in %s" % skin.id)
+		assert_eq(theme.get_color(&"font_pressed_color", tab), skin.mode_toggle_active_text, "active text")
+		assert_eq(active.press, 1.0, "the active tab is sunk")
+		assert_eq(_box(theme, &"normal", tab).press, 0.0, "the others are raised")
+		var xs: float = skin.space_xs + skin.outline_w
+		assert_eq(_pad_of(_box(theme, &"normal", tab)), Vector4(xs, xs, xs, xs), "padding space_xs in %s" % skin.id)
+		assert_eq(_box(theme, &"disabled", tab).hatch, skin.button_disabled_hatch, "disabled as 4.2")
+
+
+func test_day_buttons_are_flat_square_cells_that_invert_when_selected() -> void:
+	var faces: Dictionary[StringName, Array] = {}
+	for skin: GameSkin in _skins():
+		faces = {
+			ThemeFactory.DAY_BUTTON: [skin.surface_bg, skin.text],
+			ThemeFactory.DAY_BUTTON_DONE: [skin.sticker_bg, skin.sticker_text],
+			ThemeFactory.DAY_BUTTON_ALL: [skin.celebrate_bg, skin.celebrate_text],
+		}
+		var theme: Theme = ThemeFactory.build(skin)
+		for type: StringName in faces:
+			var where: String = "%s in %s" % [type, skin.id]
+			assert_eq(ThemeFactory.VARIATION_ROLES[type], ThemeFactory.ROLE_HEADING, "%s heading role" % type)
+			var normal: PopBox = _box(theme, &"normal", type)
+			assert_eq(normal.face, faces[type][0] as Color, "face of %s" % where)
+			assert_eq(theme.get_color(&"font_color", type), faces[type][1] as Color, "label of %s" % where)
+			assert_eq(normal.outline, skin.line_cell, "1 dp line_cell outline, %s" % where)
+			assert_eq(normal.outline_w, 1.0, "1 dp outline, %s" % where)
+			assert_eq(normal.radius, 0.0, "square corners, %s" % where)
+			assert_eq(normal.shadow.a, 0.0, "no shadow, %s" % where)
+			var selected: PopBox = _box(theme, &"pressed", type)
+			assert_eq(selected.face, skin.mode_toggle_active_bg, "selected is inverted, %s" % where)
+			assert_eq(theme.get_color(&"font_pressed_color", type), skin.mode_toggle_active_text, "selected label, %s" % where)
+			assert_eq(selected.outline, skin.outline, "selected frame color, %s" % where)
+			assert_eq(selected.outline_w, 3.0, "3 dp frame, %s" % where)
+			assert_eq(selected.shadow.a, 0.0, "selected has no shadow, %s" % where)
+			var future: PopBox = _box(theme, &"disabled", type)
+			assert_eq(future.face, skin.button_disabled_bg, "future face, %s" % where)
+			assert_eq(future.hatch, skin.button_disabled_hatch, "future is hatched, %s" % where)
+			assert_eq(future.outline, skin.button_disabled_outline, "future outline, %s" % where)
+			assert_eq(future.outline_w, 1.0, "future 1 dp, %s" % where)
+			assert_eq(future.shadow.a, 0.0, "future no shadow, %s" % where)
+			assert_eq(theme.get_color(&"font_disabled_color", type), skin.button_disabled_text, "future label, %s" % where)
+			assert_eq(_pad_of(normal), _pad_of(selected), "a cell keeps its size when selected, %s" % where)
+
+
+func test_badge_button_is_flat_until_held() -> void:
+	for skin: GameSkin in _skins():
+		var theme: Theme = ThemeFactory.build(skin)
+		var type: StringName = ThemeFactory.BADGE_BUTTON
+		for state: StringName in [&"normal", &"hover", &"disabled"]:
+			var flat: PopBox = _box(theme, state, type)
+			assert_eq(flat.face.a, 0.0, "%s has no face in %s" % [state, skin.id])
+			assert_eq(flat.outline.a, 0.0, "%s has no outline" % state)
+			assert_eq(flat.shadow.a, 0.0, "%s has no shadow" % state)
+		var held: PopBox = _box(theme, &"pressed", type)
+		assert_eq(held.face, skin.surface_alt_bg, "held face in %s" % skin.id)
+		assert_eq(held.radius, skin.radius_control, "held face radius")
+		assert_eq(held.outline.a, 0.0, "held has no outline")
+		assert_true(theme.get_stylebox(&"focus", type) is StyleBoxEmpty, "no focus box")
+		assert_eq(_pad_of(_box(theme, &"normal", type)), Vector4.ZERO, "its content is the screen's")
+
+
+func test_done_keys_dim_the_face_and_keep_the_shape() -> void:
+	for skin: GameSkin in _skins():
+		var theme: Theme = ThemeFactory.build(skin)
+		var cases: Dictionary[StringName, StringName] = {
+			ThemeFactory.PAD_KEY_PLACE_DONE: ThemeFactory.PAD_KEY_PLACE,
+			ThemeFactory.PAD_KEY_CROSS_DONE: ThemeFactory.PAD_KEY_CROSS,
+		}
+		for done: StringName in cases:
+			var live: StringName = cases[done]
+			var where: String = "%s in %s" % [done, skin.id]
+			var box: PopBox = _box(theme, &"normal", done)
+			var base: PopBox = _box(theme, &"normal", live)
+			assert_eq(box.face, skin.pad_done_bg, "dimmed face, %s" % where)
+			assert_eq(theme.get_color(&"font_color", done), skin.pad_done_text, "dimmed digit, %s" % where)
+			assert_eq(theme.get_color(&"font_pressed_color", done), skin.pad_done_text, "dimmed digit pressed, %s" % where)
+			assert_eq(box.shadow, skin.shadow, "still raised with its shadow, %s" % where)
+			assert_eq(box.outline, skin.outline, "outline, %s" % where)
+			assert_eq(box.hatch.a, 0.0, "not hatched: it still works, %s" % where)
+			assert_eq(_box(theme, &"pressed", done).press, 1.0, "still sinks when tapped, %s" % where)
+			assert_eq(_pad_of(box), _pad_of(base), "same padding as the live key, %s" % where)
+			assert_eq(box.radius, base.radius, "same corners, %s" % where)
+			assert_eq(theme.get_font(&"font", done), theme.get_font(&"font", live), "same digit font, %s" % where)
+			assert_eq(box.stripe, base.stripe, "stripe kept, or still none, %s" % where)
+		assert_eq(_box(theme, &"normal", ThemeFactory.PAD_KEY_CROSS_DONE).stripe, skin.pad_key_cross_mark, "the done Cross Out key keeps its stripe in %s" % skin.id)
+		assert_eq(_box(theme, &"normal", ThemeFactory.PAD_KEY_PLACE_DONE).stripe.a, 0.0, "the done Place key has none")

@@ -23,4 +23,12 @@ const HERO_MIN: float = 64.0
 const HERO_MAX: float = 200.0
 ## The app icon foreground's art fills a 66 dp safe zone of a 108 dp layer
 ## (7.1), so the hero box is drawn with a layer this many times its side.
-const HERO_LAYER: float = 108.0 / 66.0
+const HERO_LAYER: float = 108.0 / 66.0## The completion screen's new lines and trophy stickers (11.6): the medal
+## of places 1 to 3, the streak flame, the badge on a trophy sticker, and the
+## width of its wrapped label.
+const MEDAL: float = 24.0
+const FLAME: float = 16.0
+const TROPHY_BADGE: float = 32.0
+const TROPHY_LABEL_W: float = 196.0
+## The calendar icon on a daily puzzle's level sticker (11.7).
+const DAILY_ICON: float = 14.0

@@ -9,6 +9,7 @@ extends SceneTree
 ##   timeout 300 godot --path . --script res://tests/ui/capture_screens.gd -- candidates <folder>
 ##   timeout 300 godot --path . --script res://tests/ui/capture_screens.gd -- license <folder>
 ##   timeout 300 godot --path . --script res://tests/ui/capture_screens.gd -- coffee <folder> [screen,screen]
+##   timeout 300 godot --path . --script res://tests/ui/capture_screens.gd -- v11 <folder> [screen,screen]
 ##
 ## Writes build/ui/<size>-<skin>-<screen>.png. Saves go to
 ## user://ui_capture/, which is wiped first, so real saves are untouched.
@@ -23,6 +24,7 @@ extends SceneTree
 ## elimination hint showing only its candidates to cross (GDD 4.5, SC-3).
 ## "license" captures About at 360 by 800 in Pop light: the card, then the
 ## notices scrolled to the Sudoku notice and to the GNU GPL.
+## "v11" captures the 1.1 screens: see _run_v11.
 ## "coffee" captures the screens with About and Buy me a coffee (GDD 15.7)
 ## into the folder given (absolute): see _run_coffee.
 
@@ -43,6 +45,7 @@ var _title: bool = false
 var _candidates: bool = false
 var _license: bool = false
 var _coffee: bool = false
+var _v11: bool = false
 ## Screen names to capture; empty captures all ("coffee <folder> a,b").
 var _only: PackedStringArray = PackedStringArray()
 var _out_dir: String = OUT_DIR
@@ -54,11 +57,12 @@ func _initialize() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	if args.size() > 0 and args[0] == "windows":
 		_windows = true
-	elif args.size() > 0 and (args[0] == "title" or args[0] == "candidates" or args[0] == "license" or args[0] == "coffee"):
+	elif args.size() > 0 and (args[0] == "title" or args[0] == "candidates" or args[0] == "license" or args[0] == "coffee" or args[0] == "v11"):
 		_title = args[0] == "title"
 		_candidates = args[0] == "candidates"
 		_license = args[0] == "license"
 		_coffee = args[0] == "coffee"
+		_v11 = args[0] == "v11"
 		if args.size() > 2:
 			_only = args[2].split(",")
 		if args.size() > 1:
@@ -108,6 +112,9 @@ func _run() -> void:
 		return
 	if _candidates:
 		await _run_candidates()
+		return
+	if _v11:
+		await _run_v11()
 		return
 	if _coffee:
 		await _run_coffee()
@@ -403,6 +410,84 @@ func _run_coffee() -> void:
 	_app.abandon_puzzle()
 	_wipe(SAVE_DIR)
 	quit(0)
+
+
+## Version 1.1 (GDD 21; DESIGN_SYSTEM.md 11.2, 11.6, 11.7, 11.9, 11.10): on
+## each of TITLE_SIZES in Pop light, the main menu (with Continue), the play
+## screen of a Medium daily puzzle with the pad counts and one digit done, once
+## with Light candidates off and once on, the completion screen with a Top 10
+## place, a daily streak and two new trophies, and Settings scrolled to the
+## skins; plus, at 360 by 800, the main menu with no puzzle (New puzzle
+## primary) and the play screen with Light candidates on in the other four
+## skins.
+func _run_v11() -> void:
+	_app.answer_first_launch()
+	_app.date_source = func() -> String: return "2026-12-02"
+	_resize(TITLE_SIZES[0])
+	_app.set_skin(&"pop_light")
+	_app.goto(AppService.MAIN_MENU)
+	await _shot("light", "main_menu_new")
+	_app.start_daily("2026-12-02", Levels.MEDIUM)
+	var session: GameSession = _app.session
+	session.add_time(768.0)
+	# Finish every 5 on the board, so that key reads 0 and shows done.
+	for cell: int in Sudoku.CELLS:
+		if session.board.digit(cell) == 0 and session.solution[cell] == 5:
+			session.select(cell)
+			session.press_digit(5)
+	var empty: PackedInt32Array = PackedInt32Array()
+	for cell: int in Sudoku.CELLS:
+		if session.board.digit(cell) == 0:
+			empty.append(cell)
+	session.set_mode(GameSession.Mode.CROSS_OUT)
+	session.select(empty[0])
+	session.press_digit(1)
+	session.press_digit(2)
+	session.set_mode(GameSession.Mode.PLACE)
+	var result: CompletionResult = CompletionResult.new()
+	result.level = Levels.HARD
+	result.seconds = 1350
+	result.points_after_hints = 420
+	result.time_bonus = 175
+	result.final_score = 595
+	result.hints_used = 2
+	result.new_best = Stats.NEW_BEST_SCORE
+	result.rank = 3
+	result.daily_date = "2026-12-02"
+	result.streak = 4
+	result.new_trophies = [&"speedy", &"streak_3"]
+	for window: Vector2i in TITLE_SIZES:
+		_resize(window)
+		_app.set_skin(&"pop_light")
+		_app.set_faint_candidates(false)
+		_app.goto(AppService.MAIN_MENU)
+		await _shot("light", "main_menu")
+		_app.goto(AppService.PLAY)
+		await _shot("light", "play")
+		_app.set_faint_candidates(true)
+		await _shot("light", "play_faint")
+		_app.set_faint_candidates(false)
+		_app.goto(AppService.COMPLETION, result)
+		await _shot("light", "completion")
+		_app.goto(AppService.SETTINGS)
+		await _settle()
+		var screen: Control = _app.current_screen_node()
+		var scroll: ScrollContainer = screen.find_children("*", "ScrollContainer", true, false)[0] as ScrollContainer
+		var skins: Control = screen.find_child("Skins", true, false) as Control
+		scroll.scroll_vertical = int(skins.get_global_rect().position.y - scroll.get_global_rect().position.y) + scroll.scroll_vertical - 40
+		await _shot("light", "settings_skins")
+	_resize(TITLE_SIZES[0])
+	_app.set_faint_candidates(true)
+	for skin_id: StringName in [&"pop_dark", &"pop_mint", &"pop_grape", &"pop_ocean"]:
+		_app.set_skin(skin_id)
+		_app.goto(AppService.PLAY)
+		await _shot(String(skin_id).trim_prefix("pop_"), "play_faint")
+	_app.set_faint_candidates(false)
+	_app.set_skin(&"pop_light")
+	_app.abandon_puzzle()
+	_wipe(SAVE_DIR)
+	quit(0)
+
 
 ## Gives the window a new size, as a fold or a split screen divider would.
 ## App hears size_changed and re-checks the arrangement.

@@ -433,7 +433,7 @@ func _gdd_info() -> Array[Array]:
 
 func test_info_text_is_gdd_15_5_word_for_word() -> void:
 	var gdd: Array[Array] = _gdd_info()
-	assert_eq(gdd.size(), 15, "fifteen headings in the GDD")
+	assert_eq(gdd.size(), 18, "eighteen headings in the GDD")
 	assert_eq(InfoScreen.SECTIONS.size(), gdd.size())
 	for i: int in mini(gdd.size(), InfoScreen.SECTIONS.size()):
 		assert_eq(InfoScreen.SECTIONS[i][0], gdd[i][0], "heading %d" % i)
@@ -446,10 +446,10 @@ func test_info_shows_every_heading_in_order_and_no_bracketed_numbers() -> void:
 	app.goto(AppService.INFO)
 	var screen: Control = app.current_screen_node()
 	var cards: Array[PanelContainer] = screen.get(&"cards")
-	assert_eq(cards.size(), 15)
+	assert_eq(cards.size(), 18)
 	var headings: PackedStringArray = ["How to play", "Getting around", "The board", "The candidate ring",
-		"Place and Cross out", "Erase and Undo", "Auto Cross", "Mistakes", "Timer and pause", "Score",
-		"Hints", "Levels", "Finishing and stats", "Lessons", "Settings"]
+		"Place and Cross out", "Erase and Undo", "Counts, flash and sounds", "Auto Cross", "Mistakes", "Timer and pause", "Score",
+		"Hints", "Levels", "Finishing and stats", "Daily puzzles", "Scores and trophies", "Lessons", "Settings"]
 	for i: int in mini(cards.size(), headings.size()):
 		var labels: Array[Label] = _labels(cards[i])
 		assert_eq(labels[0].theme_type_variation, ThemeFactory.HEADING)

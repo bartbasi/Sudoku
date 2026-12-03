@@ -8,6 +8,18 @@ const DESIGN_SYSTEM_PATH: String = "res://docs/DESIGN_SYSTEM.md"
 const GAME_SKIN_PATH: String = "res://src/skins/game_skin.gd"
 const POP_LIGHT_PATH: String = "res://src/skins/pop_light.tres"
 const POP_DARK_PATH: String = "res://src/skins/pop_dark.tres"
+const POP_MINT_PATH: String = "res://src/skins/pop_mint.tres"
+const POP_GRAPE_PATH: String = "res://src/skins/pop_grape.tres"
+const POP_OCEAN_PATH: String = "res://src/skins/pop_ocean.tres"
+
+## Version 1.1: 117 tokens, 79 colors and 38 numbers (DESIGN_SYSTEM.md section 1).
+const TOKEN_COUNT: int = 117
+const COLOR_COUNT: int = 79
+const NUMBER_COUNT: int = 38
+
+## The header row of the second table in section 11.1, with the colors of the
+## three skins that came after Light and Dark.
+const NEW_SKINS_HEADER: String = "| Token | Type | Mint | Grape | Ocean |"
 
 ## The header row of the token table. The identity table has a different one.
 const TABLE_HEADER: String = "| Token | Type | Pop light | Pop dark |"
@@ -109,6 +121,110 @@ func test_pop_dark_file_matches_the_table() -> void:
 	_check_skin_file(POP_DARK_PATH, &"pop_dark", true)
 
 
+func test_the_token_table_has_the_1_1_counts() -> void:
+	var colors: int = 0
+	var numbers: int = 0
+	for row: TokenRow in _read_token_table():
+		if row.type_name == "Color":
+			colors += 1
+		else:
+			numbers += 1
+	assert_eq(colors + numbers, TOKEN_COUNT, "tokens")
+	assert_eq(colors, COLOR_COUNT, "color tokens")
+	assert_eq(numbers, NUMBER_COUNT, "number tokens")
+	var skin: GameSkin = load(POP_LIGHT_PATH) as GameSkin
+	if skin != null:
+		assert_eq(_game_skin_properties().size(), TOKEN_COUNT + IDENTITY_NAMES.size(), "GameSkin properties")
+
+
+func test_pop_mint_file_matches_the_table() -> void:
+	_check_new_skin_file(POP_MINT_PATH, 0)
+
+
+func test_pop_grape_file_matches_the_table() -> void:
+	_check_new_skin_file(POP_GRAPE_PATH, 1)
+
+
+func test_pop_ocean_file_matches_the_table() -> void:
+	_check_new_skin_file(POP_OCEAN_PATH, 2)
+
+
+## The second table of 11.1 lists the same color tokens as the section 1 table,
+## in the same order and under the same groups.
+func test_new_skin_table_colors_match_the_token_table() -> void:
+	var colors: Array[TokenRow] = []
+	for row: TokenRow in _read_token_table():
+		if row.type_name == "Color":
+			colors.append(row)
+	var second: Array[NewRow] = []
+	for row: NewRow in _read_new_skin_table():
+		if row.type_name == "Color":
+			second.append(row)
+	assert_eq(second.size(), colors.size(), "color rows in the second table")
+	for i: int in mini(second.size(), colors.size()):
+		if second[i].name != colors[i].name:
+			fail("color row %d is %s in the second table and %s in section 1" % [i + 1, second[i].name, colors[i].name])
+			return
+		if second[i].group != colors[i].group:
+			fail("%s is under \"%s\" in the second table and \"%s\" in section 1" % [colors[i].name, second[i].group, colors[i].group])
+			return
+
+
+func test_new_skin_table_has_identity_rows_and_no_number_rows() -> void:
+	var names: Array[String] = []
+	for row: NewRow in _read_new_skin_table():
+		if row.type_name != "Color":
+			names.append(row.name)
+	assert_eq(names, IDENTITY_NAMES, "the non color rows are the identity rows")
+
+
+func _check_new_skin_file(path: String, column: int) -> void:
+	if not FileAccess.file_exists(path):
+		fail("%s does not exist" % path)
+		return
+	var skin: GameSkin = load(path) as GameSkin
+	if skin == null:
+		fail("%s does not load as a GameSkin" % path)
+		return
+	var file: String = path.get_file()
+	var light: Dictionary[String, TokenRow] = {}
+	for row: TokenRow in _read_token_table():
+		light[row.name] = row
+	var seen: Dictionary[String, bool] = {}
+	for row: NewRow in _read_new_skin_table():
+		seen[row.name] = true
+		var written: String = row.values[column]
+		var value: Variant = skin.get(row.name)
+		if row.name == "id":
+			assert_eq(String(skin.id), written, "%s id" % file)
+		elif row.name == "display_name":
+			assert_eq(skin.display_name, written, "%s display_name" % file)
+		elif row.name == "is_dark":
+			assert_eq(skin.is_dark, written == "true", "%s is_dark" % file)
+		elif not Color.html_is_valid(written):
+			fail("DESIGN_SYSTEM.md line %d: %s is not a color" % [row.line, written])
+		elif not value is Color:
+			fail("%s %s: expected a Color, got %s" % [file, row.name, type_string(typeof(value))])
+		else:
+			var color: Color = value
+			var want: String = "#" + Color.html(written).to_html(true).to_upper()
+			var got: String = "#" + color.to_html(true).to_upper()
+			if got != want:
+				fail("%s %s: expected %s, got %s" % [file, row.name, want, got])
+	# Every number is Pop light's.
+	for token: String in light:
+		var row: TokenRow = light[token]
+		if row.type_name == "Color":
+			if not seen.has(token):
+				fail("%s: the second table has no row for %s" % [file, token])
+			continue
+		var value: Variant = skin.get(token)
+		if not value is float:
+			fail("%s %s: expected a float, got %s" % [file, token, type_string(typeof(value))])
+		elif absf(float(value) - row.light.to_float()) > FLOAT_TOLERANCE:
+			fail("%s %s: expected Pop light's %s, got %s" % [file, token, row.light, str(value)])
+
+
 func _check_skin_file(path: String, id: StringName, dark: bool) -> void:
 	if not FileAccess.file_exists(path):
 		fail("%s does not exist: the senior-graphic-designer has not written it yet" % path)
@@ -141,6 +257,55 @@ func _check_skin_file(path: String, id: StringName, dark: bool) -> void:
 				fail("%s %s: expected a float, got %s" % [file, row.name, type_string(typeof(value))])
 			elif absf(float(value) - written.to_float()) > FLOAT_TOLERANCE:
 				fail("%s %s: expected %s, got %s" % [file, row.name, written, str(value)])
+
+
+## One row of the second table of 11.1: identity or Color, a value per new skin.
+class NewRow:
+	var name: String
+	var type_name: String
+	var values: PackedStringArray
+	var group: String
+	var line: int
+
+
+## Reads the Mint, Grape and Ocean table of DESIGN_SYSTEM.md section 11.1. The
+## identity rows come first, under their own heading.
+func _read_new_skin_table() -> Array[NewRow]:
+	var rows: Array[NewRow] = []
+	var lines: PackedStringArray = FileAccess.get_file_as_string(DESIGN_SYSTEM_PATH).split("
+")
+	var header: int = -1
+	for i: int in lines.size():
+		if lines[i].strip_edges().begins_with(NEW_SKINS_HEADER):
+			header = i
+			break
+	if header < 0:
+		fail("%s has no table starting with \"%s\"" % [DESIGN_SYSTEM_PATH, NEW_SKINS_HEADER])
+		return rows
+	var group: String = ""
+	for i: int in range(header + 2, lines.size()):
+		var line: String = lines[i].strip_edges()
+		if not line.begins_with("|"):
+			break
+		var cells: PackedStringArray = PackedStringArray()
+		for cell: String in line.trim_prefix("|").trim_suffix("|").split("|"):
+			cells.append(cell.strip_edges())
+		var first: String = cells[0]
+		if first.length() > 4 and first.begins_with("**") and first.ends_with("**"):
+			group = first.substr(2, first.length() - 4)
+			continue
+		if cells.size() == 5 and _is_code(first):
+			var row: NewRow = NewRow.new()
+			row.name = _unquote(first)
+			row.type_name = cells[1]
+			for c: int in range(2, 5):
+				row.values.append(_unquote(cells[c]))
+			row.group = group
+			row.line = i + 1
+			rows.append(row)
+			continue
+		fail("DESIGN_SYSTEM.md line %d is neither a group heading nor a row: %s" % [i + 1, line])
+	return rows
 
 
 ## The script variables of GameSkin, without its category and group entries.

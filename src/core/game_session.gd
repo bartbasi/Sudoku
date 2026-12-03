@@ -41,6 +41,9 @@ var elapsed: float = 0.0
 var hints_bought: int = 0
 var hint: Hint = null
 var is_completed: bool = false
+## The date of a daily puzzle, "" for any other puzzle. Set by App right after
+## create(). Saved as "daily"; from_dict() takes a missing key as "".
+var daily_date: String = ""
 
 var _undo: Array[UndoStep] = []
 
@@ -305,6 +308,7 @@ func to_dict() -> Dictionary:
 		"hints_bought": hints_bought,
 		"hint": hint.to_dict() if hint != null else null,
 		"undo": steps,
+		"daily": daily_date,
 	}
 
 
@@ -325,6 +329,7 @@ func save_snapshot() -> Dictionary:
 		"hints_bought": hints_bought,
 		"hint": hint.to_dict() if hint != null else null,
 		"undo": _undo.duplicate(),
+		"daily": daily_date,
 	}
 
 
@@ -392,6 +397,12 @@ static func from_dict(data: Variant) -> GameSession:
 	var steps: Variant = _read_undo(dict.get("undo"), new_board)
 	if steps == null:
 		return null
+	# "daily" is missing in older saves; that means an ordinary puzzle.
+	var daily_value: Variant = dict.get("daily", "")
+	if typeof(daily_value) != TYPE_STRING:
+		return null
+	if daily_value != "" and not CalDate.is_valid(daily_value):
+		return null
 	var session: GameSession = GameSession.new()
 	session.puzzle_id = id_value
 	session.level = int(level_value)
@@ -404,6 +415,7 @@ static func from_dict(data: Variant) -> GameSession:
 	session.hints_bought = int(hints_value)
 	session.hint = new_hint
 	session._undo = steps
+	session.daily_date = daily_value
 	return session
 
 
@@ -423,6 +435,8 @@ func _finish_step(step: UndoStep) -> ActionResult:
 	var is_placement: bool = step.kind == UndoStep.Kind.PLACE or step.kind == UndoStep.Kind.REPLACE
 	result.click = step.kind != UndoStep.Kind.ERASE
 	result.changed_cells = _cells_of(step.cell, step.mark_changes)
+	if is_placement:
+		result.completed_groups = _groups_completed_by(step)
 	if is_digit_step:
 		result.hint_closed = _drop_hint()
 	if is_placement and level >= 0 and board.is_full():
@@ -443,6 +457,23 @@ func _finish_step(step: UndoStep) -> ActionResult:
 	elif result.full_board_conflict:
 		full_board_conflict.emit()
 	return result
+
+
+## The groups (box, row, column of the step's cell, ascending) that hold nine
+## different digits now and did not before the step. Reads digits only.
+func _groups_completed_by(step: UndoStep) -> PackedInt32Array:
+	var out: PackedInt32Array = PackedInt32Array()
+	var cell: int = step.cell
+	var groups: Array[int] = [Sudoku.box(cell), 9 + Sudoku.row(cell), 18 + Sudoku.col(cell)]
+	for group: int in groups:
+		if not board.is_group_complete(group):
+			continue
+		board.digits[cell] = step.old_digit
+		var was_complete: bool = board.is_group_complete(group)
+		board.digits[cell] = step.new_digit
+		if not was_complete:
+			out.append(group)
+	return out
 
 
 func _drop_hint() -> bool:

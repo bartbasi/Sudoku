@@ -2,8 +2,11 @@ extends UiScreen
 ## The completion screen (GDD 12, DESIGN_SYSTEM.md 7.9). Shows the
 ## CompletionResult it is opened with: level, final time, points after
 ## hints, time bonus, final score, hints used, and NEW BEST TIME or NEW BEST
-## SCORE when the result says so. Play again starts a new puzzle at the same
-## level with no dialog; Menu and Back go to the main menu. Under them the
+## SCORE when the result says so. Version 1.1 adds, when they apply, the Top 10
+## place (with a medal for 1 to 3), the daily puzzle date and streak, a sticker
+## for each new trophy (three, then "And N more") and confetti thrown once
+## (GDD 12 and 21.4, DESIGN_SYSTEM.md 11.6). Play again starts a new ordinary
+## puzzle at the same level with no dialog; Menu and Back go to the main menu. Under them the
 ## smaller Buy me a coffee button hands the support page to the phone's web
 ## browser (App.open_support_page, GDD 15.7); it does nothing while a puzzle
 ## is being made, so after Play again it stays quiet. The buttons work from
@@ -11,12 +14,28 @@ extends UiScreen
 ## and the receipt, the buttons and Buy me a coffee the right half.
 ## Owner: ui-systems-dev.
 
+## Up to this many trophy stickers show; the rest are one "And N more".
+const MAX_TROPHY_STICKERS: int = 3
+## A new trophy sticker slams in from this scale (DESIGN_SYSTEM.md 11.13).
+const TROPHY_FROM_SCALE: float = 1.5
+
 var result: CompletionResult = null
 var time_value: Label = null
 var points_value: Label = null
 var bonus_value: Label = null
 var score_value: Label = null
 var hints_value: Label = null
+## The 1.1 lines, null when the line does not show (GDD 21.4).
+var rank_value: Label = null
+var rank_medal: Control = null
+var daily_value: Label = null
+var streak_value: Label = null
+## The new trophy stickers shown (at most MAX_TROPHY_STICKERS) and the
+## "And N more" sticker, null when there is no more.
+var trophy_stickers: Array[Control] = []
+var more_sticker: Control = null
+## Thrown once when the screen opens; the last child, never takes a tap.
+var confetti: Confetti = null
 var new_best_time: Control = null
 var new_best_score: Control = null
 var play_again_button: Button = null
@@ -90,10 +109,15 @@ func build() -> void:
 	_receipt_room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	receipt_scroll.add_child(_receipt_room)
 
+	# The receipt card and, under it, the new trophy stickers share the
+	# scrolling area (DESIGN_SYSTEM.md 11.6).
+	var body: VBoxContainer = UiKit.vbox(s.space_s)
+	body.name = "ReceiptBody"
+	_receipt_room.add_child(body)
+	_receipt = body
 	var receipt: PanelContainer = UiKit.panel(ThemeFactory.CARD)
 	receipt.name = "Receipt"
-	_receipt_room.add_child(receipt)
-	_receipt = receipt
+	body.add_child(receipt)
 	var rows: VBoxContainer = UiKit.vbox(s.space_s)
 	receipt.add_child(rows)
 	time_value = _line(rows, ThemeFactory.CAPTION, "Time", ThemeFactory.VALUE, UiKit.format_time(result.seconds))
@@ -106,6 +130,8 @@ func build() -> void:
 	score_value = _line(rows, ThemeFactory.TITLE, "Score", ThemeFactory.DISPLAY_ACCENT, str(result.final_score))
 	new_best_score = _new_best(rows, s, "New best score", Stats.NEW_BEST_SCORE)
 	hints_value = _line(rows, ThemeFactory.CAPTION, "Hints used", ThemeFactory.VALUE, str(result.hints_used))
+	_add_v11_lines(rows)
+	_add_trophy_stickers(body, s)
 
 	var buttons: HBoxContainer = UiKit.hbox(s.space_m)
 	buttons.name = "Buttons"
@@ -131,10 +157,128 @@ func build() -> void:
 	coffee_button.pressed.connect(_on_coffee)
 	bottom.add_child(coffee)
 	halves.resized.connect(_fit_receipt)
-	receipt.minimum_size_changed.connect(_fit_receipt)
+	body.minimum_size_changed.connect(_fit_receipt)
 	stack.minimum_size_changed.connect(_fit_receipt)
 	_fit_receipt()
 	_animate(solved)
+
+	# Last child, so it draws above everything; it never takes a tap (11.6).
+	confetti = Confetti.new()
+	confetti.name = "Confetti"
+	add_child(confetti)
+	_throw_confetti()
+
+
+## The confetti is thrown once, when the screen is built inside the tree. The
+## screen is built once, so coming back from the browser or a change of
+## window shape never throws it again (GDD 20.4).
+func _throw_confetti() -> void:
+	if not is_inside_tree():
+		return
+	confetti.size = size
+	confetti.burst()
+
+
+## The rows 1.1 adds under the old receipt (GDD 21.4, DESIGN_SYSTEM.md 11.6),
+## each only when it applies, behind a rule. None applies: no rule either, and
+## the receipt is as in 1.0.
+func _add_v11_lines(rows: VBoxContainer) -> void:
+	var is_daily: bool = result.daily_date != "" and CalDate.label(result.daily_date) != ""
+	var has_rank: bool = result.rank >= 1 and result.rank <= Scoreboard.PER_LEVEL
+	var has_streak: bool = is_daily and result.streak >= 1
+	if not (has_rank or is_daily):
+		return
+	var rule: HSeparator = HSeparator.new()
+	rule.name = "V11Rule"
+	rule.theme_type_variation = ThemeFactory.RULE
+	rows.add_child(rule)
+	if has_rank:
+		var place: String = "%d in %s" % [result.rank, Levels.name_of(result.level)]
+		var extra: Control = null
+		if result.rank <= 3:
+			var medal: MedalView = MedalView.new()
+			medal.place = result.rank
+			medal.custom_minimum_size = Vector2(UiSizes.MEDAL, UiSizes.MEDAL)
+			extra = medal
+		rank_value = _line(rows, ThemeFactory.CAPTION, "Top 10 place", ThemeFactory.VALUE, place, extra, "Rank")
+		rank_medal = extra
+	if is_daily:
+		daily_value = _line(rows, ThemeFactory.CAPTION, "Daily puzzle", ThemeFactory.VALUE, CalDate.label(result.daily_date), null, "Daily")
+	if has_streak:
+		var flame: IconView = IconView.new()
+		flame.icon = Icons.FLAME
+		flame.theme_type_variation = ThemeFactory.VALUE
+		flame.custom_minimum_size = Vector2(UiSizes.FLAME, UiSizes.FLAME)
+		var text: String = "1 day" if result.streak == 1 else "%d days" % result.streak
+		streak_value = _line(rows, ThemeFactory.CAPTION, "Daily streak", ThemeFactory.VALUE, text, flame, "Streak")
+
+
+## A sticker for each new trophy, up to three, then one "And N more" (11.6).
+## They appear after the score count, one after another.
+func _add_trophy_stickers(body: VBoxContainer, s: GameSkin) -> void:
+	if result.new_trophies.is_empty():
+		return
+	var holder: VBoxContainer = UiKit.vbox(s.space_s)
+	holder.name = "Trophies"
+	body.add_child(holder)
+	var shown: int = mini(result.new_trophies.size(), MAX_TROPHY_STICKERS)
+	for i: int in shown:
+		var id: StringName = result.new_trophies[i]
+		var sticker: Control = _trophy_sticker(s, id, i % 2 == 1)
+		sticker.name = "Trophy_%s" % id
+		trophy_stickers.append(sticker)
+		holder.add_child(_centered(sticker))
+	var rest: int = result.new_trophies.size() - shown
+	if rest > 0:
+		more_sticker = UiKit.sticker(ThemeFactory.CELEBRATE_STICKER, ThemeFactory.CELEBRATE_STICKER_LABEL, "And %d more" % rest, s.celebrate_tilt)
+		more_sticker.name = "MoreTrophies"
+		holder.add_child(_centered(more_sticker))
+
+
+## A sticker centered in a row as tall as the sticker is when tilted, so two
+## tilted stickers one above the other never overlap.
+func _centered(item: Control) -> CenterContainer:
+	var center: CenterContainer = CenterContainer.new()
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	center.add_child(item)
+	var face: Control = item.get_node(^"Face") as Control
+	var keep_room: Callable = func() -> void:
+		center.custom_minimum_size.y = ceilf(tilted_height(item.custom_minimum_size, rad_to_deg(face.rotation)))
+	item.minimum_size_changed.connect(keep_room)
+	keep_room.call()
+	return center
+
+
+## One trophy sticker: the earned badge at the left, then "New trophy: Speedy"
+## wrapped to two lines at most. flipped tilts it clockwise instead of
+## counterclockwise, so neighbours alternate (DESIGN_SYSTEM.md 4.1).
+func _trophy_sticker(s: GameSkin, id: StringName, flipped: bool) -> Control:
+	var text: String = "New trophy: %s" % Trophies.title_of(id)
+	var sticker: Control = UiKit.sticker(ThemeFactory.STICKER, ThemeFactory.STICKER_LABEL, text, s.sticker_tilt)
+	var face: PanelContainer = sticker.get_node(^"Face") as PanelContainer
+	face.rotation = deg_to_rad(s.sticker_tilt) if flipped else -deg_to_rad(s.sticker_tilt)
+	var label: Label = face.get_child(0) as Label
+	face.remove_child(label)
+	var inside: HBoxContainer = UiKit.hbox(s.space_s)
+	face.add_child(inside)
+	var badge: BadgeView = BadgeView.new()
+	badge.trophy_id = id
+	badge.earned = true
+	badge.skin = s
+	badge.custom_minimum_size = Vector2(UiSizes.TROPHY_BADGE, UiSizes.TROPHY_BADGE)
+	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	inside.add_child(badge)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size.x = minf(_text_width(ThemeFactory.STICKER_LABEL, label.text) + 1.0, UiSizes.TROPHY_LABEL_W)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	inside.add_child(label)
+	return sticker
+
+
+## The width of text on one line in the role a label variation uses, in dp.
+static func _text_width(variation: StringName, text: String) -> float:
+	var role: StringName = ThemeFactory.VARIATION_ROLES[variation]
+	return ThemeFactory.role_font(role).get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, ThemeFactory.role_size(role)).x
 
 
 ## Stacked, the receipt keeps its size and nothing scrolls (7.9), unless
@@ -207,14 +351,20 @@ func _on_menu() -> void:
 		app.goto(AppService.MAIN_MENU)
 
 
-## A receipt line: caption at the left, value at the right.
-func _line(rows: VBoxContainer, caption_style: StringName, caption: String, value_style: StringName, value: String) -> Label:
-	var line: HBoxContainer = UiKit.hbox(0.0)
+## A receipt line: caption at the left, value at the right, with an optional
+## small mark (a medal or an icon) just before the value.
+func _line(rows: VBoxContainer, caption_style: StringName, caption: String, value_style: StringName, value: String, mark: Control = null, line_name: String = "") -> Label:
+	var line: HBoxContainer = UiKit.hbox(skin().space_s if mark != null else 0.0)
+	if line_name != "":
+		line.name = line_name
 	rows.add_child(line)
 	var left: Label = UiKit.label(caption_style, caption)
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	line.add_child(left)
+	if mark != null:
+		mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		line.add_child(mark)
 	var right: Label = UiKit.label(value_style, value)
 	right.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	line.add_child(right)
@@ -249,3 +399,31 @@ func _animate(solved: Control) -> void:
 			var pop: Tween = best.create_tween()
 			pop.tween_interval(Motion.SCORE_COUNT)
 			pop.tween_property(best, ^"modulate:a", 1.0, Motion.NEW_BEST_IN).set_trans(Motion.trans(&"NEW_BEST_IN")).set_ease(Motion.ease_of(&"NEW_BEST_IN"))
+	# The trophy stickers slam in after the score count and the New best
+	# labels, one after another (11.6).
+	var stickers: Array[Control] = trophy_stickers.duplicate()
+	if more_sticker != null:
+		stickers.append(more_sticker)
+	for i: int in stickers.size():
+		var item: Control = stickers[i]
+		var delay: float = Motion.SCORE_COUNT + Motion.NEW_BEST_IN + Motion.TROPHY_STAGGER * float(i)
+		item.modulate.a = 0.0
+		item.scale = Vector2(TROPHY_FROM_SCALE, TROPHY_FROM_SCALE)
+		var slam_in: Tween = item.create_tween().set_parallel(true)
+		slam_in.tween_property(item, ^"modulate:a", 1.0, Motion.TROPHY_IN).set_delay(delay)
+		slam_in.tween_property(item, ^"scale", Vector2.ONE, Motion.TROPHY_IN).set_delay(delay).set_trans(Motion.trans(&"TROPHY_IN")).set_ease(Motion.ease_of(&"TROPHY_IN"))
+
+
+## A round medal for places 1 to 3 on the receipt (Badges.draw_medal).
+class MedalView extends Control:
+	var place: int = 0
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_THEME_CHANGED:
+			queue_redraw()
+
+	func _draw() -> void:
+		Badges.draw_medal(self, place, Rect2(Vector2.ZERO, size), UiKit.skin_of(self))

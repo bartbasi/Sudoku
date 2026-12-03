@@ -112,6 +112,18 @@ func set_show_candidates(on: bool) -> void:
 	pad.set_mode_visible(on)
 
 
+## Digit counts on the pad keys (ARCHITECTURE.md 17.6). The play screen calls
+## it with true; lessons never do. Off hides the counts at once.
+func set_show_counts(on: bool) -> void:
+	controller.show_counts = on
+
+
+## Light candidates (ARCHITECTURE.md 17.10): the ring in light grey. Lessons
+## never call it.
+func set_faint_candidates(on: bool) -> void:
+	view.faint_ring = on
+
+
 ## The band below the header row: the play screen puts the level sticker
 ## there; the lesson player puts its lesson card there.
 func band_rect_global() -> Rect2:

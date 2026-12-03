@@ -1,0 +1,91 @@
+extends SceneTree
+## Screenshots of the version 1.1 play area: digit counts on the pad (some
+## digits done) in the Place look and in the Cross Out look, and the light
+## ring. Not a test file. Needs a window (headless has no renderer):
+##
+##   timeout 300 godot --path . --script res://tests/board/v11_capture.gd
+##
+## Writes build/board/v11-*.png at one pixel per dp. build/ is git ignored.
+
+const Fx := preload("res://tests/board/board_fixtures.gd")
+
+const OUT_DIR: String = "res://build/board/"
+const SCREENS: Array[Vector4] = [Vector4(360, 800, 32, 24), Vector4(320, 568, 32, 24)]
+
+var _started: bool = false
+
+
+func _process(_delta: float) -> bool:
+	if not _started:
+		_started = true
+		_run()
+	return false
+
+
+func _run() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
+	for screen: Vector4 in SCREENS:
+		await _capture(screen, "place-counts", false, false)
+		await _capture(screen, "cross-counts", true, false)
+		if int(screen.x) == 360:
+			await _capture(screen, "light-ring", true, true)
+	quit(0)
+
+
+func _set_window(size: Vector2i) -> void:
+	DisplayServer.window_set_size(size)
+	for _i: int in 3:
+		await process_frame
+	ScreenMetrics.apply_dp_scale(root)
+	await process_frame
+
+
+func _capture(screen: Vector4, name: String, cross: bool, faint: bool) -> void:
+	await _set_window(Vector2i(int(screen.x), int(screen.y)))
+	var skin: GameSkin = Fx.light()
+	var page: Panel = Panel.new()
+	page.theme = ThemeFactory.build(skin)
+	page.theme_type_variation = ThemeFactory.PAGE
+	page.size = Vector2(screen.x, screen.y)
+	root.add_child(page)
+	var area: PlayArea = PlayArea.new()
+	area.skin = skin
+	page.add_child(area)
+	area.header_height = Layout.HEADER_ROW
+	area.position = Vector2(0.0, screen.z)
+	area.size = Vector2(screen.x, screen.y - screen.z - screen.w)
+	var session: GameSession = _session(cross)
+	area.setup(session)
+	area.set_show_counts(true)
+	area.set_faint_candidates(faint)
+	area.controller.audio = Fx.FakeAudio.new()
+	area.add_child(area.controller.audio)
+	for _i: int in 6:
+		await process_frame
+	var image: Image = root.get_texture().get_image()
+	var path: String = "%sv11-%dx%d-%s.png" % [OUT_DIR, int(screen.x), int(screen.y), name]
+	image.save_png(path)
+	print("Wrote %s (%d by %d px)" % [path, image.get_width(), image.get_height()])
+	page.free()
+
+
+## A puzzle with every 1, 5 and 9 placed (those keys read done) and some of
+## the others, one empty cell selected.
+func _session(cross: bool) -> GameSession:
+	var puzzle: Puzzle = PuzzleSource.get_puzzle(Levels.EASY, 7)
+	var session: GameSession = GameSession.create(puzzle.id, puzzle.level, puzzle.givens, puzzle.solution, false)
+	var placed: int = 0
+	for cell: int in Sudoku.CELLS:
+		if session.board.digit(cell) != 0:
+			continue
+		var d: int = puzzle.solution[cell]
+		if d == 1 or d == 5 or d == 9 or (d == 3 and placed % 2 == 0):
+			session.select(cell)
+			session.press_digit(d)
+			placed += 1
+	for cell: int in Sudoku.CELLS:
+		if session.board.digit(cell) == 0:
+			session.select(cell)
+			break
+	session.set_mode(GameSession.Mode.CROSS_OUT if cross else GameSession.Mode.PLACE)
+	return session

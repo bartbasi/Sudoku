@@ -17,5 +17,7 @@ var hint_reasons: PackedInt32Array
 var hint_crosses: PackedInt32Array      # mark indices (cell * 9 + digit - 1) the hint says to cross (Hint.eliminations)
 var lesson_marks: PackedInt32Array      # cells a lesson screen points at
 var locked: bool = false                # completed board
-var show_ring: bool = true              # false: draw no candidate and no X, except each open candidate in hint_crosses,
+var faint_ring: bool = false            # true: open and crossed candidates, the hand X and the Auto Cross slash use the faint_* tokens
+                                        # (DESIGN_SYSTEM.md 11.9); hint_crosses chips, digits, highlights and conflicts are unchanged
+var show_ring: bool = true             # false: draw no candidate and no X, except each open candidate in hint_crosses,
                                         # drawn in its hint look; digits, highlights and conflicts are unchanged

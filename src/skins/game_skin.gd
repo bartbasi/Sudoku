@@ -2,7 +2,8 @@ class_name GameSkin extends Resource
 ## One built-in skin: its identity, then every color and size the game draws
 ## with. The tokens are the rows of the "Skin tokens" table in
 ## docs/DESIGN_SYSTEM.md section 1, with the same names, types, order and
-## groups. Values live in src/skins/pop_light.tres and src/skins/pop_dark.tres.
+## groups. Values live in the five skin files in src/skins/ (pop_light,
+## pop_dark, pop_mint, pop_grape, pop_ocean).
 ## Sizes are dp, shares or degrees as the table says.
 
 @export var id: StringName
@@ -28,6 +29,10 @@ class_name GameSkin extends Resource
 @export var hint_tag_bg: Color
 @export var hint_tag_text: Color
 @export var chart_bar: Color
+@export var medal_gold: Color
+@export var medal_silver: Color
+@export var medal_bronze: Color
+@export var medal_ink: Color
 
 @export_group("HUD")
 @export var hud_bg: Color
@@ -54,6 +59,10 @@ class_name GameSkin extends Resource
 @export var pad_key_cross_bg: Color
 @export var pad_key_cross_text: Color
 @export var pad_key_cross_mark: Color
+@export var pad_count_place: Color
+@export var pad_count_cross: Color
+@export var pad_done_bg: Color
+@export var pad_done_text: Color
 @export var mode_toggle_bg: Color
 @export var mode_toggle_text: Color
 @export var mode_toggle_active_bg: Color
@@ -89,6 +98,10 @@ class_name GameSkin extends Resource
 @export var hint_reason_mark: Color
 @export var hint_cross_bg: Color
 @export var conflict_mark: Color
+@export var faint_candidate_open: Color
+@export var faint_candidate_crossed: Color
+@export var faint_cross_mark_hand: Color
+@export var faint_cross_mark_auto: Color
 
 @export_group("Board shape")
 @export var line_cell_w: float

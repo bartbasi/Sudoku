@@ -1,26 +1,32 @@
 extends SceneTree
-## Writes the two skin files from the tables in docs/DESIGN_SYSTEM.md
-## section 1, so the doc is the one place a skin value is edited:
+## Writes the five skin files from the tables in docs/DESIGN_SYSTEM.md, so the
+## doc is the one place a skin value is edited:
 ##
 ##   timeout 300 godot --headless --path . --script res://tools/design/write_skins.gd
 ##
-## Writes src/skins/pop_light.tres and src/skins/pop_dark.tres as text
+## Reads section 1 (the identity table and the token table: Pop light and Pop
+## dark, and every number) and section 11.1 (the table of Mint, Grape and Ocean:
+## colors only; a number is Pop light's). Writes src/skins/pop_light.tres,
+## pop_dark.tres, pop_mint.tres, pop_grape.tres and pop_ocean.tres as text
 ## resources of script class GameSkin (format 3), with the identity fields and
 ## then every token in table order. Every value is written, even one that
 ## equals GameSkin's default, so each file shows the whole skin. Values are
 ## formatted with var_to_str(), Godot's own text resource writer. A file that
 ## already exists keeps its uid.
 ##
-## Exits with 1, writing nothing, if the tables do not match GameSkin's
-## properties (names, order, types) or a value does not parse.
+## Exits with 1, writing nothing, if GameSkin has a property the tables do not
+## list, lists it in another order or type, or a value does not parse. A table
+## row GameSkin does not have yet is written anyway and reported as pending
+## (version 1.1: grid-cell-artist adds the new properties after the tables).
 ## Then run check_contrast.gd. Owner: senior-graphic-designer.
 
 const DESIGN_SYSTEM_PATH: String = "res://docs/DESIGN_SYSTEM.md"
 const GAME_SKIN_PATH: String = "res://src/skins/game_skin.gd"
 const SKIN_DIR: String = "res://src/skins/"
-const SKIN_IDS: Array[String] = ["pop_light", "pop_dark"]
+const SKIN_IDS: Array[String] = ["pop_light", "pop_dark", "pop_mint", "pop_grape", "pop_ocean"]
 const IDENTITY_HEADER: String = "| Field | Type | `pop_light` | `pop_dark` |"
 const TOKEN_HEADER: String = "| Token | Type | Pop light | Pop dark |"
+const FIVE_HEADER: String = "| Token | Type | Mint | Grape | Ocean |"
 const IDENTITY_FIELDS: Array[String] = ["id", "display_name", "is_dark"]
 
 
@@ -31,37 +37,81 @@ func _initialize() -> void:
 
 func _run() -> int:
 	var problems: PackedStringArray = PackedStringArray()
-	var lines: PackedStringArray = FileAccess.get_file_as_string(DESIGN_SYSTEM_PATH).split("\n")
+	var lines: PackedStringArray = FileAccess.get_file_as_string(DESIGN_SYSTEM_PATH).split("
+")
 	var identity: Array[PackedStringArray] = _table(lines, IDENTITY_HEADER, problems)
 	var tokens: Array[PackedStringArray] = _table(lines, TOKEN_HEADER, problems)
+	var five: Array[PackedStringArray] = _table(lines, FIVE_HEADER, problems)
+	var five_by_name: Dictionary[String, PackedStringArray] = {}
+	for cells: PackedStringArray in five:
+		five_by_name[_unquote(cells[0])] = cells
 	var rows: Array[PackedStringArray] = identity + tokens
 	var properties: Array[Dictionary] = _skin_properties()
-	if rows.size() != properties.size():
-		problems.append("the tables have %d rows, GameSkin has %d properties" % [rows.size(), properties.size()])
-	for n: int in mini(rows.size(), properties.size()):
-		var name: String = _unquote(rows[n][0])
-		var expected: String = properties[n]["name"]
-		if name != expected:
-			problems.append("row %d is %s, GameSkin has %s there" % [n + 1, name, expected])
+	# GameSkin's properties must be the table rows in the same order, with
+	# rows the class does not have yet allowed in between (pending).
+	var pending: PackedStringArray = PackedStringArray()
+	var at: int = 0
+	for row: PackedStringArray in rows:
+		var name: String = _unquote(row[0])
+		if at < properties.size() and String(properties[at]["name"]) == name:
+			var kind: int = properties[at]["type"]
+			if kind != _type_of(row[1]):
+				problems.append("%s: the table says %s, GameSkin has %s" % [name, row[1], type_string(kind)])
+			at += 1
+		else:
+			pending.append(name)
+	if at < properties.size():
+		problems.append("GameSkin property %s is not in the tables at that place" % String(properties[at]["name"]))
+	for name: String in IDENTITY_FIELDS:
+		if pending.has(name):
+			problems.append("identity field %s is not a GameSkin property" % name)
 	for side: int in SKIN_IDS.size():
 		var values: PackedStringArray = PackedStringArray()
-		for n: int in mini(rows.size(), properties.size()):
-			var cell: String = _unquote(rows[n][2 + side])
-			var text: String = _value_text(cell, properties[n]["type"], problems, rows[n][0])
-			values.append("%s = %s" % [properties[n]["name"], text])
+		for row: PackedStringArray in rows:
+			var name: String = _unquote(row[0])
+			var cell: String = ""
+			if side < 2:
+				cell = _unquote(row[2 + side])
+			elif five_by_name.has(name):
+				cell = _unquote(five_by_name[name][2 + side - 2])
+			elif row[1] == "float":
+				cell = _unquote(row[2])
+			else:
+				problems.append("the table of section 11.1 has no row for %s" % name)
+				continue
+			var text: String = _value_text(cell, _type_of(row[1]), problems, row[0])
+			values.append("%s = %s" % [name, text])
 		if not problems.is_empty():
 			break
 		var id: String = SKIN_IDS[side]
-		if _unquote(identity[0][2 + side]) != id:
-			problems.append("the identity table's id for column %d is not %s" % [side + 1, id])
+		var written_id: String = _unquote(identity[0][2 + side]) if side < 2 else _unquote(five_by_name["id"][2 + side - 2])
+		if written_id != id:
+			problems.append("the identity table's id for skin %d is %s, not %s" % [side + 1, written_id, id])
 			break
 		_write(id, values, problems)
 	for problem: String in problems:
 		print("FAIL  %s" % problem)
+	if not pending.is_empty():
+		print("NOTE  %d table rows are not GameSkin properties yet (written anyway): %s" % [pending.size(), ", ".join(pending)])
 	if problems.is_empty():
 		print("Wrote %d skins with %d tokens each." % [SKIN_IDS.size(), tokens.size()])
 		return 0
 	return 1
+
+
+func _type_of(name: String) -> int:
+	match name:
+		"Color":
+			return TYPE_COLOR
+		"float":
+			return TYPE_FLOAT
+		"StringName":
+			return TYPE_STRING_NAME
+		"String":
+			return TYPE_STRING
+		"bool":
+			return TYPE_BOOL
+	return TYPE_NIL
 
 
 ## The rows of the table whose header row starts with header: every row that

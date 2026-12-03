@@ -40,6 +40,14 @@ func completed_count(level: int) -> int:
 	return _completed[level] if Levels.is_valid(level) else 0
 
 
+## Puzzles completed over all five levels.
+func total_completed() -> int:
+	var total: int = 0
+	for level: int in Levels.COUNT:
+		total += _completed[level]
+	return total
+
+
 func best_time(level: int) -> int:
 	return _best_time[level] if Levels.is_valid(level) else -1
 
@@ -56,10 +64,15 @@ func best_score(level: int) -> int:
 	return _best_score[level] if Levels.is_valid(level) else -1
 
 
-## A new puzzle's board first appeared.
+## A new puzzle's board first appeared. Also forgets the last completed id: the
+## guard exists only for a finished puzzle that comes back after a kill between
+## the stats write and the delete of its save, and that puzzle is resumed,
+## never started. A daily puzzle replayed on purpose has the same id as the one
+## just completed and must count (GDD 18.6).
 func record_start(level: int) -> void:
 	if Levels.is_valid(level):
 		_started[level] += 1
+		_last_completed_id = ""
 
 
 ## The id of the last puzzle record_completion() counted, or "" if none.

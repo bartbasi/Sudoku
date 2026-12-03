@@ -2,7 +2,7 @@ class_name PauseMenu
 extends Control
 ## The pause menu (GDD 8, DESIGN_SYSTEM.md 7.8): a full screen PAGE overlay
 ## that covers everything, the board included. Centered in the safe area:
-## PAUSED, the level sticker and the paused time, then Resume, Settings,
+## PAUSED, the level sticker ("Daily Hard" for a daily puzzle) and the paused time, then Resume, Settings,
 ## Menu and About, then the smaller Buy me a coffee button (GDD 15.7). Side
 ## by side (4.11) the first three take the left half and the buttons the
 ## right half; the right half has no room left at the smallest height, so
@@ -109,7 +109,7 @@ func show_for(session: GameSession) -> void:
 	for child: Node in level_box.get_children():
 		level_box.remove_child(child)
 		child.queue_free()
-	level_box.add_child(UiKit.sticker(ThemeFactory.STICKER, ThemeFactory.STICKER_LABEL, Levels.name_of(session.level), _skin.sticker_tilt))
+	level_box.add_child(level_sticker(session, _skin))
 	time_label.text = UiKit.format_time(session.elapsed_seconds())
 	_open = true
 	visible = true
@@ -118,6 +118,31 @@ func show_for(session: GameSession) -> void:
 		modulate.a = 0.0
 		var tween: Tween = create_tween()
 		tween.tween_property(self, ^"modulate:a", 1.0, Motion.PAUSE_IN).set_trans(Motion.trans(&"PAUSE_IN")).set_ease(Motion.ease_of(&"PAUSE_IN"))
+
+
+## The level sticker of session (GDD 21.5, DESIGN_SYSTEM.md 11.7), on the play
+## screen's band and here. An ordinary puzzle: the green sticker with the
+## level alone. A daily puzzle: the pink sticker with a calendar icon and
+## "Daily " and the level, for example "Daily Hard". Its label is the only
+## Label in it; for an ordinary puzzle UiKit.sticker_label finds it too.
+static func level_sticker(session: GameSession, skin: GameSkin) -> Control:
+	var level_name: String = Levels.name_of(session.level)
+	if session.daily_date == "":
+		return UiKit.sticker(ThemeFactory.STICKER, ThemeFactory.STICKER_LABEL, level_name, skin.sticker_tilt)
+	var sticker: Control = UiKit.sticker(ThemeFactory.CELEBRATE_STICKER, ThemeFactory.CELEBRATE_STICKER_LABEL, "Daily %s" % level_name, skin.sticker_tilt)
+	var face: PanelContainer = sticker.get_node(^"Face") as PanelContainer
+	var label: Label = face.get_child(0) as Label
+	face.remove_child(label)
+	var inside: HBoxContainer = UiKit.hbox(skin.space_xs)
+	face.add_child(inside)
+	var icon: IconView = IconView.new()
+	icon.icon = Icons.CALENDAR
+	icon.theme_type_variation = ThemeFactory.CELEBRATE_STICKER_LABEL
+	icon.custom_minimum_size = Vector2(UiSizes.DAILY_ICON, UiSizes.DAILY_ICON)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	inside.add_child(icon)
+	inside.add_child(label)
+	return sticker
 
 
 func is_open() -> bool:

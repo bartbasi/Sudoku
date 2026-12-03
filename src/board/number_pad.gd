@@ -21,6 +21,13 @@ class_name NumberPad extends Control
 ## fill the right column, each 1.5 keys plus half a gap tall, icon left of
 ## the caption. Nothing else moves.
 ##
+## Counts (DESIGN_SYSTEM.md 11.7): set_remaining with nine numbers puts a small
+## count at the top left of each digit key, in the Place or Cross Out count
+## color, and a key at 0 takes the done look (a quiet face and a check mark in
+## place of the count). A done key works exactly like any other. An empty array
+## hides it all, and the pad is then exactly as it was before counts existed.
+## The counts are drawn by one overlay above the keys, only when they show.
+##
 ## Scene: scenes/board/number_pad.tscn. Owner: board-input-dev.
 
 signal digit_pressed(digit: int)
@@ -29,6 +36,7 @@ signal erase_pressed()
 signal undo_pressed()
 
 const Support := preload("res://src/board/board_support.gd")
+const PopBox := preload("res://src/design/pop_box.gd")
 
 const MODE: StringName = &"mode"
 const PLACE: StringName = &"place"
@@ -37,6 +45,15 @@ const ERASE: StringName = &"erase"
 const UNDO: StringName = &"undo"
 ## The 3 by 3 digit block as one area (lesson data names it "pad").
 const PAD: StringName = &"pad"
+
+## The count's place on a key face (DESIGN_SYSTEM.md 11.7): its left edge 6 dp
+## in, its ink from 5 to 12.8 dp below the top edge. The check mark is a 10 dp
+## icon centered on the same band.
+const COUNT_LEFT: float = 6.0
+const COUNT_INK_TOP: float = 5.0
+const COUNT_BASELINE: float = 12.8
+const COUNT_INK_HEIGHT: float = 7.8
+const CHECK_SIDE: float = 10.0
 
 ## The skin whose spacing the pad lays out with. Null means the Skins
 ## autoload's current skin; tests and captures set one directly.
@@ -62,6 +79,9 @@ var _faces: Dictionary[StringName, Rect2] = {}
 var _touch: Dictionary[StringName, Rect2] = {}
 var _watched_service: Node = null
 var _presses: Array[Tween] = []
+## What each digit still needs (index d - 1), or empty while the counts hide.
+var _remaining: PackedInt32Array = PackedInt32Array()
+var _overlay: Control = null
 ## The size the faces were last placed for, so a query after a resize the
 ## pad was not told about (outside the tree) lays it out first.
 var _laid_out_for: Vector2 = Vector2(-1.0, -1.0)
@@ -90,6 +110,13 @@ func _init() -> void:
 	_erase.text = ThemeFactory.display_text(ThemeFactory.PAD_ACTION, "Erase")
 	_erase.icon = Icons.texture(Icons.ERASE)
 	_erase.expand_icon = true
+	_overlay = Control.new()
+	_overlay.name = "Counts"
+	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_overlay.draw.connect(_draw_counts)
+	add_child(_overlay, false, Node.INTERNAL_MODE_FRONT)
+	set_process(false)
 	_show_mode()
 	_align_actions()
 	_undo.disabled = true
@@ -110,6 +137,15 @@ func _notification(what: int) -> void:
 			for tween: Tween in _presses:
 				if tween.is_valid():
 					tween.kill()
+
+
+## Runs only while a key press is moving with counts showing, so the count
+## follows the face as it sinks and springs back.
+func _process(_delta: float) -> void:
+	_presses.assign(_presses.filter(func(running: Tween) -> bool: return running.is_valid()))
+	_overlay.queue_redraw()
+	if _presses.is_empty():
+		set_process(false)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -159,6 +195,40 @@ func control_at(point: Vector2) -> StringName:
 func set_mode(mode: int) -> void:
 	_mode = GameSession.Mode.CROSS_OUT if mode == GameSession.Mode.CROSS_OUT else GameSession.Mode.PLACE
 	_show_mode()
+
+
+## Shows how many of each digit the board still needs: nine numbers, index
+## d - 1 for digit d, each clamped to 0 to 9. An empty array hides the counts,
+## and so does any other size. A key at 0 takes the done look.
+func set_remaining(counts: PackedInt32Array) -> void:
+	var next: PackedInt32Array = PackedInt32Array()
+	if counts.size() == 9:
+		next.resize(9)
+		for i: int in 9:
+			next[i] = clampi(counts[i], 0, 9)
+	if next == _remaining:
+		return
+	_remaining = next
+	_show_mode()
+	_overlay.queue_redraw()
+
+
+## What a digit still needs, or -1 while the counts are hidden (and for a
+## digit outside 1 to 9).
+func remaining(digit: int) -> int:
+	if _remaining.size() != 9 or digit < 1 or digit > 9:
+		return -1
+	return _remaining[digit - 1]
+
+
+## Where a key's count (or its check mark when done) is inked, on screen, at
+## the key's current press. An empty Rect2 while the counts are hidden.
+func count_rect_global(digit: int) -> Rect2:
+	if remaining(digit) < 0:
+		return Rect2()
+	_ensure_layout()
+	var face: Rect2 = _faces.get(StringName("pad:%d" % digit), Rect2())
+	return get_global_transform() * _count_rect(digit, face)
 
 
 func set_undo_enabled(enabled: bool) -> void:
@@ -233,6 +303,8 @@ func _press(button: Button) -> void:
 	var tween: Tween = Motion.press(button)
 	if tween == null:
 		return
+	if _remaining.size() == 9:
+		set_process(true)
 	_presses.assign(_presses.filter(func(running: Tween) -> bool: return running.is_valid()))
 	_presses.append(tween)
 
@@ -252,9 +324,17 @@ func _make_button(node_name: String, variation: StringName) -> Button:
 
 
 func _show_mode() -> void:
-	var variation: StringName = ThemeFactory.PAD_KEY_CROSS if _mode == GameSession.Mode.CROSS_OUT else ThemeFactory.PAD_KEY_PLACE
-	for key: Button in _digits:
-		key.theme_type_variation = variation
+	var cross: bool = _mode == GameSession.Mode.CROSS_OUT
+	for i: int in 9:
+		var done: bool = _remaining.size() == 9 and _remaining[i] == 0
+		var variation: StringName = ThemeFactory.PAD_KEY_PLACE
+		if cross:
+			variation = ThemeFactory.PAD_KEY_CROSS_DONE if done else ThemeFactory.PAD_KEY_CROSS
+		elif done:
+			variation = ThemeFactory.PAD_KEY_PLACE_DONE
+		_digits[i].theme_type_variation = variation
+	if _overlay != null:
+		_overlay.queue_redraw()
 	_place.set_pressed_no_signal(_mode == GameSession.Mode.PLACE)
 	_cross.set_pressed_no_signal(_mode == GameSession.Mode.CROSS_OUT)
 
@@ -282,6 +362,8 @@ func _layout() -> void:
 	if current == null or _place == null:
 		return
 	_laid_out_for = size
+	if _overlay != null:
+		_overlay.queue_redraw()
 	var gap: float = current.space_s
 	var inset: float = gap * 0.5
 	var faces_w: float = maxf(0.0, size.x - 2.0 * inset - current.shadow_offset)
@@ -316,6 +398,41 @@ func _layout() -> void:
 		_place_button(buttons[control], faces[control])
 		_faces[control] = faces[control]
 		_touch[control] = faces[control].grow(inset)
+
+
+## The ink of the count on a face (the 7.8 dp tall number, or the check's
+## square), moved with the face while the key sinks.
+func _count_rect(digit: int, face: Rect2) -> Rect2:
+	var key: Button = _digits[digit - 1]
+	var box: PopBox = key.get_theme_stylebox(&"normal") as PopBox
+	var shift: float = box.shadow_offset * box.press if box != null else 0.0
+	var origin: Vector2 = face.position + Vector2(shift, shift)
+	if _remaining[digit - 1] == 0:
+		var centre: float = COUNT_INK_TOP + COUNT_INK_HEIGHT * 0.5
+		return Rect2(origin + Vector2(COUNT_LEFT, centre - CHECK_SIDE * 0.5), Vector2(CHECK_SIDE, CHECK_SIDE))
+	var font: Font = ThemeFactory.role_font(ThemeFactory.ROLE_PAD_COUNT)
+	var width: float = font.get_string_size(str(_remaining[digit - 1]), HORIZONTAL_ALIGNMENT_LEFT, -1, ThemeFactory.role_size(ThemeFactory.ROLE_PAD_COUNT)).x
+	return Rect2(origin + Vector2(COUNT_LEFT, COUNT_INK_TOP), Vector2(width, COUNT_INK_HEIGHT))
+
+
+func _draw_counts() -> void:
+	var current: GameSkin = Support.skin_for(self, skin)
+	if current == null or _remaining.size() != 9:
+		return
+	_ensure_layout()
+	var font: Font = ThemeFactory.role_font(ThemeFactory.ROLE_PAD_COUNT)
+	var font_size: int = ThemeFactory.role_size(ThemeFactory.ROLE_PAD_COUNT)
+	var count_color: Color = current.pad_count_cross if _mode == GameSession.Mode.CROSS_OUT else current.pad_count_place
+	for digit: int in range(1, 10):
+		var face: Rect2 = _faces.get(StringName("pad:%d" % digit), Rect2())
+		if not face.has_area():
+			continue
+		var ink: Rect2 = _count_rect(digit, face)
+		if _remaining[digit - 1] == 0:
+			Icons.draw(_overlay, Icons.CHECK, ink, current.pad_done_text)
+		else:
+			_overlay.draw_string(font, Vector2(ink.position.x, ink.position.y + COUNT_BASELINE - COUNT_INK_TOP),
+				str(_remaining[digit - 1]), HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size, count_color)
 
 
 func _ensure_layout() -> void:

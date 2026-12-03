@@ -19,9 +19,16 @@ const CLOSE: StringName = &"close"
 const CHECK: StringName = &"check"
 const LOCK: StringName = &"lock"
 const COFFEE: StringName = &"coffee"
+const TROPHY: StringName = &"trophy"
+const CALENDAR: StringName = &"calendar"
+const FLAME: StringName = &"flame"
+const STAR: StringName = &"star"
+const MEDAL: StringName = &"medal"
+const NEXT: StringName = &"next"
 
 const ALL: Array[StringName] = [
 	UNDO, ERASE, MODE_PLACE, MODE_CROSS_OUT, HINT, PAUSE, PLAY, SETTINGS, BACK, CLOSE, CHECK, LOCK, COFFEE,
+	TROPHY, CALENDAR, FLAME, STAR, MEDAL, NEXT,
 ]
 
 ## Stroke weight as a share of the icon side.
@@ -192,7 +199,74 @@ static func _parts(icon: StringName) -> Array[Part]:
 					var t: float = float(i) / 8.0
 					wisp.append(Vector2(x + 0.04 * sin(t * PI) - 0.02, lerpf(0.32, 0.10, t)))
 				parts.append(Part.new(_OPEN, wisp))
+		TROPHY:
+			# A cup (filled) on a stem and a base, with open handles. Units
+			# are 24 to the side (DESIGN_SYSTEM.md 11.11).
+			parts.append(Part.new(_FILL, _grid([6, 3, 18, 3, 18, 8, 16, 12, 12, 14, 8, 12, 6, 8])))
+			parts.append(Part.new(_OPEN, _grid([6, 5, 2, 5, 2, 9, 6, 10])))
+			parts.append(Part.new(_OPEN, _grid([18, 5, 22, 5, 22, 9, 18, 10])))
+			parts.append(Part.new(_FILL, _grid([10.5, 14, 13.5, 14, 13.5, 18, 10.5, 18])))
+			parts.append(Part.new(_FILL, _grid([7, 18, 17, 18, 17, 21.5, 7, 21.5])))
+		CALENDAR:
+			# A page with a filled header, two ring tabs and three days.
+			parts.append(Part.new(_CLOSED, _grid([3, 5, 21, 5, 21, 21, 3, 21])))
+			parts.append(Part.new(_FILL, _grid([3, 5, 21, 5, 21, 10, 3, 10])))
+			parts.append(Part.new(_OPEN, _grid([8, 2, 8, 7])))
+			parts.append(Part.new(_OPEN, _grid([16, 2, 16, 7])))
+			for x: float in [6.0, 10.75, 15.5]:
+				parts.append(Part.new(_FILL, _grid([x, 13.5, x + 2.5, 13.5, x + 2.5, 16.0, x, 16.0])))
+		FLAME:
+			# A flame outline with a filled tongue inside. The tip is blunted by
+				# 1.6 units (two points at y 3.6 instead of one at y 2), so the mitered
+				# stroke stays inside the square.
+			parts.append(Part.new(_CLOSED, _grid([11.2, 3.6, 12.8, 3.6, 14.5, 6.5, 17.5, 9.5, 19, 14.5, 17.5, 19, 12, 22, 6.5, 19, 5, 14.5, 6.5, 10.5, 8.5, 12.5, 9, 8])))
+			parts.append(Part.new(_FILL, _grid([12, 12.5, 14, 16, 13.5, 19, 12, 20, 10.5, 19, 10, 16.5])))
+		STAR:
+			# A five point star, tip up, as ten triangles from its center
+			# (the star is not convex).
+			var tips: PackedVector2Array = PackedVector2Array()
+			for k: int in 10:
+				var radius: float = 10.0 if k % 2 == 0 else 4.4
+				var angle: float = -PI * 0.5 + TAU * float(k) / 10.0
+				tips.append(Vector2(12.0, 12.6) + Vector2(cos(angle), sin(angle)) * radius)
+			for k: int in 10:
+				parts.append(Part.new(_FILL, PackedVector2Array([Vector2(12.0, 12.6) / GRID, tips[k] / GRID, tips[(k + 1) % 10] / GRID])))
+		MEDAL:
+			# A ringed disc with a center dot, hung from two ribbons (they start
+				# 0.5 units in and 0.6 down from the grid's points, so the square ends
+				# stay inside the square).
+			var disc: PackedVector2Array = _arc(Vector2(12.0, 15.0), 6.0, 0.0, TAU, 16)
+			disc.remove_at(disc.size() - 1)
+			parts.append(Part.new(_CLOSED, _scaled(disc)))
+			var dot: PackedVector2Array = _arc(Vector2(12.0, 15.0), 2.0, 0.0, TAU, 10)
+			dot.remove_at(dot.size() - 1)
+			parts.append(Part.new(_FILL, _scaled(dot)))
+			parts.append(Part.new(_OPEN, _grid([8.5, 2.6, 11, 9.5])))
+			parts.append(Part.new(_OPEN, _grid([15.5, 2.6, 13, 9.5])))
+		NEXT:
+			# BACK mirrored: an arrow pointing right.
+			parts.append(Part.new(_OPEN, PackedVector2Array([Vector2(0.20, 0.5), Vector2(0.74, 0.5)])))
+			parts.append(Part.new(_OPEN, PackedVector2Array([Vector2(0.52, 0.26), Vector2(0.76, 0.5), Vector2(0.52, 0.74)])))
 	return parts
+
+
+## Side of the grid the 1.1 icons are given on (DESIGN_SYSTEM.md 11.11).
+const GRID: float = 24.0
+
+
+## Flat x, y pairs on the 24 unit grid as points in the unit square.
+static func _grid(flat: Array) -> PackedVector2Array:
+	var points: PackedVector2Array = PackedVector2Array()
+	for i: int in range(0, flat.size(), 2):
+		points.append(Vector2(float(flat[i]), float(flat[i + 1])) / GRID)
+	return points
+
+
+static func _scaled(points: PackedVector2Array) -> PackedVector2Array:
+	var result: PackedVector2Array = PackedVector2Array()
+	for point: Vector2 in points:
+		result.append(point / GRID)
+	return result
 
 
 static func _arc(center: Vector2, radius: float, from_angle: float, to_angle: float, steps: int) -> PackedVector2Array:

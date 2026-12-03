@@ -14,12 +14,24 @@ const POSITION_B: Array[Vector2i] = [
 const SOLUTION_B: String = "735146892691528347482739651378254169924617538156893274869371425517462983243985716"
 
 
-## Counts clicks in place of the Audio autoload.
+## Counts sounds in place of the Audio autoload. log keeps their order.
 class FakeAudio extends Node:
 	var clicks: int = 0
+	var groups: int = 0
+	var wins: int = 0
+	var log: Array[String] = []
 
 	func play_click() -> void:
 		clicks += 1
+		log.append("click")
+
+	func play_group() -> void:
+		groups += 1
+		log.append("group")
+
+	func play_win() -> void:
+		wins += 1
+		log.append("win")
 
 
 static func light() -> GameSkin:

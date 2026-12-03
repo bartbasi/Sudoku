@@ -207,8 +207,8 @@ func test_session_rejects_corrupt_data() -> void:
 	assert_eq(GameSession.from_dict([]), null)
 	assert_eq(GameSession.from_dict({}), null)
 	for key: String in good.keys():
-		if key == "hint":
-			continue
+		if key == "hint" or key == "daily":
+			continue  # "hint" may be null; "daily" is missing in older saves (tested in test_v11_session.gd)
 		var missing: Dictionary = good.duplicate(true)
 		missing.erase(key)
 		assert_eq(GameSession.from_dict(missing), null, "missing %s" % key)

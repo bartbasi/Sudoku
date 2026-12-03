@@ -13,16 +13,17 @@ func _service() -> Node:
 func test_all_lists_the_built_in_skins_in_display_order() -> void:
 	var service: Node = _service()
 	var skins: Array[GameSkin] = service.all()
-	assert_eq(skins.size(), 2, "number of skins")
-	if skins.size() == 2:
-		assert_eq(skins[0].id, &"pop_light")
-		assert_eq(skins[1].id, &"pop_dark")
-		assert_eq(skins[0].display_name, "Light")
-		assert_eq(skins[1].display_name, "Dark")
-		assert_false(skins[0].is_dark)
-		assert_true(skins[1].is_dark)
+	var ids: Array[StringName] = [&"pop_light", &"pop_dark", &"pop_mint", &"pop_grape", &"pop_ocean"]
+	var names: Array[String] = ["Light", "Dark", "Mint", "Grape", "Ocean"]
+	var dark: Array[bool] = [false, true, false, false, true]
+	assert_eq(skins.size(), 5, "number of skins")
+	if skins.size() == 5:
+		for i: int in 5:
+			assert_eq(skins[i].id, ids[i], "id %d" % i)
+			assert_eq(skins[i].display_name, names[i], "name %d" % i)
+			assert_eq(skins[i].is_dark, dark[i], "is_dark %d" % i)
 	skins.clear()
-	assert_eq(service.all().size(), 2, "all() hands out a copy")
+	assert_eq(service.all().size(), 5, "all() hands out a copy")
 	service.free()
 
 
@@ -40,7 +41,9 @@ func test_get_skin_finds_known_ids_only() -> void:
 	var service: Node = _service()
 	var dark: GameSkin = service.get_skin(&"pop_dark")
 	assert_true(dark != null and dark.id == &"pop_dark", "pop_dark")
-	assert_true(service.get_skin(&"pop_light") != null, "pop_light")
+	for id: StringName in [&"pop_light", &"pop_mint", &"pop_grape", &"pop_ocean"]:
+		var skin: GameSkin = service.get_skin(id)
+		assert_true(skin != null and skin.id == id, String(id))
 	assert_true(service.get_skin(&"neon") == null, "unknown id")
 	assert_true(service.get_skin(&"") == null, "empty id")
 	service.free()
@@ -72,4 +75,22 @@ func test_apply_falls_back_to_the_default_for_unknown_ids() -> void:
 	var current: GameSkin = service.current
 	assert_eq(current.id, &"pop_light", "unknown id falls back to pop_light")
 	assert_eq(seen.size(), 1, "the fallback still emits")
+	service.free()
+
+
+func test_apply_reaches_every_skin() -> void:
+	var service: Node = _service()
+	for id: StringName in [&"pop_mint", &"pop_grape", &"pop_ocean", &"pop_dark", &"pop_light"]:
+		service.apply(id)
+		var current: GameSkin = service.current
+		assert_eq(current.id, id, "current after apply %s" % id)
+	service.free()
+
+
+func test_order_is_that_of_the_settings_skin_ids() -> void:
+	var service: Node = _service()
+	var skins: Array[GameSkin] = service.all()
+	assert_eq(skins.size(), Settings.SKIN_IDS.size(), "one skin per Settings.SKIN_IDS entry")
+	for i: int in mini(skins.size(), Settings.SKIN_IDS.size()):
+		assert_eq(skins[i].id, Settings.SKIN_IDS[i], "skin %d" % i)
 	service.free()

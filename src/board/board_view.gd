@@ -36,6 +36,16 @@ var show_ring: bool = true:
 		show_ring = value
 		_request_redraw()
 
+## True draws the candidate ring in the light grey of Light candidates
+## (ARCHITECTURE.md 17.10). Copied into BoardDrawState.faint_ring. Lessons
+## never set it.
+var faint_ring: bool = false:
+	set(value):
+		if faint_ring == value:
+			return
+		faint_ring = value
+		_request_redraw()
+
 ## Cells a lesson screen points at, drawn in the hint reason look.
 var lesson_marks: PackedInt32Array = PackedInt32Array():
 	set(value):
@@ -138,6 +148,7 @@ func draw_state() -> BoardDrawState:
 	var state: BoardDrawState = BoardDrawState.new()
 	state.lesson_marks = lesson_marks.duplicate()
 	state.show_ring = show_ring
+	state.faint_ring = faint_ring
 	if session == null or session.board == null:
 		return state
 	var board: Board = session.board
@@ -161,17 +172,21 @@ func draw_state() -> BoardDrawState:
 
 ## Starts a board effect (CellEffect.Kind) on a cell. The effect draws on the
 ## layer above the board while Motion's tween runs, then goes away. A new
-## effect on a cell ends the one running there.
-func play_effect(kind: int, cell: int, digit: int) -> void:
+## effect on a cell ends the one running there. A GROUP flash runs beside the
+## cell's own PLACE effect (it starts after it), so it ends only another GROUP
+## flash on the cell; step is its distance along the group, which sets its
+## start delay (Motion.effect_delay).
+func play_effect(kind: int, cell: int, digit: int, step: int = 0) -> void:
 	if not Sudoku.is_cell(cell):
 		return
 	for running: CellEffect in _effects.duplicate():
-		if running.cell == cell:
+		if running.cell == cell and (kind != CellEffect.Kind.GROUP or running.kind == CellEffect.Kind.GROUP):
 			_effects.erase(running)
 	var effect: CellEffect = CellEffect.new()
 	effect.kind = kind
 	effect.cell = cell
 	effect.digit = digit
+	effect.step = clampi(step, 0, 8)
 	_effects.append(effect)
 	var tween: Tween = Motion.effect_tween(self, effect, _layer.queue_redraw)
 	tween.finished.connect(_end_effect.bind(effect, tween))

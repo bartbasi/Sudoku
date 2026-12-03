@@ -99,3 +99,30 @@ func test_last_id_from_bad_data() -> void:
 	var mixed: Dictionary = _json(stats.to_dict())
 	mixed["last_completed"] = "x"
 	assert_eq(Stats.from_dict(mixed).completed_count(Levels.EASY), 1)
+
+
+func test_start_forgets_the_last_id_so_a_replay_counts() -> void:
+	var stats: Stats = Stats.new()
+	stats.record_start(Levels.EASY)
+	stats.record_completion(Levels.EASY, 300, 276, "1.1.42")
+	stats.record_start(Levels.EASY)
+	assert_eq(stats.last_completed_id(), "")
+	assert_false(stats.has_completed("1.1.42"))
+	stats.record_completion(Levels.EASY, 250, 300, "1.1.42")
+	assert_eq(stats.completed_count(Levels.EASY), 2, "the same id counts again after a start")
+
+
+func test_no_start_in_between_still_counts_once() -> void:
+	var stats: Stats = Stats.new()
+	stats.record_start(Levels.EASY)
+	stats.record_completion(Levels.EASY, 300, 276, "1.1.42")
+	stats.record_completion(Levels.EASY, 250, 300, "1.1.42")
+	assert_eq(stats.completed_count(Levels.EASY), 1)
+
+
+func test_reset_still_keeps_the_id() -> void:
+	var stats: Stats = Stats.new()
+	stats.record_start(Levels.EASY)
+	stats.record_completion(Levels.EASY, 300, 276, "1.1.42")
+	stats.reset(-1)
+	assert_eq(stats.last_completed_id(), "1.1.42")

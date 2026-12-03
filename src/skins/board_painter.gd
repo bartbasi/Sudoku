@@ -69,6 +69,9 @@ const ERASE_RING_SHARE: float = 120.0 / 100.0  # the ring fades in over 120 ms f
 const CROSS_FROM_SCALE: float = 1.3
 const RESTORE_TO_SCALE: float = 0.8
 const COMPLETE_GROWTH: float = 0.08
+const GROUP_PEAK_ALPHA: float = 0.9
+const GROUP_FLIP_ALPHA: float = 0.45
+const GROUP_GROWTH: float = 0.08
 
 # Device mapping, set by _begin() for every draw call.
 var _canvas: CanvasItem = null
@@ -174,6 +177,8 @@ func draw_effects(canvas: CanvasItem, square: Rect2, effects: Array[CellEffect],
 				_draw_mark_effect(effect)
 			CellEffect.Kind.COMPLETE:
 				_draw_complete_effect(effect)
+			CellEffect.Kind.GROUP:
+				_draw_group_effect(effect)
 	_pop_pixels()
 
 
@@ -420,19 +425,42 @@ func _draw_candidate(cell: int, digit: int, corner: Vector2, fill: Color, alpha:
 	var knockout: int = _knockout_px()
 	match look:
 		Look.CROSSED_HAND:
-			_draw_hand_x(corner, digit, 1.0, _faded(s.cross_mark_hand, alpha))
+			_draw_hand_x(corner, digit, 1.0, _faded(_ring_hand_x_color(), alpha))
 			_canvas.draw_char_outline(_candidate_font, at, text, _candidate_px, knockout, _faded(fill, alpha))
-			_canvas.draw_char(_candidate_font, at, text, _candidate_px, _faded(s.candidate_crossed, alpha))
+			_canvas.draw_char(_candidate_font, at, text, _candidate_px, _faded(_ring_crossed_color(), alpha))
 		Look.CROSSED_AUTO:
-			_canvas.draw_char(_candidate_font, at, text, _candidate_px, _faded(s.candidate_crossed, alpha))
+			_canvas.draw_char(_candidate_font, at, text, _candidate_px, _faded(_ring_crossed_color(), alpha))
 			var box: Rect2 = _mark_rects[digit - 1]
-			_canvas.draw_line(corner + box.position, corner + box.end, _faded(s.cross_mark_auto, alpha), _weight(s.cross_mark_w), true)
+			_canvas.draw_line(corner + box.position, corner + box.end, _faded(_ring_slash_color(), alpha), _weight(s.cross_mark_w), true)
 		Look.HINT_CHIP:
 			_draw_chip(corner, digit, alpha)
 			_canvas.draw_char_outline(_candidate_font, at, text, _candidate_px, knockout, _faded(s.hint_cross_bg, alpha))
 			_canvas.draw_char(_candidate_font, at, text, _candidate_px, _faded(s.cell_bg, alpha))
 		_:
-			_canvas.draw_char(_candidate_font, at, text, _candidate_px, _faded(s.candidate_open, alpha))
+			_canvas.draw_char(_candidate_font, at, text, _candidate_px, _faded(_ring_open_color(), alpha))
+
+
+## The ring colors: the normal tokens, or the four faint_* tokens when the
+## state asks for the light ring (DESIGN_SYSTEM.md 11.9). Hint chips never use
+## them.
+func _faint() -> bool:
+	return _state != null and _state.faint_ring
+
+
+func _ring_open_color() -> Color:
+	return _skin.faint_candidate_open if _faint() else _skin.candidate_open
+
+
+func _ring_crossed_color() -> Color:
+	return _skin.faint_candidate_crossed if _faint() else _skin.candidate_crossed
+
+
+func _ring_hand_x_color() -> Color:
+	return _skin.faint_cross_mark_hand if _faint() else _skin.cross_mark_hand
+
+
+func _ring_slash_color() -> Color:
+	return _skin.faint_cross_mark_auto if _faint() else _skin.cross_mark_auto
 
 
 ## The look of the candidate at mark index (cell * 9 + digit - 1). With the
@@ -640,10 +668,10 @@ func _draw_mark_effect(effect: CellEffect) -> void:
 		_draw_chip(corner, digit, 1.0)
 	var x_scale: float = lerpf(CROSS_FROM_SCALE, 1.0, p) if crossing else lerpf(1.0, RESTORE_TO_SCALE, p)
 	var x_alpha: float = clampf(p, 0.0, 1.0) if crossing else 1.0 - clampf(p, 0.0, 1.0)
-	_draw_hand_x(corner, digit, x_scale, _faded(s.cross_mark_hand, x_alpha))
+	_draw_hand_x(corner, digit, x_scale, _faded(_ring_hand_x_color(), x_alpha))
 	var text: String = DIGIT_TEXT[digit]
 	var at: Vector2 = corner + _candidate_origin[digit - 1]
-	var digit_color: Color = s.candidate_crossed if crossing else s.candidate_open
+	var digit_color: Color = _ring_crossed_color() if crossing else _ring_open_color()
 	var outline: Color = fill
 	if not crossing and open_look and _chips[cell * 9 + digit - 1] != 0:
 		digit_color = s.cell_bg
@@ -665,6 +693,52 @@ func _draw_complete_effect(effect: CellEffect) -> void:
 	_draw_digit(cell, digit, _digit_color(cell, digit), 1.0)
 	_push_pixels()
 	_redraw_conflict_bar(cell)
+
+
+## GROUP (DESIGN_SYSTEM.md 11.8): an inversion wave on one cell of a completed
+## group. A block of the cell's inside in the skin's ink at 0.9 x sin(pi t),
+## with the digit over it, in cell_bg while the block is dark enough (alpha
+## above 0.45) and in its own color before that, scaled 1 + 0.08 x sin(pi t).
+## Drawn from progress alone; a cell without a digit, and progress at or
+## outside 0 and 1, draw nothing.
+func _draw_group_effect(effect: CellEffect) -> void:
+	var cell: int = effect.cell
+	var digit: int = _group_digit(effect)
+	var alpha: float = _group_alpha(effect.progress)
+	if digit == 0 or alpha <= 0.0:
+		return
+	var w: float = _weight(_skin.line_cell_w)
+	_canvas.draw_rect(_cell_px(cell).grow(-w * 0.5), _faded(_skin.outline, alpha))
+	_with_scale(_cell_center(cell), _group_scale(effect.progress))
+	_draw_digit(cell, digit, _group_digit_color(cell, digit, alpha), 1.0)
+	_push_pixels()
+	_redraw_conflict_bar(cell)
+
+
+## The digit a GROUP effect redraws: the board's digit, else the effect's own;
+## 0 when the cell has none.
+func _group_digit(effect: CellEffect) -> int:
+	var digit: int = _digit(effect.cell)
+	if digit == 0 and effect.digit >= 1 and effect.digit <= 9:
+		digit = effect.digit
+	return digit
+
+
+## The block's alpha: one arch over the effect, nothing at 0 and 1.
+func _group_alpha(progress: float) -> float:
+	if progress <= 0.0 or progress >= 1.0:
+		return 0.0
+	return maxf(0.0, GROUP_PEAK_ALPHA * sin(PI * progress))
+
+
+func _group_scale(progress: float) -> float:
+	return 1.0 + GROUP_GROWTH * sin(PI * clampf(progress, 0.0, 1.0))
+
+
+func _group_digit_color(cell: int, digit: int, block_alpha: float) -> Color:
+	if block_alpha > GROUP_FLIP_ALPHA:
+		return _skin.cell_bg
+	return _digit_color(cell, digit)
 
 
 ## The alpha of the ring layer under a PLACE or ERASE effect. With the ring

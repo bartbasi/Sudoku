@@ -1,8 +1,8 @@
 # Sudoku: Design System
 
-Owner: senior-graphic-designer. Status: Phase 2, 2026-10-11; Phase 3 addition 2026-10-12, the hint cross chip (Bart, Hard Stop 2; sections 1, 2.7 to 2.9); 2026-10-12, the SUDOKU wordmark and the icon placeholder (sections 7.1, 7.2 and 9); 2026-10-12, the final app icon, Ring, made bolder (sections 7.1 and 9); 2026-10-12, number pad labels fit their faces down to 320 by 568 dp (sections 3.2, 3.5, 4.6, 5 and 10); 2026-10-12, Phase 4: the header row, Continue and the hint panel fit their design, the making a puzzle wait, the lesson card's wrong tap tag and height, and which sizes are Layout constants (sections 1, 3.2, 3.6, 4.6, 4.8, 5, 6, 7 and 10); 2026-10-12, Phase 6: window shapes for foldables and split screen, side by side and too small (sections 4.7, 4.8, 4.9, 4.11, 7.6 and 10); 2026-10-14, the title screen, Info and About (Bart, title screen; sections 4.6, 4.9, 4.11, 7.15 to 7.17); 2026-10-17, Buy me a coffee on the title screen and the About card, and the new About card (Bart; sections 4.4, 4.6, 4.11, 7.15 and 7.17); 2026-10-18, the GPL v3 license on About: the copyright line without "All rights reserved.", the license line on the card, and the game's NOTICE and COPYING first in the notices (Bart; section 7.17); 2026-10-22, Buy me a coffee and About on more screens: the small coffee button on the main menu, the pause menu, Settings and the completion screen, the coffee cup in the play screen's band, About on the main menu, the pause menu and Settings, and the main menu's two rows of two (Bart, GDD 15.7; sections 4.1, 4.4, 4.6, 4.7, 4.9, 4.11, 7.1, 7.5 to 7.9, 7.11, 7.15 and 7.17). This is the contract the artists and developers build Phase 3 from. If something you need is missing or would force a guess, ask the senior-graphic-designer through the Development Manager; do not invent a value locally.
+Owner: senior-graphic-designer. Status: Phase 2, 2026-10-11; Phase 3 addition 2026-10-12, the hint cross chip (Bart, Hard Stop 2; sections 1, 2.7 to 2.9); 2026-10-12, the SUDOKU wordmark and the icon placeholder (sections 7.1, 7.2 and 9); 2026-10-12, the final app icon, Ring, made bolder (sections 7.1 and 9); 2026-10-12, number pad labels fit their faces down to 320 by 568 dp (sections 3.2, 3.5, 4.6, 5 and 10); 2026-10-12, Phase 4: the header row, Continue and the hint panel fit their design, the making a puzzle wait, the lesson card's wrong tap tag and height, and which sizes are Layout constants (sections 1, 3.2, 3.6, 4.6, 4.8, 5, 6, 7 and 10); 2026-10-12, Phase 6: window shapes for foldables and split screen, side by side and too small (sections 4.7, 4.8, 4.9, 4.11, 7.6 and 10); 2026-10-14, the title screen, Info and About (Bart, title screen; sections 4.6, 4.9, 4.11, 7.15 to 7.17); 2026-10-17, Buy me a coffee on the title screen and the About card, and the new About card (Bart; sections 4.4, 4.6, 4.11, 7.15 and 7.17); 2026-10-18, the GPL v3 license on About: the copyright line without "All rights reserved.", the license line on the card, and the game's NOTICE and COPYING first in the notices (Bart; section 7.17); 2026-10-22, Buy me a coffee and About on more screens: the small coffee button on the main menu, the pause menu, Settings and the completion screen, the coffee cup in the play screen's band, About on the main menu, the pause menu and Settings, and the main menu's two rows of two (Bart, GDD 15.7; sections 4.1, 4.4, 4.6, 4.7, 4.9, 4.11, 7.1, 7.5 to 7.9, 7.11, 7.15 and 7.17); 2026-12-02, version 1.1, the overnight update: three more skins (Mint, Grape, Ocean), 12 new color tokens, the Scores screen, the trophy badges, the Daily screen, completion receipt lines, trophy stickers and confetti, digit counts on the pad, the group flash, Light candidates and the five skin picker (new section 11; sections 1, 4.1, 4.4, 5, 6, 7.1, 7.5, 7.9, 7.10, 7.11 and 10 updated). This is the contract the artists and developers build Phase 3 from. If something you need is missing or would force a guess, ask the senior-graphic-designer through the Development Manager; do not invent a value locally.
 
-Bart's Hard Stop 1 decisions behind it: direction Pop, with the Phase 2 fixes from [design/ranking.md](design/ranking.md); v1 ships two skins, Pop light (the default) and Pop dark; candidate ring layout A, reading rows; Godot's built-in font, no font files; a digit crossed by hand is drawn on top of its X with a thin outline; the game fits and works at 320 by 568 dp and readability is judged at 360 dp wide; an app icon whose background follows Pop's palette; "New best time" and "New best score" on the completion screen. The game is called Sudoku for now, a placeholder name Bart may change. The app icon is Ring (section 9).
+Bart's Hard Stop 1 decisions behind it: direction Pop, with the Phase 2 fixes from [design/ranking.md](design/ranking.md); v1 shipped two skins, Pop light (the default) and Pop dark, and version 1.1 has five (section 11.1); candidate ring layout A, reading rows; Godot's built-in font, no font files; a digit crossed by hand is drawn on top of its X with a thin outline; the game fits and works at 320 by 568 dp and readability is judged at 360 dp wide; an app icon whose background follows Pop's palette; "New best time" and "New best score" on the completion screen. The game is called Sudoku for now, a placeholder name Bart may change. The app icon is Ring (section 9).
 
 Read with docs/GDD.md (every state that needs a style), docs/ARCHITECTURE.md (section 6 GameSkin and BoardPainter, section 7 ThemeFactory, Icons and Motion, section 8 PlayArea and ScreenMetrics) and docs/LESSONS.md. The Phase 1 record is [design/direction-pop.md](design/direction-pop.md); its values are superseded by this document.
 
@@ -31,7 +31,7 @@ Each line answers a finding from the team review ([design/ranking.md](design/ran
 
 ## 1. Skin tokens
 
-This table is the skin schema. `GameSkin` (ARCHITECTURE section 6) has the three identity fields below and then one exported property per row of the token table, with exactly that name and type, in this order. `src/skins/pop_light.tres` and `src/skins/pop_dark.tres` (senior-graphic-designer) hold the values. These two tables are where a value is changed: `tools/design/write_skins.gd` writes both files from them, every property written out. The contrast checker and the skins test (`tests/skins/test_game_skin.gd`) fail if the tables and the files disagree on any name, order, type or value.
+This table is the skin schema. `GameSkin` (ARCHITECTURE section 6) has the three identity fields below and then one exported property per row of the token table, with exactly that name and type, in this order. `src/skins/pop_light.tres` and `src/skins/pop_dark.tres` (senior-graphic-designer) hold the values. Version 1.1 has five skins. The two tables below hold Pop light and Pop dark; the other three, Mint, Grape and Ocean, have only colors that differ, in the second table of section 11.1, with the same rows in the same order (every number is Pop light's). These tables are where a value is changed: `tools/design/write_skins.gd` writes all five files from them, every property written out. The contrast checker and the skins test (`tests/skins/test_game_skin.gd`) fail if the tables and the files disagree on any name, order, type or value.
 
 Identity fields:
 
@@ -43,7 +43,7 @@ Identity fields:
 
 `pop_light` is the default (`Skins.DEFAULT_ID`). The skin picker shows the display names.
 
-Tokens. Colors are `#RRGGBB`, or `#RRGGBBAA` for the one translucent token. Every number is the same in both skins.
+Tokens. Colors are `#RRGGBB`, or `#RRGGBBAA` for the one translucent token. Every number is the same in every skin.
 
 | Token | Type | Pop light | Pop dark | What it is for |
 | --- | --- | --- | --- | --- |
@@ -65,6 +65,10 @@ Tokens. Colors are `#RRGGBB`, or `#RRGGBBAA` for the one translucent token. Ever
 | `hint_tag_bg` | Color | `#087A38` | `#5BE08F` | Technique tag on the hint panel. |
 | `hint_tag_text` | Color | `#FFFFFF` | `#111111` | Text on hint_tag_bg. |
 | `chart_bar` | Color | `#1A40D9` | `#FFE45C` | Stat bar fill, finished lesson squares, filled difficulty pips. |
+| `medal_gold` | Color | `#FFC83D` | `#FFC83D` | Place 1 on the Top 10 list, and the face of the gold trophy badges (11.4). |
+| `medal_silver` | Color | `#D5DAE0` | `#D5DAE0` | Place 2, and the face of the silver trophy badges. |
+| `medal_bronze` | Color | `#E0894A` | `#E0894A` | Place 3, and the face of the bronze trophy badges. |
+| `medal_ink` | Color | `#111111` | `#111111` | Number, glyph and outline on the three medal colors (the medal's own edge, 11.4). |
 | **HUD** | | | | |
 | `hud_bg` | Color | `#FFFFFF` | `#232323` | TIME block in the header. |
 | `hud_text` | Color | `#111111` | `#FFFFFF` | Time value on hud_bg. |
@@ -88,6 +92,10 @@ Tokens. Colors are `#RRGGBB`, or `#RRGGBBAA` for the one translucent token. Ever
 | `pad_key_cross_bg` | Color | `#111111` | `#FFFFFF` | Digit key face in Cross Out mode. |
 | `pad_key_cross_text` | Color | `#FFFFFF` | `#111111` | Digit on a Cross Out mode key. |
 | `pad_key_cross_mark` | Color | `#FF5FA2` | `#D1005A` | Corner stripe on Cross Out mode keys. |
+| `pad_count_place` | Color | `#3B3B3B` | `#BDBDBD` | Small remaining count on a Place mode key (11.7), on `pad_key_place_bg`. |
+| `pad_count_cross` | Color | `#FF9CC8` | `#A8004F` | Small remaining count on a Cross Out mode key, on `pad_key_cross_bg`. |
+| `pad_done_bg` | Color | `#EDE4B8` | `#2E2E2E` | Face of a digit key whose digit is all placed (remaining 0), in both modes (11.7). |
+| `pad_done_text` | Color | `#4A4630` | `#A6A6A6` | Digit and check mark on `pad_done_bg`. |
 | `mode_toggle_bg` | Color | `#FFFFFF` | `#232323` | Mode button that is not active (raised). |
 | `mode_toggle_text` | Color | `#111111` | `#FFFFFF` | Label and icon on mode_toggle_bg. |
 | `mode_toggle_active_bg` | Color | `#111111` | `#FFFFFF` | Active mode button (sunk into its shadow). |
@@ -121,6 +129,10 @@ Tokens. Colors are `#RRGGBB`, or `#RRGGBBAA` for the one translucent token. Ever
 | `hint_reason_mark` | Color | `#087A38` | `#5BE08F` | Side ticks on hint reason cells and lesson marked cells; ring around a lesson marked control. |
 | `hint_cross_bg` | Color | `#087A38` | `#5BE08F` | Chip behind an open candidate a hint says to cross, and the outline of its digit. The digit is drawn in `cell_bg`. |
 | `conflict_mark` | Color | `#B8002A` | `#FF7A8A` | Bar under a conflict digit; the mark on the full board message. |
+| `faint_candidate_open` | Color | `#858585` | `#8A8A8A` | Light candidates setting (11.9): open candidate, and restored by hand. On the ring fills only. |
+| `faint_candidate_crossed` | Color | `#9E9E9E` | `#747474` | Light candidates: digit of a candidate crossed by hand or by Auto Cross. |
+| `faint_cross_mark_hand` | Color | `#E0508F` | `#C25A92` | Light candidates: hand X. |
+| `faint_cross_mark_auto` | Color | `#5C7BE0` | `#7C93D6` | Light candidates: Auto Cross slash. |
 | **Board shape** | | | | |
 | `line_cell_w` | float | `0.6` | `0.6` | Cell line weight, dp, at least 1 px. |
 | `line_box_w` | float | `2.0` | `2.0` | Box line weight, dp. |
@@ -164,7 +176,7 @@ Tokens. Colors are `#RRGGBB`, or `#RRGGBBAA` for the one translucent token. Ever
 
 Notes:
 
-- 105 tokens: 67 colors and 38 numbers. A token row is one whose first cell is a name in backticks and whose type is Color or float; the rows in bold are group headings, not tokens.
+- 117 tokens: 79 colors and 38 numbers (version 1.1 added 12 colors: four medals, four for the pad, four for the light ring; section 11). A token row is one whose first cell is a name in backticks and whose type is Color or float; the rows in bold are group headings, not tokens.
 - Shadows are hard: a copy of the shape in `shadow`, moved `shadow_offset` right and down, no blur.
 - The fill priority numbers are explained in section 2.6.
 - Draw a foreground only on the backgrounds the checker pairs it with (`SKIN_RULES` in `tools/design/check_contrast.gd`). Need another pair? Ask, and the checker gets it first.
@@ -468,7 +480,7 @@ On the judged screen the board keeps its size either way; the header only ate ba
 - Cards, buttons, keys, stickers and the board cast a hard shadow (`shadow`, offset `shadow_offset` right and down). Tags, the scrim and the hatch cast none.
 - Radii: `radius_control` for buttons, keys, stickers, tags and the switch track; `radius_card` for cards, panels and dialogs; `board_radius` for the board.
 - Stickers tilt counterclockwise by `sticker_tilt`; the SOLVED! sticker by `celebrate_tilt`. Alternate stickers in a list tilt the other way.
-- Icons (ARCHITECTURE section 7) are one color, with a stroke of 0.14 of the icon side, square ends and mitered corners, 20 dp in buttons and 24 dp in icon buttons. The set (`Icons.ALL`): `UNDO`, `ERASE`, `MODE_PLACE` (pencil), `MODE_CROSS_OUT` (crossed box), `HINT`, `PAUSE`, `PLAY`, `SETTINGS`, `BACK`, `CLOSE`, `CHECK`, `LOCK` and `COFFEE`.
+- Icons (ARCHITECTURE section 7) are one color, with a stroke of 0.14 of the icon side, square ends and mitered corners, 20 dp in buttons and 24 dp in icon buttons. The set (`Icons.ALL`): `UNDO`, `ERASE`, `MODE_PLACE` (pencil), `MODE_CROSS_OUT` (crossed box), `HINT`, `PAUSE`, `PLAY`, `SETTINGS`, `BACK`, `CLOSE`, `CHECK`, `LOCK` and `COFFEE`; version 1.1 adds `TROPHY`, `CALENDAR`, `FLAME`, `STAR`, `MEDAL` and `NEXT` (11.11).
 - `COFFEE` (2026-10-22, GDD 15.7): a mug, a filled body narrowing a little to its foot, a round open handle at the right and two wavy wisps of steam rising above it, all in the one icon color. It is used only on the play screen's coffee cup button (7.5), at 24 dp. The text buttons that say Buy me a coffee carry no icon.
 
 ### 4.2 Button states
@@ -490,7 +502,8 @@ The scale is `space_xs` 4, `space_s` 8, `space_m` 12, `space_l` 16 and `space_xl
 
 - Everything the player taps has a touch area of at least 48 by 48 dp. The face may be smaller; its touch area then extends into the gaps around it and over its own shadow, never into another control's touch area.
 - Keys: faces at least 40 dp tall, with 8 dp gaps, so each touch area is at least 48 dp. Icon buttons (Pause, the coffee cup, back, close) and the small Buy me a coffee button (7.15, `UiKit.coffee_button`): 40 dp faces, 48 dp touch areas.
-- Cells are not held to 48 dp (they are 27 to 66 dp); the board's 81 cells are the one deliberate exception, as on every Sudoku.
+- Cells are not held to 48 dp (they are 27 to 66 dp); the board's 81 cells are a deliberate exception, as on every Sudoku.
+- **Day cells of the Daily month grid (11.5) are the second named exception:** 48 dp tall and 41.7 dp wide at the smallest window (47.4 at 360 by 800), because seven touch areas of 48 dp need 336 dp. Selecting a day is free and reversible, so a mistap costs nothing.
 
 ### 4.5 Safe areas
 
@@ -746,6 +759,7 @@ Text (base `Label`):
 | `HINT_TAG_LABEL` | "HintTagLabel" | caption role, `hint_tag_text` |
 | `PRIMARY_LABEL` | "PrimaryLabel" | button role, `button_primary_text`: a label inside a primary button (the first line of Continue, 7.1) |
 | `PRIMARY_CAPTION` | "PrimaryCaption" | caption role, `button_primary_text`: a caption line inside a primary button (the level and time on Continue, 7.1) |
+| `CELEBRATE_STICKER_LABEL` | "CelebrateStickerLabel" | button role, `celebrate_text` (version 1.1, 11.12: the daily level sticker, "And 2 more") |
 
 Panels (base `PanelContainer`, except `PAGE` and `SCRIM`, base `Panel`):
 
@@ -763,6 +777,7 @@ Panels (base `PanelContainer`, except `PAGE` and `SCRIM`, base `Panel`):
 | `STICKER` | "Sticker" | `sticker_bg`, outline, shadow, `radius_control`, padding `space_s` by `space_xs` |
 | `CELEBRATE_STICKER` | "CelebrateSticker" | as `STICKER` in `celebrate_bg` |
 | `HINT_TAG` | "HintTag" | `hint_tag_bg`, no outline, no shadow, `radius_control`, padding `space_s` by 2 dp |
+| `CALENDAR_CARD` | "CalendarCard" | as `CARD`, padding 2 dp at the sides and `space_m` at the top and bottom (version 1.1, 11.12) |
 
 Controls:
 
@@ -782,6 +797,15 @@ Controls:
 | `SWITCH` | "Switch" | CheckButton | track `radius_control`, 44 by 26 dp, `switch_off_bg` or `switch_on_bg` with the outline; a 20 dp square knob in `switch_knob` with the outline, left when off and right when on; an OFF or ON caption beside it. Drawn in code, no textures |
 | `RULE` | "Rule" | HSeparator | `outline`, `outline_w` |
 | `STAT_BAR` | "StatBar" | ProgressBar | track `surface_alt_bg` with the outline, fill `chart_bar`, 16 dp tall, `radius_control` |
+| `TAB_BUTTON` | "TabButton" | Button (toggle) | version 1.1 (11.12): as `MODE_BUTTON` with the button role label; the active tab is sunk |
+| `BUTTON_HALF` | "ButtonHalf" | Button | version 1.1 (11.12): as `BUTTON_SECONDARY` with side padding `space_s`; the main menu's half width rows |
+| `BUTTON_HALF_PRIMARY` | "ButtonHalfPrimary" | Button | version 1.1 (11.12): as `BUTTON_PRIMARY` with side padding `space_s` |
+| `DAY_BUTTON` | "DayButton" | Button (toggle) | version 1.1 (11.12): a Daily calendar cell; flat, 1 dp lines, selected is inverted, future is hatched |
+| `DAY_BUTTON_DONE` | "DayButtonDone" | Button (toggle) | version 1.1: as `DAY_BUTTON` on `sticker_bg` |
+| `DAY_BUTTON_ALL` | "DayButtonAll" | Button (toggle) | version 1.1: as `DAY_BUTTON` on `celebrate_bg` |
+| `BADGE_BUTTON` | "BadgeButton" | Button | version 1.1 (11.12): a flat trophy cell; pressed shows a `surface_alt_bg` face |
+| `PAD_KEY_PLACE_DONE` | "PadKeyPlaceDone" | Button | version 1.1 (11.7, 11.12): a Place key whose digit is all placed: `pad_done_bg` and `pad_done_text`, still raised and tappable |
+| `PAD_KEY_CROSS_DONE` | "PadKeyCrossDone" | Button | version 1.1: as `PAD_KEY_CROSS` (stripe kept) on `pad_done_bg` with `pad_done_text` |
 
 ## 6. Motion
 
@@ -789,7 +813,7 @@ Motion is quick and never blocks input:
 
 - The game state changes the moment the input arrives; animations only show it. The click plays at once.
 - A new input finishes any running animation on the same thing at once and starts its own. Input is never queued behind an animation, and no control waits for one before it accepts taps.
-- No single animation runs longer than 400 ms, except the completion score count (600 ms) and two loops: the lesson mark pulse and the rocking hero while a puzzle is made (7.14).
+- No single animation runs longer than 400 ms, except the completion score count (600 ms), the confetti burst (2200 ms, once, 11.6) and two loops: the lesson mark pulse and the rocking hero while a puzzle is made (7.14). The group flash (11.8) is 392 ms from the input.
 - Board effects run through `CellEffect` and `BoardPainter.draw_effects` on a layer above the board, so the board itself does not redraw every frame.
 - Undo plays the effect of the reverse action (undoing a placement plays ERASE).
 - Selection, highlights, hint cross chips, the selection frame's mode, conflicts and Auto Cross marks change instantly, with no animation.
@@ -830,6 +854,11 @@ Motion is quick and never blocks input:
 | `MAKING_DELAY` | 300 | | Wait before the making a puzzle card shows; a puzzle made sooner shows no card at all (7.14) |
 | `MAKING_MIN` | 400 | | Once the card shows, it stays at least this long, so it never blinks (7.14) |
 | `MAKING_LOOP` | 900 | SINE, IN_OUT | The hero on the making a puzzle card rocks from 4 degrees counterclockwise to 4 clockwise and back, looping while the card shows (7.14) |
+| `GROUP_FLASH` | 140 | SINE, IN_OUT | Version 1.1 (11.8): one cell of a completed group inverts to ink and back |
+| `GROUP_STAGGER` | 14 | | Version 1.1: delay per step along the group, after `PLACE` |
+| `TROPHY_IN` | 200 | BACK, OUT | Version 1.1 (11.6): a new trophy sticker slams in from 1.5 to 1 |
+| `TROPHY_STAGGER` | 120 | | Version 1.1: delay between trophy stickers |
+| `CONFETTI` | 2200 | | Version 1.1 (11.6): the whole confetti burst, once |
 
 The completion screen's buttons work from its first frame, whatever is still moving.
 
@@ -852,8 +881,8 @@ Sketches are at 360 by 800 dp, the judged screen, with a 32 dp notch inset and a
 │                                      │ 16 (space_l)
 │ [ CONTINUE                         ] │ BUTTON_PRIMARY, 56: PRIMARY_LABEL
 │ [ MEDIUM, 12:48                    ] │ over PRIMARY_CAPTION
-│ [ NEW PUZZLE                       ] │ BUTTON_SECONDARY, 56, gaps 12
-│ [ LESSONS        ] [ STATS         ] │ row of two, 56, 12 apart
+│ [ NEW PUZZLE     ] [ DAILY         ] │ row of two, 56, 12 apart (11.2)
+│ [ LESSONS        ] [ SCORES        ] │ row of two, 56
 │ [ SETTINGS       ] [ ABOUT         ] │ row of two, 56
 │                                      │ 8 between faces
 │         [ BUY ME A COFFEE ]          │ UiKit.coffee_button: 40 face,
@@ -862,12 +891,13 @@ Sketches are at 360 by 800 dp, the judged screen, with a 32 dp notch inset and a
 
 - **Wordmark.** One word, SUDOKU, on one sticker: a `CELEBRATE_STICKER` panel (pink `celebrate_bg`, outline, hard shadow, `radius_control`) holding a `CELEBRATE_DISPLAY` label (display role, capitals, `celebrate_text`), tilted counterclockwise by `sticker_tilt` and centered in the column. The source string is "Sudoku"; the display role sets it in capitals. Its face is about 184 by 52 dp (the word about 168 dp wide at 44 dp, plus the sticker padding); with the tilt and the shadow it takes about 66 dp of height. It reuses the SOLVED! look, so its contrast is already checked (`celebrate_text` on `celebrate_bg`, both skins). It is not tappable.
 - **Hero.** The app icon's foreground, Ring (section 9), drawn in code by `app_icon.gd` `draw_foreground`: the white cell sticker with its ink outline and hard shadow, the nine Heavy candidates and the two magenta X, straight on the lemon page. It reads at both ends of its range: at 64 dp the candidates are about 11 dp Heavy, larger than on the board; at 200 dp they are about 34 dp. Checked on `build/icon_options/ring-final-sheet.png` (last row). The hero is a square box, centered. The foreground's art sits inside the 66 dp safe zone of a 108 dp layer, so the painter passes `draw_foreground` a rect 108/66 times the box side, centered on the box; the art then fills the box. No background layer and no tile: the art sits straight on `page_bg`. It is not tappable.
+- **Version 1.1 (11.2):** the rows are now Continue; New puzzle and Daily; Lessons and Scores; Settings and About. Stats became Scores (11.3). The rest of this section, the heights and the arithmetic, is unchanged: still 4 rows of 56. The paragraph below is the 1.0 text, kept for the reasons it gives.
 - **The buttons** (Bart, 2026-10-22, GDD 15.1 and 15.7) sit at the bottom, `space_m` (12) apart, all `BUTTON_TALL` (56) faces: CONTINUE and NEW PUZZLE full width, then LESSONS and STATS as one row of two, then SETTINGS and ABOUT as a second row of two. In a row the two faces share the width equally, 12 apart. Reading order, left to right and top to bottom, is Continue, New puzzle, Lessons, Stats, Settings, About, then Buy me a coffee. 4 rows of 56, 3 gaps of 12 and the 4 dp shadow: 264 dp, as before. Why rows of two: a fifth full width row has no height in the right half of the smallest side by side window, and a row of three does not fit its width.
 - **ABOUT** (`BUTTON_SECONDARY`, source string "About") opens the About screen (7.17); Back there returns here. It does nothing while a puzzle is being made.
 - **Buy me a coffee** comes last: `UiKit.coffee_button()`, the title screen's small button (7.15: `BUTTON_SECONDARY`, a 40 dp face only as wide as its label in a 48 dp touch area), centered under the stack, its touch area right under the stack's 4 dp shadow room, so 8 dp between ABOUT's face and its face. Less prominent by size alone. It does nothing while a puzzle is being made. Side by side it moves to the bottom of the left half (4.11).
 - The wordmark sits at the top. The hero takes the height between it and the buttons less a `space_l` (16 dp) gap above and below it, clamped to 64 to 200 dp, and is centered in that space when it stops at 200. (Before 2026-10-22 the gap was `space_xl`; it is `space_l` now, as on the title screen, to make room for Buy me a coffee. The first launch offer keeps `space_xl`.)
 - **Continue** has two lines in two styles, set with variations only. The `BUTTON_PRIMARY` button has no text of its own. It holds a centered `VBoxContainer` (separation 0, mouse filter ignore) with two centered labels: CONTINUE in `PRIMARY_LABEL` (button role) and the level and time, "MEDIUM, 12:48", in `PRIMARY_CAPTION` (caption role); both in `button_primary_text`, a pair the checker already holds at 4.5:1. The box fills the button's content rect (the normal style's content margins), and it follows the face when the button sinks: on every draw of the button, move the box by the current style's `PopBox.face_rect(Rect2()).position` (the style for `get_draw_mode()`, which includes the press copy `Motion.press` puts on). Height: margins (2 + 8) x 2 = 20, plus 20 and 14 for the two lines, 54 of the 56 dp face. Before, both lines in the button role needed 57.
-- With no puzzle in progress there is no CONTINUE, and NEW PUZZLE becomes primary.
+- With no puzzle in progress there is no CONTINUE, and NEW PUZZLE becomes primary (in 1.1 the left half of its row, 11.2).
 - Heights: the stack 264 plus the 48 dp coffee touch area, 312, exactly the title screen's (7.15).
 - At 360 by 800 (32 dp notch, 24 dp gesture bar): 744 safe, 728 inside the margins; 728 minus 66, 312 and 32 leaves 318, so the hero is 200 dp.
 - At 320 by 568 with the same insets: 512 safe, 496 inside the margins; 496 minus 66, 312 and 32 leaves 86, so the hero is 86 dp, or 154 dp with no CONTINUE row (one row and one gap fewer). Everything fits.
@@ -970,6 +1000,8 @@ The arithmetic (margins are the outline 2 plus the `PAD_ACTION` padding, `space_
 
 The smallest face, 116 by 64 at 320 by 568, leaves 45 dp of width and 36 of height to spare, and its touch area is 124 by 72, well over `TOUCH_MIN`. Side by side the pad is the same NumberPad in the side column, so the same rule applies; the side column's keys are at least 49 dp wide and 40 to 64 tall, so the faces are at least 116 by 64 there too.
 
+**Version 1.1 (11.7):** each digit key shows a small count of that digit still missing, top left, and a key whose digit is all placed shows a check and a quiet face but still works; the sticker of a daily puzzle reads "Daily: Medium" on a pink `CELEBRATE_STICKER` with a calendar icon. A placement that completes a row, column or box flashes it (11.8). With Show candidates off the pad and the counts follow the same rules.
+
 When the puzzle completes, the board locks and the completion screen follows (6, `COMPLETE_WAVE`).
 
 ### 7.6 Hint panel
@@ -1045,11 +1077,14 @@ A full screen overlay in `PAGE` that covers everything, the board included (GDD 
 ```
 
 - The NEW BEST labels are small `CELEBRATE_STICKER`s with `CELEBRATE_LABEL` text, "NEW BEST TIME" under the TIME caption and "NEW BEST SCORE" under the SCORE title, tilted like stickers. They show only when `CompletionResult` says so (GDD 12.1), and they are words, not color.
+- **Version 1.1 (11.6):** the receipt gains Top 10 place, Daily puzzle and Daily streak rows, there are stickers for new trophies (three, then "And n more") and a confetti burst that never takes a tap.
 - **Buy me a coffee** (Bart, 2026-10-22, GDD 15.7): the small button (`UiKit.coffee_button()`, 7.15) under PLAY AGAIN and MENU, centered. The buttons and Buy me a coffee are one block: its touch area sits right under the buttons' 4 dp shadow room, so there are 8 dp between their faces and its face, as on every screen with the small button. It works from the first frame like the others, and does nothing while a puzzle is being made (so after PLAY AGAIN it stays quiet). Coming back from the browser shows this screen as left.
 - The starburst and SOLVED! take the height above the receipt, shrinking on short screens, but the starburst never gets shorter than the tilted SOLVED! sticker, so the level sticker always sits under SOLVED!, never over it. The buttons and Buy me a coffee keep their size.
 - When a stacked window is too short for the stickers, the receipt, the buttons and Buy me a coffee, only the receipt gives: it scrolls in the height left, and the buttons stay put. This replaces the earlier rule that a stacked receipt never scrolls. With both NEW BEST labels (receipt 311 dp) it shows 223 dp at 320 by 507, 228 at 320 by 568, 272 at 344 by 588 and 308 at 360 by 640; every other window we design for shows it whole. Screenshot: `build/ui/coffee2/320x568-dark-completion.png`.
 
 ### 7.10 Stats
+
+Version 1.1: this is the content of the Stats tab of the Scores screen (11.3), under its title row and tab row; it has no title row of its own. Everything below holds.
 
 ```
 │ [<]  STATS                             │ title row
@@ -1106,6 +1141,7 @@ A full screen overlay in `PAGE` that covers everything, the board included (GDD 
 - Each skin card draws a 3 by 3 corner of a board in that skin (a given, a placed digit, a ring with a hand X, the selected cell) on that skin's page color, with its display name. Selecting one switches the skin at once (`Skins.apply`).
 - RESET STATS opens a `DIALOG` with the GDD 13.2 text ("Reset all stats? This cannot be undone.") and CANCEL (`BUTTON_SECONDARY`) over RESET (`BUTTON_DANGER`), laid out like 7.4.
 - Settings opens from the main menu and from the pause menu; back returns to where it came from.
+- **Version 1.1 (11.10):** a Light candidates switch row between Show candidates and Auto Cross, and five skin cards (two columns: Light and Dark, Mint and Grape, Ocean). The sketch above shows the 1.0 order; the list is now about 1,116 dp and scrolls.
 
 ### 7.12 Lessons list
 
@@ -1205,6 +1241,8 @@ Bart, 2026-10-14: every app start opens the title screen. PLAY goes straight int
 - **Colors.** Every pair is one the main menu already uses and the checker already holds: `celebrate_text` on `celebrate_bg`, `button_primary_text` on `button_primary_bg`, `button_text` on `button_bg` (Buy me a coffee too), the hero's own colors on `page_bg`.
 
 ### 7.16 Info
+
+Version 1.1: the layout does not change. The lead game designer adds the text for Scores, Daily puzzles, trophies, Light candidates and the digit counts as more `CARD` sections in the same style.
 
 A text screen that explains the game: scoring, the time bonus, hints and their cost, every control, the candidate ring, Cross Out, Auto Cross, mistakes, levels and stats (Bart, 2026-10-14). The words, the order of the sections and their titles are the lead-game-designer's (GDD); this section gives only the layout.
 
@@ -1433,11 +1471,590 @@ timeout 300 godot --path . --script res://tools/design/mark_study.gd
 timeout 300 godot --path . --script res://tools/design/window_fit.gd
 ```
 
-- `write_skins.gd`: writes `src/skins/pop_light.tres` and `pop_dark.tres` from the two tables in section 1 (every property, in table order, in Godot's own text format), keeping each file's uid. It refuses to write if the tables and GameSkin disagree.
-- `check_contrast.gd`, part 1, on the two skin files loaded as GameSkin: every file sets every property, and every final skin pair (digits and text 4.5:1; open candidates 4.5:1 on every fill a ring can have; the hand X, the Auto Cross slash and crossed digits 3:1; frame, marks, lines, outlines and chart marks 3:1; disabled text 3:1; the slash 1.5:1 on its own digit), the marks that must differ in color, the sizes on the judged screen at densities 2, 2.625 and 3 (the candidate floor, stroke and line weights, the box to cell line ratio, the ring clear of the frame and marks), and that both tables in section 1 match the files. Part 2 keeps the Phase 1 record for all three directions. Exits 1 on any failure.
+- `write_skins.gd`: writes `src/skins/pop_light.tres`, `pop_dark.tres`, `pop_mint.tres`, `pop_grape.tres` and `pop_ocean.tres` from the two tables in section 1 and the table in 11.1 (every property, in table order, in Godot's own text format), keeping each file's uid. It refuses to write if the tables and GameSkin disagree.
+- `check_contrast.gd`, part 1, on the five skin files (read as text since 1.1; see 11.14): every file sets every property, and every final skin pair (digits and text 4.5:1; open candidates 4.5:1 on every fill a ring can have; the hand X, the Auto Cross slash and crossed digits 3:1; frame, marks, lines, outlines and chart marks 3:1; disabled text 3:1; the slash 1.5:1 on its own digit), the marks that must differ in color, the sizes on the judged screen at densities 2, 2.625 and 3 (the candidate floor, stroke and line weights, the box to cell line ratio, the ring clear of the frame and marks), and that both tables in section 1 match the files. Part 2 keeps the Phase 1 record for all three directions. Exits 1 on any failure.
 - `check_samples.gd`: the Phase 1 sample content, and the layout rules of section 4 on the five screens of 4.10, with the touch targets and the candidate floor; since Phase 6 also the windows of 4.11, each of which must pick its pinned arrangement (stacked, side by side or too small) and, when supported, fit with 48 dp touch targets, a board of at least `BOARD_MIN`, the main menu and the pause menu.
 - `pad_fit.gd`: builds the number pad's buttons with the real Theme on the five screens of 4.10 and checks that every label fits its face, raised and sunk (3.5). By default it lays the spec of 3.5 over the Theme in memory; `-- current` checks the Theme as it is. With a window, `-- render` writes docs/design/pad-fit.png (`-- render current` writes pad-fit-current.png).
 - `ui_fit.gd`: builds the play screen's header row (the real PlayHud), the main menu's Continue button and the hint panel with the real Theme on the five screens of 4.10, with the widest time (9:59:59), score (1000), Hint cost and every hint text the game writes, and checks that they fit their design (3.6, 7.1, 7.5, 7.6). By default it lays the spec of 3.6 over the Theme in memory; `-- current` checks the Theme and screen code as they are. With a window, `-- render` writes docs/design/ui-fit.png (`-- render current` writes ui-fit-current.png).
 - `mark_study.gd`: writes the two studies quoted above to docs/design/. It needs a window.
 - `window_fit.gd`: draws the play screen's wireframe on the windows of 4.11 into docs/design/window-shapes.png. It needs a window.
 - `pad_fit.gd` and `ui_fit.gd` also measure the pad, the header row, Continue (at the main menu's half width when side by side) and every hint text on each window of 4.11 the game supports.
+
+## 11. Version 1.1
+
+Added 2026-12-02 for the overnight update (CLAUDE.md, ARCHITECTURE section 17), inside the approved Pop direction: same hard shadows, outlines, shapes and numbers, three more skins, and the screens of the new features. Everything is drawn in code from the skin and the Theme; no image, font or audio file. Rules of sections 4.4 (touch targets), 4.5 (safe areas), 4.9 (every other screen) and 4.11 (window shapes) apply to everything here. Wording of text belongs to the GDD; this section says how it looks.
+
+The two windows every screen below is checked on, both from 4.11: the smallest stacked window, 320 by 507, content box 304 by 491, and the smallest side by side window, 583 by 280, content box 567 by 264. Widths of labels were measured with the real Theme and the built in font (`ThemeFactory.role_font`), in dp. Shadows are 4 dp right and down inside a control's width unless a line says otherwise.
+
+### 11.1 Skins and the new tokens
+
+Five built in skins, in the order of `Settings.SKIN_IDS`: `pop_light` Light (default), `pop_dark` Dark, `pop_mint` Mint (light), `pop_grape` Grape (light), `pop_ocean` Ocean (dark). Mint, Grape and Ocean are Pop in other colors. Every number token is Pop light's, so shapes, shadows, outlines, ring geometry and every size are identical, and the layout and fit work of this document holds for all five.
+
+What changes, at a glance:
+
+| Skin | Page | Primary button | Accent stickers | Shadow and box lines | Character |
+| --- | --- | --- | --- | --- | --- |
+| Light | lemon `#FFEB8F` | blue `#1A40D9` | pink and green | ink | Pop as shipped |
+| Dark | near black `#161616` | lemon `#FFE45C` | pink and green | lemon | Pop as shipped |
+| Mint | mint `#BDF0D6` | deep teal `#00695C` | coral `#FF8A65` and yellow `#FFD94A` | ink | cool, fresh, soft |
+| Grape | lavender `#E4D8FF` | violet `#5B2BD1` | orange `#FF9F43` and green `#7BE0A4` | ink | playful, warm accents |
+| Ocean | navy `#0A1A2F` | aqua `#4FD8E0` | pink and green | aqua shadow, white box lines | deep, calm, night |
+
+Rules every new skin keeps, so the board stays calm and readable:
+
+- **The board's states keep their shapes and their colors apart.** Mint and Grape keep Pop light's board colors (white cells, lemon selection, sky peers, lilac same digit, salmon conflict, green hints, ink digits, blue placed digits, magenta hand X, blue Auto Cross slash and Place frame). Only the page, the cards' quiet fill, buttons, stickers, chart and switch colors, text accent and disabled colors change. A new page color never reaches a cell. Ocean has its own dark board: navy cells, a lifted blue selected cell, light blue placed digits, white box lines. Its box lines are white and not aqua so the hint marks (green), the Place frame (light blue) and the box lines stay at least 0.3 apart in color (the checker holds it).
+- **Selected, conflict, hint target and hint reason are still told by their marks** (2.7), never by fill alone. Open, crossed by hand and crossed by Auto Cross still differ by shape (2.3 to 2.5).
+- **Every pair the checker holds for Light and Dark holds for the three new skins** (`tools/design/check_contrast.gd`, section 11.14). No rule was weakened to pass: where a first color failed, the color changed.
+
+Identity and colors of Mint, Grape and Ocean. Same rows, same order and same types as the color rows of the token table in section 1 (numbers are Pop light's). `tools/design/write_skins.gd` reads this table and the one in section 1 and writes all five files; `check_contrast.gd` fails if a file and its column disagree.
+
+| Token | Type | Mint | Grape | Ocean |
+| --- | --- | --- | --- | --- |
+| **Identity** | | | | |
+| `id` | StringName | `pop_mint` | `pop_grape` | `pop_ocean` |
+| `display_name` | String | Mint | Grape | Ocean |
+| `is_dark` | bool | false | false | true |
+| **Page, surfaces and text** | | | | |
+| `page_bg` | Color | `#BDF0D6` | `#E4D8FF` | `#0A1A2F` |
+| `surface_bg` | Color | `#FFFFFF` | `#FFFFFF` | `#12263E` |
+| `surface_alt_bg` | Color | `#E2F7EC` | `#F3EDFF` | `#1B3454` |
+| `outline` | Color | `#111111` | `#111111` | `#E8F2FF` |
+| `shadow` | Color | `#111111` | `#111111` | `#4FD8E0` |
+| `scrim` | Color | `#111111A6` | `#111111A6` | `#000000B8` |
+| `text` | Color | `#111111` | `#111111` | `#FFFFFF` |
+| `text_muted` | Color | `#34413A` | `#3F3556` | `#B9C9E0` |
+| `text_accent` | Color | `#00695C` | `#5B2BD1` | `#4FD8E0` |
+| **Stickers, tags and charts** | | | | |
+| `sticker_bg` | Color | `#FFD94A` | `#7BE0A4` | `#2BD47D` |
+| `sticker_text` | Color | `#111111` | `#111111` | `#111111` |
+| `celebrate_bg` | Color | `#FF8A65` | `#FF9F43` | `#FF6FB5` |
+| `celebrate_text` | Color | `#111111` | `#111111` | `#111111` |
+| `hint_tag_bg` | Color | `#087A38` | `#087A38` | `#5BE08F` |
+| `hint_tag_text` | Color | `#FFFFFF` | `#FFFFFF` | `#111111` |
+| `chart_bar` | Color | `#00695C` | `#5B2BD1` | `#4FD8E0` |
+| `medal_gold` | Color | `#FFC83D` | `#FFC83D` | `#FFC83D` |
+| `medal_silver` | Color | `#D5DAE0` | `#D5DAE0` | `#D5DAE0` |
+| `medal_bronze` | Color | `#E0894A` | `#E0894A` | `#E0894A` |
+| `medal_ink` | Color | `#111111` | `#111111` | `#111111` |
+| **HUD** | | | | |
+| `hud_bg` | Color | `#FFFFFF` | `#FFFFFF` | `#12263E` |
+| `hud_text` | Color | `#111111` | `#111111` | `#FFFFFF` |
+| `hud_label` | Color | `#3B3B3B` | `#3B3B3B` | `#B9C9E0` |
+| `hud_score_bg` | Color | `#FF8A65` | `#FF9F43` | `#FF6FB5` |
+| `hud_score_text` | Color | `#111111` | `#111111` | `#111111` |
+| **Buttons** | | | | |
+| `button_bg` | Color | `#FFFFFF` | `#FFFFFF` | `#12263E` |
+| `button_text` | Color | `#111111` | `#111111` | `#FFFFFF` |
+| `button_primary_bg` | Color | `#00695C` | `#5B2BD1` | `#4FD8E0` |
+| `button_primary_text` | Color | `#FFFFFF` | `#FFFFFF` | `#06111F` |
+| `button_danger_bg` | Color | `#C2004F` | `#C2004F` | `#FF7A8A` |
+| `button_danger_text` | Color | `#FFFFFF` | `#FFFFFF` | `#111111` |
+| `button_disabled_bg` | Color | `#E3EFE8` | `#ECE6F8` | `#14283F` |
+| `button_disabled_text` | Color | `#4F6459` | `#564E70` | `#8A9DB8` |
+| `button_disabled_outline` | Color | `#5E7468` | `#686083` | `#6F829C` |
+| `button_disabled_hatch` | Color | `#C9DDD2` | `#D6CCEC` | `#223D5E` |
+| **Number pad, mode toggle and switch** | | | | |
+| `pad_key_place_bg` | Color | `#FFFFFF` | `#FFFFFF` | `#12263E` |
+| `pad_key_place_text` | Color | `#111111` | `#111111` | `#FFFFFF` |
+| `pad_key_cross_bg` | Color | `#111111` | `#111111` | `#FFFFFF` |
+| `pad_key_cross_text` | Color | `#FFFFFF` | `#FFFFFF` | `#06111F` |
+| `pad_key_cross_mark` | Color | `#FF5FA2` | `#FF5FA2` | `#D1005A` |
+| `pad_count_place` | Color | `#3B3B3B` | `#3B3B3B` | `#B9C9E0` |
+| `pad_count_cross` | Color | `#FF9CC8` | `#FF9CC8` | `#A8004F` |
+| `pad_done_bg` | Color | `#D5EBDF` | `#DCD1F3` | `#1F3A5A` |
+| `pad_done_text` | Color | `#35493E` | `#40375A` | `#A9BBD3` |
+| `mode_toggle_bg` | Color | `#FFFFFF` | `#FFFFFF` | `#12263E` |
+| `mode_toggle_text` | Color | `#111111` | `#111111` | `#FFFFFF` |
+| `mode_toggle_active_bg` | Color | `#111111` | `#111111` | `#FFFFFF` |
+| `mode_toggle_active_text` | Color | `#FFFFFF` | `#FFFFFF` | `#111111` |
+| `switch_on_bg` | Color | `#00695C` | `#5B2BD1` | `#4FD8E0` |
+| `switch_off_bg` | Color | `#CFE6DA` | `#D7CBF2` | `#2A4566` |
+| `switch_knob` | Color | `#FFFFFF` | `#FFFFFF` | `#06111F` |
+| **Board: frame, lines and cell fills** | | | | |
+| `board_bg` | Color | `#FFFFFF` | `#FFFFFF` | `#0D2033` |
+| `line_cell` | Color | `#4A4A4A` | `#4A4A4A` | `#55708F` |
+| `line_box` | Color | `#111111` | `#111111` | `#FFFFFF` |
+| `line_outer` | Color | `#111111` | `#111111` | `#FFFFFF` |
+| `cell_bg` | Color | `#FFFFFF` | `#FFFFFF` | `#0D2033` |
+| `cell_selected_bg` | Color | `#FFE873` | `#FFE873` | `#2E4C70` |
+| `cell_peer_bg` | Color | `#DDF0FF` | `#DDF0FF` | `#102B45` |
+| `cell_same_digit_bg` | Color | `#E5DDFF` | `#E5DDFF` | `#2B2A5C` |
+| `cell_conflict_bg` | Color | `#FFC6BE` | `#FFC6BE` | `#4A1A16` |
+| `cell_hint_target_bg` | Color | `#B4F0CB` | `#B4F0CB` | `#1D4A30` |
+| `cell_hint_reason_bg` | Color | `#DEF9E8` | `#DEF9E8` | `#163324` |
+| **Board: digits, candidates and marks** | | | | |
+| `digit_given` | Color | `#111111` | `#111111` | `#FFFFFF` |
+| `digit_placed` | Color | `#1A40D9` | `#1A40D9` | `#A3BFFF` |
+| `digit_conflict` | Color | `#9E0024` | `#9E0024` | `#FFA8B3` |
+| `candidate_open` | Color | `#111111` | `#111111` | `#E6EEF9` |
+| `candidate_crossed` | Color | `#646464` | `#646464` | `#8A99AF` |
+| `cross_mark_hand` | Color | `#D1005A` | `#D1005A` | `#FF6FB5` |
+| `cross_mark_auto` | Color | `#1236B8` | `#1236B8` | `#B3C8FF` |
+| `selection_frame_place` | Color | `#1A40D9` | `#1A40D9` | `#A3BFFF` |
+| `selection_frame_cross` | Color | `#D1005A` | `#D1005A` | `#FF6FB5` |
+| `hint_target_mark` | Color | `#087A38` | `#087A38` | `#5BE08F` |
+| `hint_reason_mark` | Color | `#087A38` | `#087A38` | `#5BE08F` |
+| `hint_cross_bg` | Color | `#087A38` | `#087A38` | `#5BE08F` |
+| `conflict_mark` | Color | `#B8002A` | `#B8002A` | `#FF7A8A` |
+| `faint_candidate_open` | Color | `#858585` | `#858585` | `#7488A2` |
+| `faint_candidate_crossed` | Color | `#9E9E9E` | `#9E9E9E` | `#70839A` |
+| `faint_cross_mark_hand` | Color | `#E0508F` | `#E0508F` | `#C25A92` |
+| `faint_cross_mark_auto` | Color | `#5C7BE0` | `#5C7BE0` | `#7C93D6` |
+
+**New tokens in 1.1** (12 colors, rows of the section 1 table; `GameSkin` gets them in table order, grid-cell-artist):
+
+| Token | Light | Dark | Mint | Grape | Ocean |
+| --- | --- | --- | --- | --- | --- |
+| `medal_gold` | `#FFC83D` | `#FFC83D` | `#FFC83D` | `#FFC83D` | `#FFC83D` |
+| `medal_silver` | `#D5DAE0` | `#D5DAE0` | `#D5DAE0` | `#D5DAE0` | `#D5DAE0` |
+| `medal_bronze` | `#E0894A` | `#E0894A` | `#E0894A` | `#E0894A` | `#E0894A` |
+| `medal_ink` | `#111111` | `#111111` | `#111111` | `#111111` | `#111111` |
+| `pad_count_place` | `#3B3B3B` | `#BDBDBD` | `#3B3B3B` | `#3B3B3B` | `#B9C9E0` |
+| `pad_count_cross` | `#FF9CC8` | `#A8004F` | `#FF9CC8` | `#FF9CC8` | `#A8004F` |
+| `pad_done_bg` | `#EDE4B8` | `#2E2E2E` | `#D5EBDF` | `#DCD1F3` | `#1F3A5A` |
+| `pad_done_text` | `#4A4630` | `#A6A6A6` | `#35493E` | `#40375A` | `#A9BBD3` |
+| `faint_candidate_open` | `#858585` | `#8A8A8A` | `#858585` | `#858585` | `#7488A2` |
+| `faint_candidate_crossed` | `#9E9E9E` | `#747474` | `#9E9E9E` | `#9E9E9E` | `#70839A` |
+| `faint_cross_mark_hand` | `#E0508F` | `#C25A92` | `#E0508F` | `#E0508F` | `#C25A92` |
+| `faint_cross_mark_auto` | `#5C7BE0` | `#7C93D6` | `#5C7BE0` | `#5C7BE0` | `#7C93D6` |
+
+Why each exists, and what was reused instead:
+
+- **Medals.** Gold, silver and bronze for places 1 to 3 on Top 10 and for the trophy badges that are tiers (the solved counts, the streak flames). The three are the same in every skin because gold, silver and bronze are what they are. `medal_ink` is the number and glyph on them, 4.5:1 on each (11.4).
+- **Pad counts and the done key** (11.7): the count on a key needs its own pair on each face (`pad_count_place`, `pad_count_cross`), and the done key has its own quiet face and digit (`pad_done_bg`, `pad_done_text`).
+- **Light ring** (11.9): four greys and tints for Settings, Light candidates.
+- **Reused, no new token:** the calendar states (11.5) use `surface_bg`, `sticker_bg`, `celebrate_bg`, `mode_toggle_active_*`, `button_disabled_*` and their text tokens; locked badges use the disabled tokens; badge fills use the sticker, hint tag, primary, celebrate, danger and medal tokens with their own text tokens; confetti uses `celebrate_bg`, `sticker_bg`, `button_primary_bg`, `medal_gold` and `outline`; the group flash uses `outline` and `cell_bg`.
+
+### 11.2 Main menu
+
+```
+┌──────────────────────────────────────┐ safe top + 8
+│         ╔══════════════╗             │ wordmark, as 7.1
+│         ╚══════════════╝             │
+│            ┌────────┐                │ hero 64 to 200
+│            └────────┘                │
+│ [ CONTINUE                         ] │ BUTTON_PRIMARY, 56 (only with a puzzle)
+│ [ MEDIUM, 12:48                    ] │
+│ [ NEW PUZZLE    ] [ DAILY          ] │ row of two, 56, 12 apart
+│ [ LESSONS       ] [ SCORES         ] │ row of two, 56
+│ [ SETTINGS      ] [ ABOUT          ] │ row of two, 56
+│                                      │ 8 between faces
+│         [ BUY ME A COFFEE ]          │ UiKit.coffee_button, 48 touch
+└──────────────────────────────────────┘ safe bottom - 8
+```
+
+- **Rows.** Continue full width, then three rows of two, 56 dp faces, 12 dp apart. Reading order: Continue, New puzzle, Daily, Lessons, Scores, Settings, About, Buy me a coffee. Four rows of 56, three gaps of 12 and the 4 dp shadow: 264 dp, exactly as before, so every height figure of 7.1 and 4.11 holds unchanged (hero 81 dp at the smallest stacked window, 200 at 360 by 800).
+- **Which button is primary.** With a puzzle in progress, Continue is the one primary button and New puzzle, Daily and the rest are secondary. With no puzzle in progress there is no Continue row, and **New puzzle becomes primary: the left button of its row**. Daily stays secondary, because most visits start a puzzle of the player's own choice, and Daily is the second thing to try. The row stays two halves either way, so the screen does not jump when a puzzle appears. Without Continue the stack is 3 rows, 196 dp, and the hero gets the 68 dp it gives back (7.1).
+- **Stats moves** to Scores (11.3): the old Stats button is now Scores, which opens the Scores screen on its Top 10 tab. Settings and About are unchanged.
+- **Widths.** The faces share the column, 12 dp apart. The two halves of a row are `BUTTON_HALF` and, for New puzzle when no puzzle is in progress, `BUTTON_HALF_PRIMARY` (11.12): the button styles with side padding `space_s` (8) instead of `space_m` (12). Continue stays a full width `BUTTON_PRIMARY`. A half face needs its label plus 2 x (outline 2 + padding 8) = 20 dp.
+  - Smallest stacked window, column 304: a half is (304 - 12) / 2 = 146 dp, 142 for the face (4 dp shadow). The longest label, NEW PUZZLE in the button role, is 98 dp: it needs 118, 24 dp to spare. (With `space_m` it would need 126.)
+  - Smallest side by side window, content 567: the halves are (567 - 24) / 2 = 271.5, the right half's row of two (271.5 - 12) / 2 = 129.8 dp, 125.8 for the face. NEW PUZZLE needs 118 with `space_s` padding and has 125.8: 7.8 dp to spare. With `space_m` it would need 126 and not fit, which is why the half buttons have their own padding.
+  - DAILY 45, LESSONS 68, SCORES 59, SETTINGS 73 and ABOUT 53 dp all fit with room to spare.
+- Side by side the screen is the halves of 4.11: the right half holds the stack of 264, the left half the wordmark, hero and Buy me a coffee. Nothing moves.
+- Colors, all pairs already held: `button_primary_text` on `button_primary_bg`, `button_text` on `button_bg`.
+
+### 11.3 Scores screen
+
+Opens from the main menu's SCORES (on the Top 10 tab), from the old STATS entry (on Stats, `AppService.STATS`) and with the payload `&"trophies"` (on Trophies). Title row as every screen (`UiKit.title_row("Scores", space_s, back)`, TITLE reading SCORES), then the tab row, then one body.
+
+```
+┌──────────────────────────────────────┐ safe top + 8 = 40
+│ [<]  SCORES                          │ title row 48
+│ [ TOP 10 ] [ STATS ] [ TROPHIES ]    │ tab row 48 (faces 40), TOP 10 sunk
+│ [<]  [     ALL LEVELS      ]  [>]    │ stepper row 48
+│ ┌──────────────────────────────────┐ │ CARD
+│ │ (1)  595       Hard              │ │ medal 28, score VALUE, level
+│ │      22:30     2 Dec 2026  [cal] │ │ time and date BODY_SMALL, daily mark
+│ │ ──────────────────────────────── │ │ RULE
+│ │ (2)  580       Medium            │ │
+│ │      11:05     30 Nov 2026       │ │
+│ │ ──────────────────────────────── │ │
+│ │  4   410       Easy              │ │ plain number from place 4
+│ │      09:12     28 Nov 2026       │ │
+│ │ ...                              │ │ the list scrolls inside the card
+│ │ ──────────────────────────────── │ │
+│ │ TOTAL SCORE             12,345   │ │ caption, VALUE; fixed under the list
+│ └──────────────────────────────────┘ │
+└──────────────────────────────────────┘ safe bottom - 8
+```
+
+**Tab row.** Three `TAB_BUTTON`s (11.12) sharing the column with `space_s` (8) gaps: Top 10, Stats, Trophies. A tab is a toggle that looks like the mode buttons: raised in `mode_toggle_bg` with `mode_toggle_text`, and the active one sunk into its shadow and inverted in `mode_toggle_active_bg` and `mode_toggle_active_text`, so the active tab shows by position and by inversion, not by color alone. The face is 40 dp tall (`Layout.ICON_FACE`) in a 48 dp touch area, the row is 48 tall. Labels in the button role (14 dp Heavy capitals): TOP 10 54, STATS 46, TROPHIES 76 dp. A face is (304 - 16) / 3 = 96 dp, 92 for the face with its shadow; the longest needs 76 + 2 x (outline 2 + padding `space_xs` 4) = 88. 4 dp to spare at 304; every wider column has more. Android Back on any tab goes to the screen before, not to the previous tab. A tab change is instant (no animation); the body scrolls to its top.
+
+**Top 10 tab.**
+
+- **Stepper row** (48 tall): previous and next `ICON_BUTTON`s (40 dp faces with the `BACK` and `NEXT` icons, 48 dp touch areas) at the two ends, and between them, filling the rest, a `CARD` face 40 dp tall holding the value centered in `HEADING`: ALL LEVELS (89 dp), BEGINNER (83), EASY, MEDIUM, HARD, EXPERT. At 304 the value face is 304 - 2 x 48 - 2 x 8 = 192 dp wide; the longest value needs 89 + 28 = 117. The two buttons cycle through six values (All levels, then the five levels), wrapping at the ends, so neither is ever disabled. Tapping the value does nothing. The value is the only label of the stepper, so it also says which list shows.
+- **The list card** (`CARD`, padding `space_m`): 10 rows at most, each a two line row, 40 dp tall, with a `RULE` of 2 dp between rows (row pitch 42 dp). Left to right inside a row:
+  1. **Place**, a 28 dp box. Places 1 to 3: a medal drawn in code, a 28 dp circle in `medal_gold`, `medal_silver` or `medal_bronze` with a 2 dp `outline` ring and the digit 1, 2 or 3 on it in `medal_ink` (button role, no capitals, 14 dp), so a medal is told by its number and its shape, never by its color. Places 4 to 10: the number alone in `VALUE`, right aligned in the same box, no medal.
+  2. **Score** in `VALUE` on the top line (1000 is 41 dp wide), and under it the **time** in `BODY_SMALL`, `text`.
+  3. At the right, right aligned: on the top line the **level** name in `BODY_SMALL` when the stepper shows All levels (the row has no level line under a single level), and on the second line the **date** in `BODY_SMALL`. A daily puzzle's entry has a 12 dp `CALENDAR` icon in `text_muted` at the left of the date, 4 dp from it: the small daily mark. An entry with no date (the clock gave none) shows a dash "-".
+  - Row width at the smallest column: the card is 304 - 4 = 300 wide, 272 inside its outline and padding. Place 28 + 8 + score and time 45 (22:30 is 38, 1000 is 41) + 8 + the right block: date 68 (2 Dec 2026), plus the calendar icon 16 = 84, or the level, Beginner, 60. 28 + 8 + 45 + 8 + 84 = 173 of 272: 99 dp spare.
+- **Total score.** Fixed at the bottom of the card, under a `RULE` with `space_s` above and below: `TOTAL SCORE` in `CAPTION` at the left and the sum in `VALUE` at the right (28 dp row, 38 with the rule and gaps). It is always visible; the list scrolls above it.
+- **Empty state.** When the list has no entries the list area shows, centered, a 32 dp `MEDAL` icon in `text_muted` and under it the GDD text in `BODY_MUTED` ("No scores yet. Solve a puzzle to put one here.", 305 dp, so two lines at 272), inside the card. Total score still shows "0".
+- **Scrolling.** The list scrolls in the card between the stepper and the total, with the scroll bar the other lists use and `horizontal_scroll_mode` disabled. The stepper and the total never scroll.
+
+**Stats tab.** The current Stats content, unchanged (7.10), in a `ScrollContainer` under the tab row. Its own title row is gone: Scores' title row serves. The old stats screen's back button is the Scores back button.
+
+**Trophies tab** (details of the badge in 11.4).
+
+```
+│ [ TOP 10 ] [ STATS ] [ TROPHIES ]    │ tab row 48, TROPHIES sunk
+│ (cup) 7 OF 20  [██████░░░░░░░░░░░░]  │ count row 48: icon 24, HEADING, STAT_BAR
+│                                      │ 8
+│  ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐ │ 4 columns of 76 at 304; 5 from 380 wide
+│  │ star │ │shield│ │shield│ │ lock │ │ badges 56, 4 gap, title CAPTION
+│  └──────┘ └──────┘ └──────┘ └──────┘ │ up to two lines
+│  FIRST      BEGIN-    EASY      ...    │
+│  SOLVE      NER                        │
+│  ...                                  │ 5 rows of 4, then scrolls
+```
+
+- **Count row**, 48 tall: the 24 dp `TROPHY` icon in `text`, "7 of 20" in `HEADING` (59 dp), and a `STAT_BAR` (16 dp tall, `chart_bar` on `surface_alt_bg`) filling the rest, 7 over 20 full. 24 + 8 + 59 + 8 = 99, the bar gets 205 of 304.
+- **Grid.** Twenty cells in the order of `Trophies.IDS`, left to right then down. Columns: 4 when the body is under 380 dp wide, else 5 (a cell is at least 76 dp: the widest single word title, GRADUATE, is 61 dp in `CAPTION` and the cell leaves 72). A cell is a `BADGE_BUTTON` (11.12), flat, 76 dp wide at 304: the 56 dp badge centered at the top, 4 dp, then the title in `CAPTION` (10 dp Heavy capitals, `text_muted`), centered, wrapped, two lines at most (THREE IN A ROW is 95 dp: two lines). Cell height 56 + 4 + 24 = 84, rows 8 apart. The whole cell is the touch target: 76 by 84 at the smallest, at least 48 both ways. Pressing a cell sinks its badge's face by `shadow_offset` as a key does and puts a `surface_alt_bg` face behind the cell.
+- **Earned and locked.** Earned badges are in color with outline, hard shadow and their glyph. A locked badge keeps its silhouette but is drawn flat: face `button_disabled_bg`, outline `button_disabled_outline`, no shadow, the disabled hatch across it (`hatch_w`, `hatch_gap`, `button_disabled_hatch`, clipped to the shape) and, instead of the glyph, the 24 dp `LOCK` icon in `button_disabled_text` at the center. So locked differs from earned by shape (hatch, lock, no shadow, no glyph), as a disabled button differs from a button (4.2), not by color. It stays tappable: its detail says how to earn it.
+- **Detail** (a tap on a badge). A `DIALOG` over the `SCRIM` (7.4: `Motion.appear`, Back and a tap on the scrim close it), card at most 328 wide:
+
+```
+┌────────────────────────────────────┐ DIALOG, padding 16
+│            ┌──────────┐            │ BadgeView 96, centered
+│            │  badge   │            │
+│            └──────────┘            │
+│              SPEEDY                │ HEADING, centered
+│  Solve a puzzle in half the par    │ BODY, centered, 3 lines at most
+│  time or less.                     │
+│         EARNED 2 DEC 2026          │ CAPTION (or NOT EARNED YET)
+│ [ CLOSE                          ] │ BUTTON_SECONDARY, 48 face
+└────────────────────────────────────┘
+```
+
+  Stacked: padding 16 + outline 2 = 18 on each side (36), badge 96 + 4 shadow 100, 8, title 19, 4, description up to 3 lines 55, 8, date line 12, 12, close 48: 36 + 100 + 8 + 19 + 4 + 55 + 8 + 12 + 12 + 48 = **302 dp**, inside the 491 dp content box. Text width 328 - 36 = 292. The card never exceeds the content box (4.11). **Side by side** (content under 400 dp tall) the card lays out in two columns so it fits 264: the 96 dp badge at the left (100 with its shadow), 12 dp, then the title, description (180 dp wide, 3 or 4 lines, 73 dp), date and, under both, the close button: 36 + (19 + 4 + 73 + 8 + 12 = 116, taller than the badge) + 12 + 48 = 212 dp, inside 264. A locked badge's detail shows the badge drawn locked at 96 dp, the description, and "Not earned yet" in `CAPTION`. Colors: `text` and `text_muted` on `surface_bg`.
+
+**Side by side, the whole Scores screen** (567 by 264). The tab row becomes a **rail**: three tab buttons stacked at the left under the title row, 128 dp wide (face 124), 48 tall with 8 dp gaps (160 dp), and the body takes the rest to the right, 567 - 128 - 16 = 423 dp wide and 264 - 48 - 8 = 208 tall. The title row spans the full width. The rail saves the 56 dp the tab row costs stacked. TROPHIES needs 88 of the rail's 124. Top 10 body: stepper 48, gap 8, card 152 (inner 124, less 38 for the total, a list view of 86 dp: two rows and a bit; the list scrolls). Larger side by side windows give more: the inner top half (content 674 by 352) shows about four rows. Trophies: 5 columns of 84.6, count row 48 and the grid scrolls in 152. Stats scrolls in 208. Everything is a scroll or fits; nothing is cut off.
+
+**Stacked, the arithmetic at 304 by 491.** Title row 48, `space_s` 8, tab row 48, 8, so 112 are fixed above the body, 379 left. Top 10: stepper 48 + 8 = 56, card 323 (face 319): inner 319 - 28 = 291, less the total block 38 leaves a list view of 253 dp, six rows. Trophies: count row 48 + 8, grid view 323 (three rows and a part). Stats: 379 scroll. At 360 by 800 (content 344 by 728): the Top 10 card is 728 - 168 = 560, a list view of 494: all ten rows (420 + 18 for rules) fit without scrolling. All wide enough.
+
+### 11.4 Trophy badges and medals
+
+`Badges.draw(canvas, id, rect, skin, earned)` draws one badge in a square `rect` (ui-motion-artist). Every badge is a medallion (a silhouette from polygons, arcs and circles), a fill color from the tokens and one glyph. Nothing is an image.
+
+**Sizes.** The badge square is 56 dp in the grid and 96 dp in the detail card; the silhouette is drawn in the square minus the hard shadow at the right and bottom, so the badge never leaves its rect.
+
+| | At 56 dp | At 96 dp |
+| --- | --- | --- |
+| Outline, `outline` | 2 dp (`outline_w`) | 3 dp |
+| Hard shadow, `shadow`, right and down | 3 dp | 4 dp (`shadow_offset`) |
+| Silhouette box | 53 by 53 | 92 by 92 |
+| One digit glyph, Heavy, `medal_ink` or the fill's text token | 18 dp | 32 dp |
+| Two or three digit glyph | 13 dp | 22 dp |
+| Icon glyph | 24 dp | 40 dp |
+| Level pips | 5 dp squares, 2 dp apart (33 wide) | 8 dp squares, 3 dp apart (52 wide) |
+| Lock icon on a locked badge | 24 dp | 40 dp |
+
+All coordinates below are shares of the silhouette box, origin top left. Outline is centered on the silhouette edge. Digits are drawn in the Heavy font of the `pad_digit` role (`ThemeFactory.role_font`, 26 dp Heavy, width 1.0) at the size above, centered on their ink box. Text and icons use the text token that pairs with the fill (the checker holds each: `sticker_text` on `sticker_bg`, `hint_tag_text` on `hint_tag_bg`, `button_primary_text` on `button_primary_bg`, `celebrate_text` on `celebrate_bg`, `button_danger_text` on `button_danger_bg`, `medal_ink` on the three medals).
+
+**The silhouettes.**
+
+| Shape | Points, as shares (x, y) | Used by |
+| --- | --- | --- |
+| `SHIELD` | (0.10, 0.06), (0.90, 0.06), (0.90, 0.50), (0.84, 0.70), (0.70, 0.86), (0.50, 0.98), (0.30, 0.86), (0.16, 0.70), (0.10, 0.50) | the five level badges |
+| `STAR` | five points, outer radius 0.50 and inner radius 0.22 around (0.50, 0.53), tip up | `first_solve` |
+| `HEXAGON` | pointy top, radius 0.50 around (0.50, 0.50) | `all_levels` |
+| `CIRCLE` | radius 0.50 around (0.50, 0.50) | `no_hints`, `expert_no_hints`, `speedy`, `graduate` |
+| `OCTAGON` | a square with its corners cut by 0.22, edges from 0.04 to 0.96 | `high_score` |
+| `ROSETTE` | a disc of radius 0.38 around (0.50, 0.40) and two ribbon tails: polygons (0.30, 0.70), (0.44, 0.70), (0.38, 0.98), (0.24, 0.90) and the mirror about x = 0.5 (one silhouette) | `solved_10`, `solved_50`, `solved_100` |
+| `FLAME` | (0.50, 0.02), (0.60, 0.20), (0.76, 0.36), (0.88, 0.58), (0.84, 0.82), (0.50, 0.98), (0.16, 0.82), (0.12, 0.58), (0.24, 0.42), (0.36, 0.52), (0.40, 0.28), back to the tip | `streak_3`, `streak_7`, `streak_30` |
+| `CALENDAR` | rounded rectangle from (0.06, 0.12) to (0.94, 0.96), corner radius 0.10, with two ring tabs, rectangles (0.26, 0.02) to (0.34, 0.20) and (0.66, 0.02) to (0.74, 0.20), and a header band across the top 0.30 of the face in the outline color | `daily_first`, `full_month` |
+
+**The twenty badges.**
+
+| Id | Shape | Fill | Glyph | Family |
+| --- | --- | --- | --- | --- |
+| `first_solve` | `STAR` | `medal_gold` | digit 1 | first |
+| `solve_beginner` | `SHIELD` | `sticker_bg` | digit 1, pips: 1 filled of 5 | levels |
+| `solve_easy` | `SHIELD` | `hint_tag_bg` | digit 2, 2 of 5 pips | levels |
+| `solve_medium` | `SHIELD` | `button_primary_bg` | digit 3, 3 of 5 pips | levels |
+| `solve_hard` | `SHIELD` | `celebrate_bg` | digit 4, 4 of 5 pips | levels |
+| `solve_expert` | `SHIELD` | `button_danger_bg` | digit 5, 5 of 5 pips | levels |
+| `all_levels` | `HEXAGON` | `medal_gold` | the `STAR` icon | full set |
+| `no_hints` | `CIRCLE` | `celebrate_bg` | the `HINT` icon with a falling slash across it in the glyph color, 0.07 of the box thick | skill |
+| `expert_no_hints` | `CIRCLE` with a second ring at radius 0.40 | `medal_gold` | the `HINT` icon with the slash | skill |
+| `speedy` | `CIRCLE` | `sticker_bg` | a lightning bolt polygon: (0.56, 0.18), (0.34, 0.54), (0.48, 0.54), (0.42, 0.82), (0.66, 0.44), (0.52, 0.44) | skill |
+| `high_score` | `OCTAGON` | `button_primary_bg` | the text "1000", 4 digits at 0.11 of the box | skill |
+| `solved_10` | `ROSETTE` | `medal_bronze` | the number 10 on the disc | counts |
+| `solved_50` | `ROSETTE` | `medal_silver` | 50 | counts |
+| `solved_100` | `ROSETTE` | `medal_gold` | 100 | counts |
+| `daily_first` | `CALENDAR` | `surface_bg` face, band `celebrate_bg` | the `CHECK` icon below the band | daily |
+| `streak_3` | `FLAME` | `medal_bronze` | digit 3 on the lower body | streaks |
+| `streak_7` | `FLAME` | `medal_bronze` | digit 7 | streaks |
+| `streak_30` | `FLAME` | `medal_bronze` | 30 | streaks |
+| `full_month` | `CALENDAR` | `medal_gold` face, band in outline | a 4 by 3 grid of 3 dp squares in `medal_ink` below the band | daily |
+| `graduate` | `CIRCLE` | `hint_tag_bg` | a mortarboard: a rhombus (0.50, 0.28), (0.82, 0.42), (0.50, 0.56), (0.18, 0.42), a cap polygon (0.32, 0.50), (0.32, 0.64), (0.50, 0.72), (0.68, 0.64), (0.68, 0.50) and a tassel line from (0.82, 0.42) down to (0.82, 0.62) | learning |
+
+- **Families read at a glance.** The five level badges share the shield and show the level as a digit and as pips, so the order from Beginner to Expert reads without color. The three streaks share the flame and differ only by the number, 3, 7, 30. The three solved counts share the rosette, rising in metal (bronze, silver, gold) and in the number, 10, 50, 100. The two daily calendars share their silhouette. The four skill badges are circles or an octagon with a glyph each. The five level colors are the sticker, hint tag, primary, celebrate and danger tokens, each in its own skin's hue, with their own text tokens.
+- **Pips** (level shield): five squares in a row centered at 0.74 of the box height; the first n are filled in the glyph color, the rest are outlined squares of 1 dp in the glyph color (as `LevelPips`). The digit sits at 0.40 of the box height.
+- **Not earned** (any badge): the locked look of 11.3: the same silhouette in `button_disabled_bg` with `button_disabled_outline`, no shadow, hatch clipped to the silhouette (`Geometry2D.intersect_polyline_with_polygon` or a polygon clip), and the `LOCK` icon centered in `button_disabled_text`; no digit, pips or glyph. Pair held: `button_disabled_text` on `button_disabled_bg` and on `button_disabled_hatch`, 3:1.
+- **Unknown id:** draws nothing.
+- **Medal on the Top 10 list** (`Badges.draw_medal(canvas, place, rect, skin)`, place 1 to 3, a new function of the contract, 11.15): a circle in the medal color with a 2 dp `outline` ring and the place digit, no shadow, 28 dp square on the list and 24 dp on the completion receipt.
+- **Why every badge reads:** the silhouette is delimited by the `outline` ring (held at 3:1 on every card), the fill by the medal or sticker colors, and the glyph by its own text token at 4.5:1. The checker also holds that each medal's edge, by ink or by its own fill, is 3:1 on the card (11.14).
+
+### 11.5 Daily screen
+
+Title row `UiKit.title_row("Daily puzzles", space_s, back)` (TITLE, 155 dp wide), then one `ScrollContainer` (horizontal scrolling disabled) holding one column: streak card, month card, day block, `space_m` (12) apart, with the shadow room under the last. The title row stays put. The column is `min(W, COLUMN_MAX)` wide, as every list (4.9).
+
+```
+┌──────────────────────────────────────┐
+│ [<]  DAILY PUZZLES                   │ title row 48
+│ ┌──────────────────────────────────┐ │ streak CARD, 76
+│ │ (flame)  STREAK    BEST STREAK   │ │ 48 dp CELEBRATE badge with the flame
+│ │          4 days    9 days        │ │ CAPTION over VALUE
+│ └──────────────────────────────────┘ │
+│ ┌──────────────────────────────────┐ │ month CALENDAR_CARD
+│ │ [<]    DECEMBER 2026         [>] │ │ header 48: ICON_BUTTONs, VALUE
+│ │  M    T    W    T    F    S    S │ │ weekday letters, CAPTION, 14
+│ │┌────┬────┬────┬────┬────┬────┬────┐│ day cells, 7 columns, 48 tall,
+│ ││    │  1 │  2 │  3 │  4 │  5 │  6 ││ 1 dp lines between them
+│ ││  7 │  8 │  9 │ 10 │ 11 │ 12 │ 13 ││ past, done (check), all five (star),
+│ ││ 14 │ ...                         ││ today (inner ring), selected (inverted),
+│ │└────┴────┴────┴────┴────┴────┴────┘│ future (hatched)
+│ └──────────────────────────────────┘ │
+│  2 DEC 2026               (TODAY)    │ day block header: VALUE, STICKER
+│ [ BEGINNER                  ■□□□□  ] │ LIST_BUTTON, 64, gaps 12
+│ [ (v) Solved: 595 points, 22:30    ] │ caption with a check icon
+│ [ EASY                      ■■□□□  ] │
+│ [ Not solved yet                   ] │
+│ [ MEDIUM                    ■■■□□  ] │
+│ [ (>) In progress                  ] │ play icon
+│ ...                                  │
+└──────────────────────────────────────┘
+```
+
+**Streak card** (`CARD`, 76 dp tall with its padding): a 48 dp square `CELEBRATE_STICKER` panel holding the 32 dp `FLAME` icon in `celebrate_text` (pair held), then 12 dp, then two columns, `space_m` apart, each a `CAPTION` label over a `VALUE`: "Streak" with "4 days" and "Best streak" with "9 days". Widths: 48 + 12 + 63 (the wider of STREAK 42 and "30 days" 63) + 16 + 74 (BEST STREAK) = 213 of 272. A streak of zero reads "0 days".
+
+**Month card** (`CALENDAR_CARD`, 11.12: a `CARD` with 2 dp side padding and `space_m` above and below):
+
+- **Header row**, 48 tall: previous and next month `ICON_BUTTON`s (48 dp touch areas, `BACK` and `NEXT` icons), the month title in `VALUE` ("December 2026", 130 dp) centered. Previous is disabled (hatched, 4.2) at January 2026, next at the current month.
+- **Weekday row**, 14 dp: M T W T F S S in `CAPTION`, `text_muted`, one per column, centered (Monday first, as `CalDate.weekday`).
+- **Day grid**: seven columns, up to six rows of 48 dp, no gaps. The cells share 1 dp lines in `line_cell` (the weight and color of the board's cell lines) and the grid has the card's outline around it, so it reads as a small board. Day numbers in `HEADING` (19 dp wide for two digits), centered. Cells before the first and after the last day of the month are empty and take no taps.
+- **Size, and the exception to 4.4.** Seven columns across the card's inner width: 304 - 4 (shadow) - 4 (outline) - 4 (padding) = 292, so a cell is **41.7 dp wide and 48 dp tall** at the smallest window, 47.4 wide at 360 by 800 (content 344) and 48 or more from a content box of 352 dp. Seven touch areas of 48 would need 336 dp, more than a 320 dp phone has. **Decision: the day cells are 48 dp tall and as wide as the column gives, never under 41.7 dp, and this is a named exception to 4.4, as the 81 board cells are** (4.4 lists it). Why it is safe: neighbors are the same kind of control, selecting a day costs nothing and a tap on another day undoes it, and starting a puzzle needs a second tap on a level row below. The alternatives, 48 by 48 cells, would need a sideways scroll or a two column month, both worse for a calendar everyone knows.
+- **Cell states, all distinct without color alone.** Each state has a face, a number color and at least one shape:
+
+| State | Face | Number | Shape cue |
+| --- | --- | --- | --- |
+| Future (cannot be selected) | `button_disabled_bg` | `button_disabled_text` | the disabled hatch across the cell; taps do nothing |
+| Past, nothing solved | `surface_bg` | `text` | none (plain) |
+| Done (at least one level) | `sticker_bg` | `sticker_text` | a 12 dp `CHECK` icon at the bottom right, in the number color |
+| Done all five | `celebrate_bg` | `celebrate_text` | a 12 dp `STAR` icon at the bottom right |
+| Today | the face of its state (past plain, or done) | its state's | a 3 dp ring inset 2 dp from the cell edge, in the number color, and the number underlined 2 dp |
+| Selected | `mode_toggle_active_bg` | `mode_toggle_active_text` | inverted, with a 3 dp `outline` frame drawn over the lines; the check or star and the today ring stay, in the active text color |
+
+  The day cells are `DAY_BUTTON`, `DAY_BUTTON_DONE` and `DAY_BUTTON_ALL` (11.12: one per face; each is a toggle whose pressed look is the selected look, and each is disabled hatched for the future; the check, star, ring and underline are drawn by the cell's code). A cell that is today, selected and done shows the inverted face, the check, the ring and the underline. Pairs, all held: `text` on `surface_bg`, `sticker_text` on `sticker_bg`, `celebrate_text` on `celebrate_bg`, `mode_toggle_active_text` on `mode_toggle_active_bg`, `button_disabled_text` on `button_disabled_bg` (3:1).
+- Tapping a selectable cell selects it at once (no animation) and the day block below follows. The screen opens with today selected.
+- Height at 304: card padding (2 + 12) x 2 = 28, header 48, gap 8, weekday row 14, gap 4, grid 5 rows 240 (6 rows 288): 342 for a five week month, 390 for six.
+
+**Day block**: not a card, so no outline sits inside an outline. A header row: the date in `VALUE` ("2 Dec 2026", 89 dp) and, when it is today, a `STICKER` reading TODAY (52 dp) at the right. Then five `LIST_BUTTON` rows, 64 dp tall, 12 dp apart (the level select rows, 7.3). Each row has the level name in `HEADING` and the five pips (`LevelPips`, 10 dp squares, as on level select) at the right, and under the name the caption in `BODY_SMALL`:
+
+- "Not solved yet", no icon;
+- "In progress", with a 14 dp `PLAY` icon before it;
+- "Solved: 595 points, 22:30", with a 14 dp `CHECK` icon before it.
+
+So the three states differ by an icon and by words, not by color; a solved row's face is the normal list face. Width: the row is 300 wide, 272 inside its outline and padding; the longest caption, "Solved: 1000 points, 1:02:05", is 172 dp, plus the icon and gap 18 = 190, then a gap of 12 and the pips, 66: 268 of 272, 4 dp to spare (a longer text wraps to a second line and the row grows by one 17 dp line). Tapping a row starts or resumes that puzzle (GDD 18; the confirm dialog of 7.4 when another puzzle is in progress). Rows are secondary buttons; none is primary.
+
+**Height.** At 304 by 491 the scroll area is 491 - 48 - 8 = 435: the streak card 80 + 12, the month card 346 + 12 (394 with a sixth row), the day block header 28 + 8 and five rows of 64 with four gaps of 12 (368): about 880 dp, so the column scrolls, and the player scrolls to the day block. At 360 by 800 (content 344 by 728, area 672) the streak card and the month card show whole with the first rows of the day block. Scrolling is the design of this screen (4.9).
+
+**Side by side** (567 by 264): the same one column, `min(W, 600)` = 567 wide, the title row fixed and the column scrolling in 208 dp. Day cells are (567 - 12) / 7 = 79 wide by 48 tall. No second column: the column is about 880 dp tall at most and a two column layout would need a second arrangement for little gain (a suggestion in the report).
+
+### 11.6 Completion screen
+
+New receipt lines, the new trophy stickers and the confetti, on the screen of 7.9.
+
+```
+│              ✶ starburst ✶             │ unchanged
+│            ╔═══════════════╗           │
+│            ║   SOLVED!     ║           │
+│                 (HARD)                 │
+│ ┌────────────────────────────────────┐ │ receipt CARD (scrolls when short)
+│ │ TIME                         22:30 │ │
+│ │ POINTS AFTER HINTS             420 │ │
+│ │ TIME BONUS                     175 │ │
+│ │ ────────────────────────────────── │ │
+│ │ SCORE                          595 │ │
+│ │ HINTS USED                       2 │ │
+│ │ ────────────────────────────────── │ │ new: RULE, 8 above and below
+│ │ TOP 10 PLACE                   (3) │ │ medal 24, or the place number
+│ │ DAILY PUZZLE            2 Dec 2026 │ │ only for a daily puzzle
+│ │ DAILY STREAK            (f) 4 days │ │ flame 16, only for a daily puzzle
+│ └────────────────────────────────────┘ │
+│  ╔═[star] NEW TROPHY: SPEEDY ═╗        │ trophy STICKERs, tilted, up to 3
+│  ╔═[star] NEW TROPHY: TEN DOWN ═╗      │
+│  ╔═ AND 2 MORE ═╗                      │ CELEBRATE_STICKER after three
+│ [ PLAY AGAIN        ] [ MENU         ] │ unchanged
+│          [ BUY ME A COFFEE ]           │
+```
+
+- **Receipt lines.** A `RULE` closes the old rows, then the new rows, each like the old ones: the caption (`CAPTION`) at the left and the value at the right, 28 dp per row (the `VALUE` line 20 and a gap of 8), sliding in with `RECEIPT_STAGGER` like the others. They show only when they apply (GDD 12.1):
+  - **Top 10 place**, when `rank` is 1 to 10: places 1 to 3 show a 24 dp medal (11.4) with its digit; places 4 to 10 show the number in `VALUE`.
+  - **Daily puzzle**: the date in `VALUE`, for a daily puzzle.
+  - **Daily streak**: a 16 dp `FLAME` icon in `text` and "4 days" in `VALUE`, for a daily puzzle.
+  - If none applies the rule and the section do not show, and the receipt is exactly as in 1.0.
+  - Height added: 2 + 2 x 8 + 3 x 28 = 102 dp at most, so the receipt with both NEW BEST labels and all three rows is 311 + 102 = 413 dp. It already scrolls when the window is short (7.9) and keeps doing so; the buttons and Buy me a coffee never move.
+- **New trophy stickers.** Under the receipt, in the same scrolling area, `space_s` apart: one `STICKER` per trophy in `new_trophies`, `sticker_bg`, outline, hard shadow, tilted `sticker_tilt` counterclockwise, alternate ones the other way (4.1). Inside, a 32 dp earned `BadgeView` at the left, 8 dp, then "New trophy: Speedy" in `STICKER_LABEL`, wrapped, two lines at most. The longest, "New trophy: Three in a row", is 241 dp: it wraps to two lines (the label is 272 - 36 - 32 - 8 = 196 dp wide), and that sticker is 46 dp tall, one with a single line 34. **Up to three stickers show, in `Trophies.IDS` order. Beyond three, a fourth `CELEBRATE_STICKER` reads "And 2 more" (the number of the rest, `CELEBRATE_STICKER_LABEL`)**, so the screen stays short; every trophy is in Scores under Trophies. Three stickers and the "more" one take 3 x 46 + 34 + 3 x 8 = 196 dp at most. They appear after the score count ends, one after another (`TROPHY_IN`, `TROPHY_STAGGER`). They are not tappable.
+- **Confetti.** `Confetti` (ui-motion-artist) is a Control that fills the completion screen's whole rect and is added as its last child, so it draws above the page, the starburst and the receipt. Its `mouse_filter` is IGNORE and it takes no focus, so it never takes a tap and the buttons work from the first frame. `burst()` runs when the screen opens, once.
+  - **Pieces:** 60, in three shapes in equal numbers: a rectangle 6 by 10 dp (it flutters: its short side scales with the cosine of its spin), a circle 5 dp across, and a triangle 9 dp on a side. Each has a 1.5 dp `outline` ring, so a piece shows on any page, including the lemon one. Fills are tokens of the current skin, in turn: `celebrate_bg`, `sticker_bg`, `button_primary_bg`, `medal_gold`.
+  - **Flight:** all start at the top center of the screen (x in the middle, y at 22 percent of the height, near the starburst) with a random speed of 380 to 760 dp per second in a random direction inside the upward half circle (10 to 170 degrees above horizontal), a random spin of up to 720 degrees per second either way and a random delay of 0 to 120 ms. Then gravity 1100 dp per second squared and drag 0.6 per second pull them down and slow them, and each sways sideways by up to 12 dp on a sine of 1.5 Hz with a random phase.
+  - **Fall and end:** a piece is gone when it passes the bottom of the screen or after 2200 ms, whichever is first; its last 300 ms fade its alpha out. The burst, first piece to last, is at most 2200 ms. `is_running()` goes false and processing stops when the last is gone.
+  - **Cost:** one `_draw()` of at most 60 small polygons, redrawn each frame only while running, so 60 fps holds on a mid range phone. It never redraws when idle.
+  - **Motion table:** `CONFETTI` 2200 ms (11.13), added to the exceptions of the 400 ms rule (section 6).
+- **Pairs.** `sticker_text` on `sticker_bg` and `celebrate_text` on `celebrate_bg`, both held; the medal digit `medal_ink` on the medal fill, held.
+
+### 11.7 Play screen: digit counts and the daily sticker
+
+**Digit keys with counts** (`NumberPad.set_remaining`). A key shows its digit centered, as today, and the number of that digit still missing from the board as a small number at the **top left** of its face. The top right is the Cross Out look's corner stripe, so the count sits at the other corner in both looks.
+
+```
+Place look, count 6         Cross Out look, count 6     Done key (count 0)
+┌──────────────┐            ┌──────────────┐            ┌──────────────┐
+│ 6            │            │ 6          ▓▓│ stripe     │ (v)        ▓▓│ check; stripe only in Cross Out
+│      4       │            │      4       │            │      4       │ dimmed face and digit
+└──────────────┘            └──────────────┘            └──────────────┘
+```
+
+- **The count.** Role `pad_count` (11 dp Heavy, no capitals, width 1.0, line height 1.0; 11.12), drawn by NumberPad at the face's top left: its left edge 6 dp in from the face (outline 2 plus `space_xs` 4) and its ink from 5 to 12.8 dp below the top edge (7.8 dp tall). In `pad_count_place` on a Place key and `pad_count_cross` on a Cross Out key. It moves with the face when the key sinks (4 dp right and down), exactly as the digit does.
+- **Size floor.** 11 dp is the candidate size floor of 3.4: the count is not smaller than a candidate. A count is one digit, 0 to 9.
+- **Fit at the smallest key** (3.5; 320 by 568 has the smallest face, 49.3 dp wide and 40 tall):
+  - The key digit (`pad_digit`, 26 dp) has an ink box about 15 dp wide and 18.5 tall, centered: its left edge is at (49.3 - 15) / 2 = 17.2 dp.
+  - The count's ink is 6.4 dp wide (11 x 0.58) from 6 dp: it ends at 12.4 dp. **That leaves 4.8 dp of clear space to the digit's ink**, above a 4 dp minimum. Vertically the two overlap (count 5 to 12.8, digit 10.7 to 29.3) but are 4.8 dp apart sideways.
+  - The Cross Out stripe runs from 10 to 20 dp from the top right corner, 29.3 to 39.3 dp along the top: 17 dp from the count.
+  - Faces, touch areas and the rules of 3.5 and 4.7 do not change. On the wider keys of every other window the clearances are larger.
+- **Done key** (count 0). It stays raised with its outline and hard shadow and **fully tappable**; it is not hatched and not shadowless, because the hatch means disabled (4.2) and this key still works (ARCHITECTURE 17.1). It changes in ways that do not depend on color alone: (1) the face becomes `pad_done_bg`, a quiet fill, and the digit `pad_done_text`; (2) the count is replaced by a 10 dp `CHECK` icon in `pad_done_text` at the same spot, so the key shows a mark where the others show a number; (3) in Cross Out mode the stripe stays, so the mode still reads. The digit keeps its size and weight, so it stays easy to read: `pad_done_text` on `pad_done_bg` is held at 4.5:1 in every skin. The looks are `PAD_KEY_PLACE_DONE` and `PAD_KEY_CROSS_DONE` (11.12). The change is instant.
+- **Counts hidden** (lessons, `set_remaining` with an empty array): the keys are exactly as today. No count, no check, no done look.
+- **Pairs held:** `pad_count_place` on `pad_key_place_bg`, `pad_count_cross` on `pad_key_cross_bg` and `pad_done_text` on `pad_done_bg`, all 4.5:1, and `outline` on `pad_done_bg` 3:1.
+
+**The level sticker of a daily puzzle** (the band, 7.5). A daily puzzle's sticker is a `CELEBRATE_STICKER` (pink in Light, so it differs from the green level sticker by color, and also by its icon and its words), tilted `sticker_tilt`, holding a 14 dp `CALENDAR` icon in `celebrate_text`, 4 dp, then "Daily: Medium" in `CELEBRATE_STICKER_LABEL` (the button role in `celebrate_text`). The longest, "Daily: Beginner", is 135 dp: 135 + 14 + 4 + the padding (2 + 8) x 2 = 173 dp, about 178 with the tilt. The band at the smallest window is 304 wide: the sticker sits `space_s` in from one end and the coffee cup's 48 dp touch area is at the other: 8 + 178 + 48 = 234 of 304, 70 dp to spare. Side by side the side column is the same 304 or more. It is not tappable. Ordinary puzzles keep the green `STICKER` with the level alone.
+
+### 11.8 Group flash
+
+`CellEffect.Kind.GROUP` plays on each of the nine cells of a row, column or box that a placement just completed (ARCHITECTURE 17.5). It is a quick **inversion wave**: each cell's fill flips to ink and back, and its digit flips with it.
+
+- **What one cell draws** (`BoardPainter.draw_effects`, on the layer above the board): a block the size of the cell's inside (the cell rect inset by half the cell line) filled in `outline` at alpha `0.9 x sin(pi x t)`, t going from 0 to 1 over `GROUP_FLASH`; over it the cell's digit, redrawn in its place and at its size in `cell_bg` while the alpha is above 0.45 and in its own color before that, scaled `1 + 0.08 x sin(pi x t)`. No stroke and no extra mark.
+- **Why it reads on every fill.** The block is the skin's ink (`outline`: near black in the light skins, near white in Dark and Ocean) drawn over the cell, so it contrasts with each fill by construction: selected, peer, same digit, plain, hint target and hint reason. The checker holds `outline` at 4.5:1 or more on all seven cell fills in all five skins, and `cell_bg` on `outline` at 4.5:1 for the digit on it. It is a flip in lightness, not a hue, and the digit's change in size shows it again without color. No state of 2.6 or 2.7 is an inverted block, so it is never read as a state.
+- **Timing.** `GROUP_FLASH` 140 ms per cell (SINE, IN_OUT, one arch). `GROUP_STAGGER` 14 ms per step. The wave starts at the placed digit and runs outward along the group: a cell's step is its distance from the placed cell in the group's own order (a row left to right, a column top to bottom, a box row by row), 0 to 8. A cell starts at `Motion.PLACE` plus step times `GROUP_STAGGER`. The placed cell therefore starts after its own PLACE effect has finished, so the digit has landed and the flash never fights its scale. The whole flash ends 140 + 8 x 14 + 140 = **392 ms** after the input, inside the 400 ms rule. Where one placement completes a row and a box, a cell in both plays one flash, the earlier start.
+- **With the digit's own PLACE effect.** PLACE draws its digit scaled 0.6 to 1 with the ring fading out (section 6). GROUP does not start on that cell until PLACE ends, and the layer draws GROUP above PLACE. The same in lessons.
+- **With completion.** A placement that also finishes the puzzle gives `COMPLETE` and no GROUP (ARCHITECTURE 17.6), so no flash runs under the wave.
+- **Show candidates off, Light candidates and Auto Cross** change nothing here: a completed group has no ring.
+- **Cost:** nine cells on the effect layer, no board redraw.
+
+### 11.9 Light candidates
+
+Bart, 2026-12-02: a Settings switch, off by default, that draws the candidate ring in a light grey so the given and placed digits stand out. It changes only color (ARCHITECTURE 17.10, `BoardDrawState.faint_ring`).
+
+- **Four tokens** (section 1, `GameSkin`): `faint_candidate_open` (an open candidate, and one restored by hand), `faint_candidate_crossed` (the digit of a candidate crossed by hand or by Auto Cross), `faint_cross_mark_hand` and `faint_cross_mark_auto`. When `faint_ring` is true BoardPainter draws the ring with these in place of `candidate_open`, `candidate_crossed`, `cross_mark_hand` and `cross_mark_auto`. The whole ring recedes together.
+- **Geometry, weight and size do not change.** Same font size, embolden (0.0), slot boxes, X span and stroke (`cross_mark_w`), slash, knockout outline and draw order (2.3 to 2.5 and 2.9). Open, crossed by hand and crossed by Auto Cross still differ by shape: a plain digit, a digit over two strokes, a digit under one falling stroke. Only the colors are lighter. The hand X stays warm and the slash cool, 0.2 or more apart in color (a checker rule), and the slash stays 1.2:1 or more against its own digit.
+- **Unchanged under it:** given and placed digits, conflict colors and bars, the selection frames, hint brackets and ticks, every hint cross chip with its digit (a hint's candidates to cross keep their full hint look), the pad. Lessons never use it. With Show candidates off there is no ring to lighten.
+- **Values** (11.1 has all five): Pop light open `#858585`, crossed `#9E9E9E`, X `#E0508F`, slash `#5C7BE0`; Pop dark `#8A8A8A`, `#747474`, `#C25A92`, `#7C93D6`; Mint and Grape as Pop light; Ocean `#7488A2`, `#70839A`, `#C25A92`, `#7C93D6`.
+- **The floor and why it holds.** The light ring is an opt in, so it may sit below the 4.5:1 text rule, with its own floor: **at least 2:1 against every fill a ring can sit on** (plain, selected, peer, hint target, hint reason; same digit and conflict fill only cells that hold a digit, which show no ring), for the open digit, the crossed digit, the X and the slash. Measured on those fills in all five skins: open candidate 2.4 to 4.8:1 (the normal ring is 14 to 19:1), crossed digit 2.1 to 3.6, hand X 2.2 to 4.1, slash 2.9 to 5.6. The light ring's open digit must also be at most 5:1 on a plain cell and under half the normal ring's ratio, so it is clearly lighter than the givens (3.7:1 against the given digit's 18.9:1 in Light). These pairs are their own group in the checker (`LIGHT_RING_RULES`, 11.14), so the normal rules are not touched. Bart asked for "light grey" that stays "visible" and "not as obstructing"; 2:1 keeps a candidate legible at the 11 dp size floor and nothing below it is allowed.
+
+### 11.10 Settings: the new row and five skins
+
+```
+│ [<]  SETTINGS                          │
+│ ┌────────────────────────────────────┐ │
+│ │ SOUND                      ON [  ■]│ │ unchanged
+│ │ SHOW CANDIDATES            ON [  ■]│ │ unchanged
+│ │ LIGHT CANDIDATES          OFF [■  ]│ │ new: the same switch row
+│ │ Draws the candidate ring in light  │ │ BODY_MUTED, two lines
+│ │ grey, so the big digits stand out. │ │
+│ │ AUTO CROSS                OFF [■  ]│ │ unchanged
+│ └────────────────────────────────────┘ │ (each row its own CARD)
+│ SKIN                                   │ caption
+│ ┌─────────────┐ ┌─────────────┐        │ SKIN_OPTIONs, two columns,
+│ │ Light   (v) │ │ Dark        │        │ 120 tall, 8 apart
+│ └─────────────┘ └─────────────┘        │
+│ ┌─────────────┐ ┌─────────────┐        │
+│ │ Mint        │ │ Grape       │        │
+│ └─────────────┘ └─────────────┘        │
+│ ┌─────────────┐                        │
+│ │ Ocean       │                        │
+│ └─────────────┘                        │
+│ [ RESET STATS ] [ ABOUT ] coffee       │ as 7.11
+```
+
+- **Light candidates row.** Exactly the Show candidates row of 7.11: a `CARD` row, the name in `HEADING` ("Light candidates", 154 dp), the `SWITCH` with its ON or OFF caption at the right, one line of `BODY_MUTED` under it (the lead game designer's words; suggested "Draws the candidate ring in light grey, so the big digits stand out. Your marks stay.", 516 dp, so two lines at 272). It sits between Show candidates and Auto Cross. Off by default. The switch stays usable when Show candidates is off. Width at the smallest column: 154 + 12 + the switch and its caption (44 + 8 + 30 = 82) = 248 of 272, 24 dp to spare. Pairs held: `text` and `text_muted` on `surface_bg`, and the switch pairs of 7.11.
+- **The skin picker, five previews.** The skin cards are `SKIN_OPTION`s in the order of `Skins.all()`, in a grid of **two columns** at every width: Light and Dark, Mint and Grape, then Ocean alone at the left. Each card is (300 - 8) / 2 = 146 dp wide (the column 304 less the 4 dp shadow room, one `space_s` gap) and 120 dp tall, rows `space_m` (12) apart: 3 x 120 + 2 x 12 = 384 dp for the picker, against 120 before. The touch area is the whole card, 146 by 120. The preview inside is the existing 3 by 3 corner of a board drawn in that skin's own colors (`SkinPreview`) on its page color, with the display name in `HEADING`. **The selected card** sinks into its shadow and shows the 24 dp `CHECK` badge on a `sticker_bg` face at its top right, in that skin's own colors; the others stay raised, as in 7.11. The name and the check say which is selected, so it does not depend on color. Tapping a card applies the skin at once (`Skins.apply`).
+- **Height.** The list was about 748 dp (7.11); the new row adds 92 + 12 and the two extra skin rows 2 x (120 + 12): about 1,116 dp. It scrolls (4.9) with the title row fixed, as at 7.11.
+- **Side by side:** unchanged, one column `min(W, 600)`; the picker's two columns are at least (567 - 4 - 8) / 2 = 277 dp wide.
+
+### 11.11 New icons
+
+Added to `Icons.ALL` (ui-motion-artist), drawn from lines, polygons and arcs on the 24 dp grid (the icon rect is 24 by 24 units; stroke `STROKE` 0.14 of the side = 3.36 units, square ends, mitered corners; one color), in the `Icons.draw(canvas, icon, rect, color)` form:
+
+| Name | Constant | Drawing on the 24 unit grid |
+| --- | --- | --- |
+| `trophy` | `TROPHY` | Cup filled: polygon (6, 3), (18, 3), (18, 8), (16, 12), (12, 14), (8, 12), (6, 8). Handles stroked, open: (6, 5), (2, 5), (2, 9), (6, 10) and (18, 5), (22, 5), (22, 9), (18, 10). Stem filled: rectangle (10.5, 14) to (13.5, 18). Base filled: rectangle (7, 18) to (17, 21.5). |
+| `calendar` | `CALENDAR` | Page stroked, closed: rectangle (3, 5) to (21, 21). Header filled: rectangle (3, 5) to (21, 10). Two ring tabs stroked, open: (8, 2) to (8, 7) and (16, 2) to (16, 7). Three filled 2.5 unit squares at x 6, 10.75 and 15.5, y 13.5. At 12 dp the squares may be dropped. |
+| `flame` | `FLAME` | Outline stroked, closed: (12, 2), (14.5, 6.5), (17.5, 9.5), (19, 14.5), (17.5, 19), (12, 22), (6.5, 19), (5, 14.5), (6.5, 10.5), (8.5, 12.5), (9, 8). Inner tongue filled: (12, 12.5), (14, 16), (13.5, 19), (12, 20), (10.5, 19), (10, 16.5). |
+| `star` | `STAR` | Filled five point star, outer radius 10, inner radius 4.4, around (12, 12.6), tip up. |
+| `medal` | `MEDAL` | Disc stroked, closed: circle radius 6 around (12, 15), 12 steps or more. Center dot filled: circle radius 2 around (12, 15). Ribbon stroked, open: (8, 2) to (11, 9.5) and (16, 2) to (13, 9.5). |
+| `next` | `NEXT` | The `BACK` icon mirrored left to right (an arrow pointing right). The stepper and the month header use `BACK` as previous and `NEXT` as next. |
+
+`check`, `lock`, `hint`, `play` and `back` exist and are used as they are. The bolt, the mortarboard, the rosette and the medals are drawn inside `Badges`, not in `Icons`. The set is 19 icons; the list in 4.1 is extended.
+
+### 11.12 Theme styles
+
+`ThemeFactory` (ui-motion-artist) adds these, in the form of section 5. Colors are tokens; sizes dp. Nothing else in the Theme changes.
+
+Role `pad_count` (`ROLE_PAD_COUNT`): 11 dp, Heavy (0.9), no capitals, tracking 0, width 1.0, line height 1.0. NumberPad draws with it through `role_font`; it has no variation.
+
+| Constant | Variation | Base | Look |
+| --- | --- | --- | --- |
+| `CELEBRATE_STICKER_LABEL` | "CelebrateStickerLabel" | Label | button role, `celebrate_text` (the daily level sticker, "And 2 more") |
+| `TAB_BUTTON` | "TabButton" | Button (toggle) | as `MODE_BUTTON` with the button role label: normal `mode_toggle_bg` and `mode_toggle_text`, raised; pressed (the active tab) `mode_toggle_active_bg` and `mode_toggle_active_text`, sunk; disabled as 4.2; padding `space_xs` on every side |
+| `BUTTON_HALF` | "ButtonHalf" | Button | as `BUTTON_SECONDARY` with side padding `space_s` (8) instead of `space_m`: the half width buttons of the main menu (11.2) |
+| `BUTTON_HALF_PRIMARY` | "ButtonHalfPrimary" | Button | as `BUTTON_PRIMARY` with side padding `space_s` |
+| `DAY_BUTTON` | "DayButton" | Button (toggle) | a calendar cell: face `surface_bg`, label `text` in the heading role, outline 1 dp in `line_cell`, square corners, no shadow; pressed (selected) face `mode_toggle_active_bg`, label `mode_toggle_active_text`, outline 3 dp in `outline`; disabled `button_disabled_bg`, `button_disabled_text` and the hatch, outline 1 dp in `button_disabled_outline`, no shadow |
+| `DAY_BUTTON_DONE` | "DayButtonDone" | Button (toggle) | as `DAY_BUTTON` with face `sticker_bg` and label `sticker_text`; pressed as `DAY_BUTTON` pressed |
+| `DAY_BUTTON_ALL` | "DayButtonAll" | Button (toggle) | as `DAY_BUTTON` with face `celebrate_bg` and label `celebrate_text`; pressed as `DAY_BUTTON` pressed |
+| `CALENDAR_CARD` | "CalendarCard" | PanelContainer | as `CARD` with padding 2 dp at the sides and `space_m` at the top and bottom |
+| `BADGE_BUTTON` | "BadgeButton" | Button | a flat trophy cell: no face, outline or shadow when normal; pressed a `surface_alt_bg` face with `radius_control`, no outline; its content (the badge and its CAPTION title) is the screen's; no focus box |
+| `PAD_KEY_PLACE_DONE` | "PadKeyPlaceDone" | Button | as `PAD_KEY_PLACE` with face `pad_done_bg` and label `pad_done_text` |
+| `PAD_KEY_CROSS_DONE` | "PadKeyCrossDone" | Button | as `PAD_KEY_CROSS` (the corner stripe in `pad_key_cross_mark` included) with face `pad_done_bg` and label `pad_done_text` |
+
+Reused as they are: `CARD` for the stepper value and the list card, `DIALOG` for the trophy detail, `STICKER` and `CELEBRATE_STICKER` with `STICKER_LABEL`, `LIST_BUTTON` for the daily level rows, `ICON_BUTTON` for the steppers and month buttons, `STAT_BAR`, `RULE`, `HEADING`, `VALUE`, `BODY`, `BODY_SMALL`, `BODY_MUTED`, `CAPTION`, `TITLE`, `SWITCH`, `SKIN_OPTION`.
+
+Also in src/design: `Badges`, `BadgeView` and `Confetti` of ARCHITECTURE 17.5, and `Badges.draw_medal` (11.15). `UiKit` (ui-systems-dev) builds the half rows, the tab row, the stepper and the day grid from these.
+
+### 11.13 Motion
+
+Added to the table of section 6 (`Motion` constants, times in ms):
+
+| Constant | Time | Transition, ease | What moves |
+| --- | --- | --- | --- |
+| `GROUP_FLASH` | 140 | SINE, IN_OUT | One cell of a completed group inverts to ink and back, its digit scaled 1 to 1.08 and back (11.8) |
+| `GROUP_STAGGER` | 14 | | Delay per step along the group from the placed cell, after `PLACE` (the flash ends 392 ms after the input) |
+| `TROPHY_IN` | 200 | BACK, OUT | A new trophy sticker slams in from scale 1.5 to 1 and fades in on the completion screen |
+| `TROPHY_STAGGER` | 120 | | Delay between trophy stickers, the first after `SCORE_COUNT` and `NEW_BEST_IN` |
+| `CONFETTI` | 2200 | | The whole burst, first piece to last (11.6): launch, gravity and drag, a fade over the last 300 ms |
+
+Everything else of 1.1 is instant: tab changes, day selection, the done key, the stepper, the light ring switching on. The "no single animation over 400 ms" rule of section 6 now has these exceptions: the completion score count (600 ms), the two loops (lesson mark pulse and rocking hero) and the confetti burst (2200 ms, once, and nothing waits for it). The group flash is under 400 ms (392 from the input).
+
+### 11.14 Checks
+
+`check_contrast.gd` covers five skins:
+
+- Every pair of sections 1 and 2 (`SKIN_RULES`) for each of the five skin files, plus the 1.1 pairs: `medal_ink` on each medal 4.5:1; `pad_count_place`, `pad_count_cross` and `pad_done_text` 4.5:1 on their faces; `outline` 3:1 on `pad_done_bg`; for the group flash `outline` on every cell fill 4.5:1 and `cell_bg` on `outline` 4.5:1.
+- The light ring: its own group (`LIGHT_RING_RULES`) with a 2:1 floor on every ring fill, the slash 1.2:1 on its digit, the hand X and slash 0.2 apart in color, and the open candidate at most 5:1 on a plain cell and under half the normal ring's ratio.
+- The three medals are told apart (0.15 in color distance), and each has an edge of 3:1 against the card by its ink or by its own fill.
+- The skin files are read as text, so a new token is checked before `GameSkin` has it. The tables of sections 1 and 11.1 must match every file in names, order, types and values.
+- The sizes on the judged screen are the same in all five skins (a number that differs between skins fails).
+
+```
+timeout 300 godot --headless --path . --script res://tools/design/write_skins.gd
+timeout 300 godot --headless --path . --script res://tools/design/check_contrast.gd
+```
+
+### 11.15 Where this changes ARCHITECTURE section 17
+
+1. `Badges.draw_medal(canvas, place, rect, skin)` is new (the Top 10 and receipt medals, 11.4).
+2. `Icons` gains `trophy`, `calendar`, `flame`, `star`, `medal` and `next` (17.5 lists the first five).
+3. `ThemeFactory` gains the role and variations of 11.12; `Motion` gains the constants of 11.13.
+4. `GameSkin` gains 12 color tokens (11.1), in the order of the section 1 table.
+5. The Trophies grid is four columns at 304 dp (five columns from 380 dp wide): 17.4's "four rows of five" is the order of the ids only.
+6. The 17.10 additions (`faint_candidates`, `faint_ring`, the Settings row) are as designed in 11.9 and 11.10; no change.

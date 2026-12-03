@@ -2,6 +2,18 @@
 
 A free, offline Sudoku for Android. Every empty cell shows all nine candidates around its edge, and you cross them out as you rule them out. No ads, no purchases, no network.
 
+## What is in version 1.1
+
+- A scoreboard on the phone: your ten best scores for each level and the ten best overall, plus your stats, all under Scores.
+- Five daily puzzles, one per level, the same for everyone on that date. They are made on the phone from the date by the game's own generator, so nothing is downloaded. A calendar marks the days you finished and a streak counts days in a row.
+- Twenty trophies, drawn in code and earned by playing.
+- The number pad shows how many of each digit are still missing, and dims a digit that is already on the board nine times.
+- A row, column or box that fills with nine different digits flashes with a short chime. A solved puzzle plays a short fanfare and throws confetti. Sound follows the Sound setting.
+- Five built in skins: Light (the default), Dark, Mint, Grape and Ocean.
+- Light candidates, a setting that draws the candidate ring in light grey so the big digits stand out.
+
+Scores, streaks and trophies stay on the phone. There is no online leaderboard.
+
 ## Requirements
 
 - Godot 4.7.2 stable (`4.7.2.stable.official.ed1daf0bf`), standard build (GDScript, no .NET)

@@ -98,6 +98,31 @@ func is_conflict(cell: int) -> bool:
 	return false
 
 
+## 10 ints: index d (1 to 9) is the number of cells holding digit d, givens
+## included; index 0 is the number of empty cells.
+func digit_counts() -> PackedInt32Array:
+	var counts: PackedInt32Array = PackedInt32Array()
+	counts.resize(10)
+	counts.fill(0)
+	for value: int in digits:
+		counts[clampi(value, 0, 9)] += 1
+	return counts
+
+
+## True when the group (Sudoku.group_cells index, 0 to 26) holds nine different
+## digits. Reads the digits only, never the solution.
+func is_group_complete(group: int) -> bool:
+	if group < 0 or group >= Sudoku.GROUPS:
+		return false
+	var seen: int = 0
+	for cell: int in Sudoku.group_cells(group):
+		var value: int = digits[cell]
+		if value < 1 or value > 9:
+			return false
+		seen |= 1 << value
+	return seen == 0x3FE
+
+
 func is_full() -> bool:
 	for value: int in digits:
 		if value == 0:

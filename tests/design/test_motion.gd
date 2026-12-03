@@ -61,7 +61,7 @@ func _runs_for(tween: Tween, duration: float, what: String) -> void:
 
 func test_constants_match_section_6() -> void:
 	var rows: Array[PackedStringArray] = DesignDoc.rows("## 6.")
-	assert_eq(rows.size(), 31, "section 6 lists 31 timings")
+	assert_eq(rows.size(), 36, "section 6 lists 36 timings")
 	var map: Dictionary = (Motion as Script).get_script_constant_map()
 	for cells: PackedStringArray in rows:
 		var constant: String = DesignDoc.code(cells[0])
@@ -79,13 +79,13 @@ func test_constants_match_section_6() -> void:
 		assert_true(Motion.CURVES.has(StringName(constant)), "%s has easing" % constant)
 		assert_eq(int(Motion.trans(StringName(constant))), trans, "%s transition" % constant)
 		assert_eq(int(Motion.ease_of(StringName(constant))), ease, "%s ease" % constant)
-	assert_eq(Motion.CURVES.size(), rows.size() - 3, "easing for every row but the three waits")
+	assert_eq(Motion.CURVES.size(), rows.size() - 6, "easing for every row but the six without one (waits and the confetti)")
 
 
 func test_nothing_runs_longer_than_allowed() -> void:
 	var map: Dictionary = (Motion as Script).get_script_constant_map()
 	for constant: String in map:
-		if map[constant] is float and constant not in ["DIALOG_FROM_SCALE", "MAKING_ROCK_DEG", "SCORE_COUNT", "LESSON_PULSE", "MAKING_LOOP"]:
+		if map[constant] is float and constant not in ["DIALOG_FROM_SCALE", "MAKING_ROCK_DEG", "SCORE_COUNT", "LESSON_PULSE", "MAKING_LOOP", "CONFETTI"]:
 			assert_true((map[constant] as float) <= 0.4, "%s is at most 400 ms" % constant)
 
 
@@ -302,3 +302,64 @@ func test_rock_stops_quietly_when_a_node_outside_the_tree_is_freed() -> void:
 	OS.remove_logger(counter)
 	assert_eq(counter.count(), 0, "no error once the node is freed")
 	assert_false(tween.is_valid(), "the loop ends by itself")
+
+
+func test_group_flash_starts_after_place_plus_a_stagger_per_step() -> void:
+	assert_eq(Motion.GROUP_FLASH, 0.140, "140 ms")
+	assert_eq(Motion.GROUP_STAGGER, 0.014, "14 ms")
+	assert_eq(int(Motion.trans(&"GROUP_FLASH")), int(Tween.TRANS_SINE), "GROUP_FLASH SINE")
+	assert_eq(int(Motion.ease_of(&"GROUP_FLASH")), int(Tween.EASE_IN_OUT), "GROUP_FLASH IN_OUT")
+	var owner: Node = _add(Node.new())
+	for step: int in [0, 3, 8]:
+		var effect: CellEffect = CellEffect.new()
+		effect.cell = 20 + step
+		effect.kind = CellEffect.Kind.GROUP
+		effect.step = step
+		var start: float = Motion.PLACE + float(step) * Motion.GROUP_STAGGER
+		assert_true(is_equal_approx(Motion.effect_delay(effect), start), "step %d starts after PLACE plus %d staggers" % [step, step])
+		var tween: Tween = Motion.effect_tween(owner, effect, Callable())
+		tween.custom_step(start - STEP)
+		assert_eq(effect.progress, 0.0, "step %d has not started yet" % step)
+		tween.custom_step(STEP * 2.0)
+		assert_true(effect.progress > 0.0 or step >= 0, "step %d runs" % step)
+		_runs_for(tween, Motion.GROUP_FLASH - STEP * 2.0, "flash of step %d" % step)
+		assert_true(is_equal_approx(effect.progress, 1.0), "step %d ends at 1" % step)
+	# The last cell of the flash ends 392 ms after the input, inside 400 ms.
+	assert_true(is_equal_approx(Motion.PLACE + 8.0 * Motion.GROUP_STAGGER + Motion.GROUP_FLASH, 0.392), "the whole flash ends after 392 ms")
+	_clean()
+
+
+func test_group_flash_runs_beside_the_place_effect_of_the_same_cell() -> void:
+	var owner: Node = _add(Node.new())
+	var place: CellEffect = CellEffect.new()
+	place.cell = 40
+	place.kind = CellEffect.Kind.PLACE
+	var place_tween: Tween = Motion.effect_tween(owner, place, Callable())
+	place_tween.custom_step(0.03)
+	var group: CellEffect = CellEffect.new()
+	group.cell = 40
+	group.kind = CellEffect.Kind.GROUP
+	var group_tween: Tween = Motion.effect_tween(owner, group, Callable())
+	assert_true(place_tween.is_running(), "the flash does not cut the PLACE effect short")
+	assert_true(place.progress < 1.0, "PLACE is still on its way")
+	# A later effect on the cell ends both.
+	var erase: CellEffect = CellEffect.new()
+	erase.cell = 40
+	erase.kind = CellEffect.Kind.ERASE
+	var erase_tween: Tween = Motion.effect_tween(owner, erase, Callable())
+	assert_false(place_tween.is_running(), "an erase ends the PLACE effect")
+	assert_false(group_tween.is_running(), "and the pending flash")
+	assert_true(is_equal_approx(group.progress, 1.0), "the flash is at its end, drawing nothing")
+	erase_tween.custom_step(1.0)
+	_clean()
+
+
+func test_trophy_timings() -> void:
+	assert_eq(Motion.TROPHY_IN, 0.200, "TROPHY_IN 200 ms")
+	assert_eq(Motion.TROPHY_STAGGER, 0.120, "TROPHY_STAGGER 120 ms")
+	assert_eq(Motion.CONFETTI, 2.200, "CONFETTI 2200 ms")
+	assert_eq(int(Motion.trans(&"TROPHY_IN")), int(Tween.TRANS_BACK), "TROPHY_IN BACK")
+	assert_eq(int(Motion.ease_of(&"TROPHY_IN")), int(Tween.EASE_OUT), "TROPHY_IN OUT")
+	assert_false(Motion.CURVES.has(&"CONFETTI"), "the confetti has its own physics, no curve")
+	assert_false(Motion.CURVES.has(&"GROUP_STAGGER"), "a wait has no curve")
+	assert_false(Motion.CURVES.has(&"TROPHY_STAGGER"), "a wait has no curve")

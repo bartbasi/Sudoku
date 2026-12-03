@@ -6,11 +6,11 @@ Everything needed to put Sudoku on Google Play, or to hand the APK to friends di
 | --- | --- |
 | App name on the phone | Sudoku (store title: see [store/listing.md](store/listing.md)) |
 | Package (app ID) | `io.github.bartbasi.sudoku`. It can never change once the app is on Play. |
-| Version | `version/code=1`, `version/name="1.0"` in **both** presets in `export_presets.cfg`, and `application/config/version="1.0"` in `project.godot` (shown in About) |
+| Version | `version/code=2`, `version/name="1.1"` in **both** presets in `export_presets.cfg`, and `application/config/version="1.1"` in `project.godot` (shown in About) |
 | Android | 7.0 and newer (min SDK 24, target SDK 36), 64-bit ARM phones (arm64-v8a) |
 | Permissions | none |
 | Network, ads, analytics, accounts | none. The game never goes online. Buy me a coffee only hands a fixed address to the phone's browser. |
-| Data stored | small JSON files in the app's private storage: the puzzle in progress, stats, lesson progress and settings. Not in Android's cloud backup (allowBackup is off); deleted on uninstall. |
+| Data stored | small JSON files in the app's private storage: the puzzle in progress, stats, lesson progress, settings, and since 1.1 the scoreboard, the daily log and trophies. Not in Android's cloud backup (allowBackup is off); deleted on uninstall. |
 
 ## 1. Back up the signing key first
 
@@ -62,6 +62,17 @@ The AAB's manifest is a protobuf file, which aapt2 cannot read inside an AAB. To
 ### Version rule
 
 For every new upload, raise `version/code` by 1 in both `[preset.0.options]` and `[preset.1.options]`. Play rejects a version code it has already seen. When `version/name` changes, change it in both presets and in `application/config/version` in `project.godot` together (README.md, "Android build").
+
+### Releasing 1.1 (Android version code 2)
+
+1.1 is an update to 1.0, not a new app. What it needs that 1.0 did not:
+
+- Version code 2 is already set in both presets. It must be higher than the code of the bundle already uploaded to Play. If a code 2 bundle was uploaded before, raise it again in both presets.
+- The same package and the same upload key (section 1). An update signed with another key is refused.
+- Players who update keep their saves. The three new save files (scoreboard, daily log, trophies) are created on first use. Ask the Development Manager to confirm that a 1.0 save loads cleanly (the save tests should cover it).
+- Paste the 1.1 release notes and description from the end of [store/listing.md](store/listing.md) once Bart approves them. The Data safety answers stay as they are.
+- Make new store screenshots only if wanted (section 3), after the 1.1 screens are final.
+- Internal testing first, as for 1.0, then Production.
 
 ## 3. Store graphics
 

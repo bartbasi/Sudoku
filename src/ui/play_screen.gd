@@ -48,6 +48,10 @@ func build() -> void:
 	play_area.header_height = Layout.HEADER_ROW
 	add_child(play_area)
 	play_area.resized.connect(_place_band_items)
+	# The digit keys show how many of each digit are missing (GDD 20.1). Lessons
+	# never call this. Guarded until PlayArea has the method (ARCHITECTURE 17.6).
+	if play_area.has_method(&"set_show_counts"):
+		play_area.call(&"set_show_counts", true)
 	_apply_show_candidates()
 	if app != null:
 		app.settings_changed.connect(_apply_show_candidates)
@@ -59,7 +63,11 @@ func build() -> void:
 	hud.pause_pressed.connect(show_pause)
 	add_child(hud)
 
-	level_sticker = UiKit.sticker(ThemeFactory.STICKER, ThemeFactory.STICKER_LABEL, "", s.sticker_tilt)
+	# A daily puzzle's sticker reads "Daily Hard" (GDD 21.5).
+	if session != null:
+		level_sticker = PauseMenu.level_sticker(session, s)
+	else:
+		level_sticker = UiKit.sticker(ThemeFactory.STICKER, ThemeFactory.STICKER_LABEL, "", s.sticker_tilt)
 	level_sticker.name = "LevelSticker"
 	add_child(level_sticker)
 	# Side by side the sticker is placed from its right end, so place it
@@ -118,7 +126,6 @@ func build() -> void:
 	session.full_board_conflict.connect(_on_full_board_conflict)
 	session.completed.connect(_on_completed)
 	hud.bind(session)
-	UiKit.set_text(UiKit.sticker_label(level_sticker), Levels.name_of(session.level))
 	if session.hint != null:
 		hint_panel.show_hint(session.hint)
 	_layout()
@@ -127,8 +134,13 @@ func build() -> void:
 ## Show candidates (GDD 4.5): the setting decides whether the rings and the
 ## mode buttons show. App switches a Cross out session to Place first.
 func _apply_show_candidates() -> void:
-	if app != null:
-		play_area.set_show_candidates(app.settings.show_candidates)
+	if app == null:
+		return
+	play_area.set_show_candidates(app.settings.show_candidates)
+	# Light candidates (GDD 4.6): only how the ring is drawn. Guarded until
+	# PlayArea has the method (ARCHITECTURE 17.10).
+	if play_area.has_method(&"set_faint_candidates"):
+		play_area.call(&"set_faint_candidates", app.settings.faint_candidates)
 
 
 func _process(delta: float) -> void:

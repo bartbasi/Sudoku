@@ -73,13 +73,25 @@ Sudoku (working name in older docs: bartssudoku; Bart may choose a final name la
 
 - 2026-11-06: package renamed to io.github.bartbasi.sudoku before the first Play upload (Bart approved). Bart also approved release signing (an upload key kept outside the repo, see docs/release.md), the store material in docs/store/ and the Play upload, which he does in Play Console himself. Store title: "Sudoku: Cross Out Candidates" (the DM's choice under that go ahead; the launcher name stays "Sudoku").
 
+- 2026-12-02, version 1.1, the overnight update (Bart: "make this game better, add some new features, new graphics, scoreboard where we calculate a score based on solve time and difficulty", twelve hours, no questions). Bart could not be asked, so every item below is the Development Manager's choice under that go ahead, built on the branch v1.1-overnight and not merged or pushed. Bart reviews and may strike any of them. Full rules: GDD sections 17 to 21; contract: ARCHITECTURE section 17.
+  - Scoreboard: the ten best final scores of each level and the ten best overall, kept on the device, with the date, time and hints of each. The score formula does not change (level points minus hints, plus the time bonus). Reset stats clears the scoreboard too.
+  - Daily puzzles: five puzzles every day, one per level, the same for everyone on that date, made by our own generator from the date. A calendar shows the days done and a streak counts days in a row. Still one puzzle in progress at a time.
+  - Trophies: twenty badges drawn in code, earned by playing. Reset stats keeps them.
+  - The number pad shows how many of each digit are still missing, and dims a digit that is on the board nine times. Not in lessons.
+  - A row, column or box that fills with nine different digits flashes, with a short chime. A solved puzzle plays a short fanfare, and the completion screen throws confetti. All sound is still made in code and follows the Sound setting.
+  - Three more built in skins: Mint and Grape (light) and Ocean (dark). Light stays the default. This goes past the Hard Stop 1 line "v1 ships Pop light and Pop dark only", for 1.1.
+  - Main menu: Continue, then New puzzle | Daily, Lessons | Scores, Settings | About, then the coffee button. Scores opens one screen with three tabs: Top 10, Stats and Trophies. The Stats tab is the old stats screen, unchanged.
+  - Nothing here adds network code, permissions, files that are not code, or anything third party.
+
+- 2026-12-02, light candidates (Bart, sent while the overnight update was being built): a Settings option that draws the small candidate digits in a light grey, so they stay visible but get in the way less. Off by default, so the ring looks as it always did until the player turns it on. Lessons always show the ring at full strength. Rules in GDD 4.6, look in DESIGN_SYSTEM section 11, contract in ARCHITECTURE 17.10.
+
 ## Ownership
 
 Each path has one owner. Edit only what you own.
 
 | Path | Owner |
 | --- | --- |
-| CLAUDE.md, COPYING, NOTICE, docs/BRIEF.md, docs/ARCHITECTURE.md, .claude/agents/, tests/run_tests.gd, tests/unit_test.gd | Development Manager |
+| CLAUDE.md, COPYING, NOTICE, docs/BRIEF.md, docs/ARCHITECTURE.md, docs/CHANGES_1.1.md, .claude/agents/, tests/run_tests.gd, tests/unit_test.gd | Development Manager |
 | README.md, project.godot, export_presets.cfg, .gitignore, .gitattributes, tools/build/ | platform-dev |
 | docs/GDD.md | lead-game-designer |
 | docs/LESSONS.md, src/lessons/data/ | lesson-designer |

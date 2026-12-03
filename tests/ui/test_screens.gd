@@ -4,7 +4,7 @@ extends "res://tests/unit_test.gd"
 ## then the screen. Built with an AppService that is not an autoload.
 
 const Fx := preload("res://tests/save/save_fixtures.gd")
-const SKIN_IDS: Array[StringName] = [&"pop_light", &"pop_dark"]
+const SKIN_IDS: Array[StringName] = [&"pop_light", &"pop_dark", &"pop_mint", &"pop_grape", &"pop_ocean"]
 const SCREENS: Array[StringName] = [
 	AppService.MAIN_MENU, AppService.FIRST_LAUNCH, AppService.LEVEL_SELECT,
 	AppService.COMPLETION, AppService.STATS, AppService.SETTINGS,
@@ -60,7 +60,7 @@ func test_every_screen_opens_in_both_skins() -> void:
 		for screen: StringName in SCREENS:
 			var payload: Variant = CompletionResult.new() if screen == AppService.COMPLETION else null
 			app.goto(screen, payload)
-			assert_eq(app.current_screen(), screen, "%s in %s" % [screen, skin_id])
+			assert_eq(app.current_screen(), _shown_as(screen), "%s in %s" % [screen, skin_id])
 			var top: Control = _top(app)
 			assert_true(top is UiScreen, "%s is a screen" % screen)
 			assert_true(top.get_child_count() >= 2, "%s has its page and column" % screen)
@@ -98,11 +98,11 @@ func test_main_menu_shows_continue_only_with_a_puzzle() -> void:
 	var continue_button: Button = menu.get(&"continue_button")
 	var new_button: Button = menu.get(&"new_button")
 	assert_false(continue_button.visible, "no Continue without a puzzle")
-	assert_eq(new_button.theme_type_variation, ThemeFactory.BUTTON_PRIMARY)
+	assert_eq(new_button.theme_type_variation, ThemeFactory.BUTTON_HALF_PRIMARY)
 	app.session = Fx.played_session()
 	menu.call(&"refresh")
 	assert_true(continue_button.visible)
-	assert_eq(new_button.theme_type_variation, ThemeFactory.BUTTON_SECONDARY)
+	assert_eq(new_button.theme_type_variation, ThemeFactory.BUTTON_HALF)
 	assert_eq(continue_button.text, "", "Continue has no text of its own (7.1)")
 	assert_eq((continue_button.get_node(^"Lines/Label") as Label).text, "CONTINUE")
 	assert_eq((continue_button.get_node(^"Lines/Caption") as Label).theme_type_variation, ThemeFactory.PRIMARY_CAPTION)
@@ -139,7 +139,7 @@ func test_back_pops_screens_and_settings_returns_to_where_it_came_from() -> void
 	var parts: Array = _setup()
 	var app: AppService = parts[0]
 	app.goto(AppService.STATS)
-	assert_eq(app.current_screen(), AppService.STATS)
+	assert_eq(app.current_screen(), _shown_as(AppService.STATS))
 	app.go_back()
 	assert_eq(app.current_screen(), AppService.MAIN_MENU)
 	assert_true(_top(app).visible, "the menu shows again")
@@ -217,7 +217,7 @@ func test_settings_switches_skins_and_reset_confirm() -> void:
 	auto.button_pressed = true
 	assert_true(app.settings.auto_cross)
 	var skins: Dictionary = screen.get(&"skin_buttons")
-	assert_eq(skins.size(), 2, "exactly two skins")
+	assert_eq(skins.size(), 5, "exactly five skins")
 	assert_true((skins[&"pop_light"] as Button).button_pressed, "Pop light selected")
 	(skins[&"pop_dark"] as Button).pressed.emit()
 	assert_eq(app.settings.skin_id, &"pop_dark")
@@ -228,7 +228,7 @@ func test_settings_switches_skins_and_reset_confirm() -> void:
 	var confirm: ConfirmDialog = screen.get(&"confirm")
 	(screen.get(&"reset_button") as Button).pressed.emit()
 	assert_true(confirm.is_open())
-	assert_eq(confirm.body.text, "Reset all stats? This cannot be undone.")
+	assert_eq(confirm.body.text, "Reset all stats and scores? This cannot be undone.")
 	confirm.cancel_button.pressed.emit()
 	assert_eq(app.stats.started(Levels.EASY), 1, "Cancel changes nothing")
 	(screen.get(&"reset_button") as Button).pressed.emit()
@@ -250,7 +250,8 @@ func test_settings_show_candidates_row() -> void:
 		names.append(child.name)
 	var sound_at: int = names.find("Sound")
 	assert_eq(names[sound_at + 1], "ShowCandidates", "Show candidates right under Sound")
-	assert_eq(names[sound_at + 2], "AutoCross", "Auto Cross right under Show candidates")
+	assert_eq(names[sound_at + 2], "LightCandidates", "Light candidates right under Show candidates")
+	assert_eq(names[sound_at + 3], "AutoCross", "Auto Cross right under Light candidates")
 	var switch: CheckButton = screen.get(&"show_candidates_switch")
 	assert_eq(switch.text, ThemeFactory.display_text(ThemeFactory.HEADING, "Show candidates"))
 	assert_eq(switch.theme_type_variation, ThemeFactory.SWITCH)
@@ -376,3 +377,11 @@ func test_first_launch_start_lesson_opens_lesson_one() -> void:
 	assert_eq(app.current_screen(), AppService.PLAY)
 	assert_eq(app.session.level, Levels.EASY)
 	_teardown(parts)
+
+
+## The screen App opens for screen: Stats is the records screen's Stats tab
+## once that scene exists (ARCHITECTURE 17.8), the old stats scene before.
+func _shown_as(screen: StringName) -> StringName:
+	if screen == AppService.STATS and ResourceLoader.exists("res://scenes/ui/records_screen.tscn"):
+		return AppService.RECORDS
+	return screen

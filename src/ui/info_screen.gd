@@ -20,7 +20,7 @@ const SECTIONS: Array[Array] = [
 	]],
 	["Getting around", [
 		"The title screen has PLAY, MENU, INFO, ABOUT and Buy me a coffee. Back on the title screen closes the game. Your puzzle is saved.",
-		"MENU on the title screen opens the main menu. During a puzzle, tap the Pause button, then Menu. You also get there from Menu when you finish a puzzle. The main menu has Continue (when a puzzle is in progress), New puzzle, Lessons, Stats, Settings, About and Buy me a coffee. Back on the main menu takes you to the title screen.",
+		"MENU on the title screen opens the main menu. During a puzzle, tap the Pause button, then Menu. You also get there from Menu when you finish a puzzle. The main menu has Continue (when a puzzle is in progress), New puzzle, Daily, Lessons, Scores, Settings, About and Buy me a coffee. Back on the main menu takes you to the title screen.",
 		"About shows the game's version, who made it, its license, how to get in touch, the privacy policy and the open source notices. Open it from ABOUT on the title screen, or from About on the main menu, the pause menu or Settings. Back takes you to where you opened it. If you open it while a puzzle is paused, the puzzle stays paused.",
 		"Buy me a coffee opens a page in your web browser where you can support the game if you want to. You find it on the title screen, the main menu, the pause menu, Settings, About and the finish screen. During a puzzle, the coffee cup under the Pause button pauses the game first, so the timer stops while you are away. Buy me a coffee is the only thing in the game that opens anything. The game itself never uses the internet.",
 	]],
@@ -34,6 +34,7 @@ const SECTIONS: Array[Array] = [
 		"Example: a cell's row holds 9 and 3, its column holds 4 and 6, and its box holds 2, 3 and 4. Cross out 2, 3, 4, 6 and 9. That leaves 1, 5, 7 and 8 open.",
 		"The game never checks your crosses. You can cross out any digit, even all nine, and bring it back later.",
 		"If you would rather keep the candidates in your head, turn off Show candidates in Settings. The rings are hidden, and your crosses are kept for when you turn it back on.",
+		"If the small digits get in your way, turn on Light candidates in Settings. The ring is drawn in light grey, so the big digits stand out. Your crosses stay as they are. Lessons always show the ring at full strength.",
 	]],
 	["Place and Cross out", [
 		"The pad has the digits 1 to 9 and a switch with two modes, Place and Cross out. The switch and the selected cell both show which mode is on.",
@@ -46,6 +47,11 @@ const SECTIONS: Array[Array] = [
 		"Erase removes a digit you placed in the selected cell. Givens cannot be erased. When the digit goes, the ring comes back with your crosses exactly as you left them.",
 		"Erase does not clear crosses. To bring back a crossed digit, tap it again in Cross out mode.",
 		"Undo takes back your last change: a digit placed, replaced or erased, or a candidate crossed out or brought back. Tap it again to go further back, all the way to the start of the puzzle. Undo selects the cell it changed. Your undo history is kept when you close the game. Undo never gives back the cost of a hint.",
+	]],
+	["Counts, flash and sounds", [
+		"Each digit key shows a small number: how many of that digit are still missing from the board. A digit that is on the board nine times shows 0. The key then looks done, and it still works. The count only reads the digits on the board, right or wrong, so it never tells you whether a digit is right. Lessons show no numbers.",
+		"When a row, column or box holds nine different digits for the first time, it flashes and a soft chime plays. The game only looks at that one row, column or box. It does not check the answer, so a flash does not mean the digits are right for the solution.",
+		"Sounds, with Sound on: a click when you place a digit, cross a candidate out or bring it back, a chime when a row, column or box flashes, and a short fanfare when you finish a puzzle. The finish screen throws confetti once. With Sound off, nothing plays.",
 	]],
 	["Auto Cross", [
 		"Auto Cross is a setting, and it is off unless you turn it on. Crossing out by hand is how you learn to see the board.",
@@ -90,9 +96,20 @@ const SECTIONS: Array[Array] = [
 		"- Medium, Hard and Expert: patterns across several cells. A hint names and explains each one when you need it.",
 	]],
 	["Finishing and stats", [
-		"A puzzle is finished the moment the board is full with no clash. The timer stops, and you see the level, your time, your points after hints, your time bonus, your score and the number of hints you used. Then choose Play again for another puzzle at the same level, or Menu.",
-		"Stats, on the main menu, show for each level: Started (puzzles whose board appeared, including ones you left unfinished), Completed, Best time, Average time (of completed puzzles) and Best score. They also show how many of the five lessons you have finished.",
+		"A puzzle is finished the moment the board is full with no clash. The timer stops, and you see the level, your time, your points after hints, your time bonus, your score and the number of hints you used. If your score made the Top 10, it says which place. If you earned a trophy, a sticker says so. Then choose Play again for another puzzle at the same level, or Menu.",
+		"Stats are in Scores, on the main menu, under the Stats tab. They show for each level: Started (puzzles whose board appeared, including ones you left unfinished), Completed, Best time, Average time (of completed puzzles) and Best score. They also show how many of the five lessons you have finished.",
 		"When a result beats your best at that level, the finish screen says New best time or New best score, or both. A tie is not a new best. The first puzzle you finish at a level shows neither, because there is nothing to beat yet.",
+	]],
+	["Daily puzzles", [
+		"Every date has five daily puzzles, one for each level. Everyone gets the same five on the same date. Open Daily on the main menu, pick a date on the calendar, and tap a level.",
+		"You can play any date from 1 January 2026 up to today, never a date in the future. A date is done when you solve at least one of its five puzzles.",
+		"Your streak counts days in a row. A day counts only if you first solved a puzzle on that very day. Playing an old date later marks it done, but it does not mend a streak. The current streak ends today, or yesterday if you have not played today yet, so it only breaks after a whole day with no solve. Best streak is your longest one.",
+		"A daily puzzle is an ordinary puzzle. It counts in your stats and in the Top 10, hints cost the same, and only one puzzle can be in progress, so the game asks before it drops another one. If you solve a daily puzzle again, the date keeps your better result. Starting a daily puzzle does not change the level that PLAY starts. The game trusts the date on your phone.",
+	]],
+	["Scores and trophies", [
+		"Scores, on the main menu, has three tabs: Top 10, Stats and Trophies.",
+		"Top 10 lists your best scores, for all levels or for one level. A higher score comes first. A tie goes to the shorter time, and then to the older one. Below the list is your total score, which adds up the score of every puzzle you finished. Puzzles you left unfinished never count. Everything stays on your phone, and the way a score is worked out has not changed.",
+		"There are twenty trophies. Tap one to see what it takes. A trophy you earned is yours for good, even if you reset your stats.",
 	]],
 	["Lessons", [
 		"Five short lessons teach the basics: 1 How Sudoku works, 2 The ring and Cross Out, 3 Last empty cell, 4 Hidden single, 5 Naked single. Open them from Lessons on the main menu. The first time you tap PLAY, the game offers lesson 1.",
@@ -100,11 +117,12 @@ const SECTIONS: Array[Array] = [
 	]],
 	["Settings", [
 		"Settings opens from the main menu and from the pause menu.",
-		"- Sound: a click when you place a digit, or cross out a candidate or bring it back. On at first.",
+		"- Sound: a click when you place a digit, or cross out a candidate or bring it back, a chime when a row, column or box flashes, and a fanfare when you finish a puzzle. On at first.",
 		"- Show candidates: shows the candidate ring in empty cells. Turn it off to hide every ring and the Place and Cross out switch, so every tap places a digit. Your crosses are kept, and Auto Cross keeps working, so turning it back on shows the rings as they are now. Lessons always show the ring. On at first.",
+		"- Light candidates: draws the candidate ring in light grey, so the big digits stand out. Your crosses stay as they are. Lessons always show the ring at full strength. Off at first.",
 		"- Auto Cross: see above. Off at first. You can change it while candidates are hidden.",
-		"- Skin: Light, the first choice, or Dark.",
-		"- Reset stats: clears the stats of every level after you confirm. Your lesson progress stays. This cannot be undone.",
+		"- Skin: Light, the first choice, Dark, Mint, Grape or Ocean. They only change the colors.",
+		"- Reset stats: clears the stats of every level and your Top 10 scores after you confirm. Your trophies, your daily puzzles and your lesson progress stay. This cannot be undone.",
 	]],
 ]
 

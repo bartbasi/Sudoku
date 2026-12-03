@@ -172,6 +172,8 @@ func test_cell_effect_kinds_match_the_contract() -> void:
 	assert_eq(CellEffect.Kind.CROSS, 2)
 	assert_eq(CellEffect.Kind.RESTORE, 3)
 	assert_eq(CellEffect.Kind.COMPLETE, 4)
+	assert_eq(CellEffect.Kind.GROUP, 5)
+	assert_eq(CellEffect.new().step, 0, "step defaults to 0")
 
 
 func test_painter_mark_and_mode_values_match_core() -> void:

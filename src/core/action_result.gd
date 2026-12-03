@@ -11,3 +11,7 @@ var changed_cells: PackedInt32Array = PackedInt32Array()
 var completed: bool = false
 var full_board_conflict: bool = false
 var hint_closed: bool = false
+## Sudoku.group_cells indices (0 to 26), ascending, that this place or replace
+## completed: nine different digits now, not so before. Empty for every other
+## action. Filled for lesson sessions too.
+var completed_groups: PackedInt32Array = PackedInt32Array()

@@ -2,7 +2,7 @@
 
 Owner: lead-game-designer. Approved by Bart at Hard Stop 1, 2026-10-11. Where this document disagrees with docs/BRIEF.md, the brief wins, unless Bart decided otherwise (CLAUDE.md, "Decisions from Bart after the brief").
 
-Change log: 2026-10-11, Phase 2: updated for Bart's Hard Stop 1 decisions (his answers to the three questions, the New best rule in 12.1 with AT-67, a hand-crossed digit drawn on top of its X, ring layout A, the Pop light and Pop dark skins, the screen sizes in AT-66), and corrected the example scores in section 13 and AT-53 to match the score formula. Later in Phase 2: added the Settings line for Auto Cross (5.2), and the rule that taps after a lesson step's answer are ignored until Next (15.4, AT-63). 2026-10-12, Phase 3: updated for Bart's Hard Stop 2 decisions: a givens floor for Beginner and Easy (11.4, AT-68) and the hint highlight of candidates to cross (2.3, 10.2, AT-69). 2026-10-12, Phase 6: window shapes for foldables and split screen, with Hint at the far end in side by side (2.4), the too small message and what it does to the puzzle (8, 8.1, 14), and AT-70 and AT-71. 2026-10-14: Bart's title screen. Every app start opens it, with PLAY, INFO and ABOUT (15.0); the lesson 1 offer moved from app start to the first PLAY (15.3); the main menu (15.1); the last level started is saved (14, 15.2); the exact Info screen text (15.5) and About screen text (15.6); Continue became PLAY in 7.3 and in the restart tests; AT-72 to AT-78. 2026-10-14, later: Bart's Show candidates switch (4.5), with the matching lines in 1, 2.1, 3.1, 4.2, 5.1, 7.1, 10.2, 14, 15.4, 15.5 and 16, and AT-79 to AT-85. Bart's MENU button on the title screen (1, 15.0, 15.1, 15.5 Getting around, AT-72, AT-76). 2026-10-17: Bart's Buy me a coffee button on the title screen and the About screen, and the new About card: credit, Play, Inc. copyright, contact and privacy lines; the rule against "github" retired (1, 15.0, 15.5 Getting around, 15.6, AT-72, AT-78, AT-86). 2026-10-18: Bart's GPL v3 license: the copyright line without "All rights reserved.", the license line on the About card, and the game's NOTICE and COPYING first in the open source notices (1, 15.6, AT-78). 2026-10-22: Bart's Buy me a coffee on more screens (the main menu, the pause menu, Settings, the completion screen, and a coffee cup in the play screen's band, under Pause, that pauses first) and About reachable from the main menu, the pause menu and Settings, with Back returning to where it was opened (1, 2.4, 3.1, 8, 8.1, 12, 15.0, 15.1, 15.5 Getting around and Timer and pause, 15.6, new 15.7, AT-70, AT-76, AT-79, AT-86, new AT-87 to AT-89).
+Change log: 2026-10-11, Phase 2: updated for Bart's Hard Stop 1 decisions (his answers to the three questions, the New best rule in 12.1 with AT-67, a hand-crossed digit drawn on top of its X, ring layout A, the Pop light and Pop dark skins, the screen sizes in AT-66), and corrected the example scores in section 13 and AT-53 to match the score formula. Later in Phase 2: added the Settings line for Auto Cross (5.2), and the rule that taps after a lesson step's answer are ignored until Next (15.4, AT-63). 2026-10-12, Phase 3: updated for Bart's Hard Stop 2 decisions: a givens floor for Beginner and Easy (11.4, AT-68) and the hint highlight of candidates to cross (2.3, 10.2, AT-69). 2026-10-12, Phase 6: window shapes for foldables and split screen, with Hint at the far end in side by side (2.4), the too small message and what it does to the puzzle (8, 8.1, 14), and AT-70 and AT-71. 2026-10-14: Bart's title screen. Every app start opens it, with PLAY, INFO and ABOUT (15.0); the lesson 1 offer moved from app start to the first PLAY (15.3); the main menu (15.1); the last level started is saved (14, 15.2); the exact Info screen text (15.5) and About screen text (15.6); Continue became PLAY in 7.3 and in the restart tests; AT-72 to AT-78. 2026-10-14, later: Bart's Show candidates switch (4.5), with the matching lines in 1, 2.1, 3.1, 4.2, 5.1, 7.1, 10.2, 14, 15.4, 15.5 and 16, and AT-79 to AT-85. Bart's MENU button on the title screen (1, 15.0, 15.1, 15.5 Getting around, AT-72, AT-76). 2026-10-17: Bart's Buy me a coffee button on the title screen and the About screen, and the new About card: credit, Play, Inc. copyright, contact and privacy lines; the rule against "github" retired (1, 15.0, 15.5 Getting around, 15.6, AT-72, AT-78, AT-86). 2026-10-18: Bart's GPL v3 license: the copyright line without "All rights reserved.", the license line on the About card, and the game's NOTICE and COPYING first in the open source notices (1, 15.6, AT-78). 2026-10-22: Bart's Buy me a coffee on more screens (the main menu, the pause menu, Settings, the completion screen, and a coffee cup in the play screen's band, under Pause, that pauses first) and About reachable from the main menu, the pause menu and Settings, with Back returning to where it was opened (1, 2.4, 3.1, 8, 8.1, 12, 15.0, 15.1, 15.5 Getting around and Timer and pause, 15.6, new 15.7, AT-70, AT-76, AT-79, AT-86, new AT-87 to AT-89). 2026-12-02, version 1.1, the overnight update: the Development Manager's choices under Bart's go ahead of that day, for Bart to review, except Light candidates, which is Bart's own request. New sections 17 (Scoreboard), 18 (Daily puzzles), 19 (Trophies), 20 (Pad counts, group flash and sounds), 21 (Screens and text for 1.1) and 4.6 (Light candidates). Updated: 1 (Version 1.1 block and two Settings lines), 3.1, 3.4 (sound), 4.5 (Settings rows), 8 (screens list), 12 (completion order and screen), 13 (Reset stats), 14 (persistence), 15.0, 15.1, 15.2 (starting a daily), 15.4 (lessons), 15.5 (Info text, now eighteen headings), 15.7 (main menu layout and examples), and the tests AT-55, AT-58, AT-70, AT-76, AT-77, AT-79, AT-87, with new tests AT-90 to AT-125.
 
 ## 1. Summary for Bart
 
@@ -36,7 +36,8 @@ Candidate ring and Auto Cross
 - An Auto Cross X looks different from a hand X, by more than color. The senior graphic designer designs it. [5]
 - Auto Cross changes are part of the undo step of the action that caused them. Turning Auto Cross on or off is not an undo step. [5]
 - Show candidates (Bart, 2026-10-14): a Settings switch, on by default. Off hides every ring on the play screen and the mode toggle, so every digit tap places. A puzzle in Cross Out switches to Place, which is not an undo step. Marks are kept, Auto Cross keeps working out of sight, and a hint still shows the candidates it says to cross. Lessons always show the ring. [4.5]
-- The Show candidates row sits between Sound and Auto Cross. Its line reads "Shows the candidate ring in empty cells. Off, every tap places a digit. Your marks stay." The Auto Cross row stays usable while candidates are hidden. Undo works the same while they are hidden. Hints find the same step, an elimination included, with the same text and cost. [4.5]
+- Light candidates (Bart, 2026-12-02): a Settings switch, off by default, that draws the candidate ring in light grey on the play screen, so the placed digits stand out. Only the drawing changes. A hint's candidates to cross keep their full look. Lessons always draw the ring at full strength. [4.6]
+- The Settings rows are Sound, Show candidates, Light candidates, Auto Cross, Skin, Reset stats. The Show candidates row sits right after Sound. Its line reads "Shows the candidate ring in empty cells. Off, every tap places a digit. Your marks stay." The Auto Cross row stays usable while candidates are hidden. Undo works the same while they are hidden. Hints find the same step, an elimination included, with the same text and cost. [4.5]
 
 Play
 - Undo: one step per place, replace, erase, cross or restore, with no limit, back to the start of the puzzle. Undo selects the cell it changes. The history survives closing the app. [7]
@@ -60,6 +61,18 @@ Play
 - License (Bart, 2026-10-18): Sudoku is free software under the GNU General Public License, version 3, with section 7 additional terms. The copyright line drops "All rights reserved." The About card says so and gives the source address; the notices show the game's NOTICE and COPYING before the engine's. The credit and copyright lines always show in full. [15.6]
 - Starting a puzzle while one is in progress asks once for confirmation. The first PLAY offers lesson 1, once. [15]
 - In lessons Auto Cross is off and there is no timer, score or hint. Any tap that is not the step's answer, selecting another cell included, changes nothing and gets a short explanation. Once the answer is complete, other taps are ignored until Next. [15]
+
+### Version 1.1
+
+Bart asked overnight for a better game with new features, new graphics and a scoreboard, and could not be asked about the details. Each line below is the Development Manager's choice under that go ahead, for Bart to review and strike if he wants. The one exception is Light candidates, in the list above, which is Bart's own. Sections 17 to 21 hold the rules.
+
+- Scoreboard: every completed puzzle that counts for stats goes on it, never an abandoned one. Ten best per level, ten best overall, and a total score. The score formula of section 9 does not change. Reset stats clears it. [17]
+- Daily puzzles: five a day, one per level, the same for everyone because they come from the date. Any date from 1 January 2026 to today. A streak counts the days whose first solve happened on that very day. A daily is an ordinary puzzle in every other way. [18]
+- Trophies: twenty, earned once and kept for good. Reset stats keeps them. A new one is announced on the completion screen. [19]
+- Pad counts: each digit key shows how many of that digit are still missing from the board. Play screen only. [20.1]
+- Group flash: completing a row, column or box with nine different digits flashes it and plays a chime. It never reads the solution. [20.2]
+- Sounds and confetti: a group chime, a win fanfare and confetti on the completion screen. Sound off silences all of it. [20.3, 20.4]
+- Screens: the main menu is Continue; New puzzle and Daily; Lessons and Scores; Settings and About; Buy me a coffee. Scores has the tabs Top 10, Stats and Trophies. Five skins: Light (still the default), Dark, Mint, Grape and Ocean. [21]
 
 ### Bart's answers to the Hard Stop 1 questions
 
@@ -143,7 +156,7 @@ Decision: changing the window's shape during play changes only the layout. The d
 
 ### 3.1 Controls
 
-Number pad 1 to 9, a mode toggle with Place and Cross Out (it always shows which is on), Erase and Undo. The Hint button is in the HUD (section 10), and so are Pause and, in the band below it, the coffee cup (15.7). Erase and Undo do the same thing in both modes. With Show candidates off, the mode toggle is hidden and Place is always on (4.5).
+Number pad 1 to 9, a mode toggle with Place and Cross Out (it always shows which is on), Erase and Undo. The Hint button is in the HUD (section 10), and so are Pause and, in the band below it, the coffee cup (15.7). Erase and Undo do the same thing in both modes. With Show candidates off, the mode toggle is hidden and Place is always on (4.5). On the play screen each digit key also shows how many of that digit are still missing from the board (20.1).
 
 ### 3.2 Every action
 
@@ -187,6 +200,11 @@ Example, starting in Place mode with r2c3 empty and its ring all open:
 ### 3.4 Sound
 
 The click plays when the player places or replaces a digit and when the player crosses or restores a candidate, as brief section 8 says. It does not play for erase, undo, mode switches, selection, Auto Cross changes, or when nothing happens. With sound off it never plays.
+
+Version 1.1 adds two more sounds and leaves the click rules exactly as they are (20.3):
+- The group chime plays when a placement or replacement makes a row, column or box hold nine different digits when it did not before (20.2), unless that placement also finishes the puzzle. It plays right after the click, once, however many groups the placement completed. It is not played for erase, undo, crossing, restoring or Auto Cross changes. It also plays in lessons.
+- The win fanfare plays once, at the placement that finishes the puzzle, in place of the group chime. The click for that placement still plays.
+- With Sound off, none of the four sounds ever plays.
 
 ## 4. The candidate ring
 
@@ -244,8 +262,8 @@ Decision: on the Settings screen the row's name is "Show candidates", and the li
 - Reason: it follows the Auto Cross row: the setting's name on the switch, then one short line that says what it does and ends with a promise about the player's own work. It names the one thing that changes for the hands (taps only place) and promises that turning it off loses nothing.
 - Example: a player who solves in their head turns it off, reads that their marks stay, and knows that turning it back on later brings the crosses they made earlier.
 
-Decision: the Settings rows are, top to bottom: Sound, Show candidates, Auto Cross, Skin, Reset stats.
-- Reason: Auto Cross acts on the ring, so the switch that shows or hides the ring sits right above it. Sound stays first, as before.
+Decision: the Settings rows are, top to bottom: Sound, Show candidates, Light candidates (4.6), Auto Cross, Skin, Reset stats.
+- Reason: Auto Cross acts on the ring, so the two switches that change how the ring shows (Show candidates, then Light candidates) sit right above it. Sound stays first, as before.
 - Example: a player looking for Auto Cross sees Show candidates just above it and can tell the two apart from their lines.
 
 Decision: the Auto Cross row stays usable while candidates are hidden, and it works exactly as in section 5.
@@ -281,6 +299,33 @@ SC-2. Undo while hidden. In Cross Out the player crosses 1 in X, then selects Y 
 - Show candidates on: every candidate of X and Y is open, and the mode is Place.
 
 SC-3. A hint while hidden. Take the Pointing example of 10.2: the hint says to cross 7 in r5c4 to r5c9, r5c5 and r5c7 hold digits, the 7 is open in r5c4, r5c6 and r5c8 and crossed by hand in r5c9. With Show candidates off, the only small digits on the board are the 7s in r5c4, r5c6 and r5c8, in the hint cross look. r5c9 shows nothing. The hint text, the target and reason cells and the charge are the same as with the switch on. The player turns Show candidates on from the pause menu: every ring shows, the three 7s are highlighted, r5c9 shows its hand X, and the score is not charged again. If the player instead places a digit, the hint closes and the three 7s disappear.
+
+### 4.6 Light candidates
+
+Bart, 2026-12-02: "for the tiny numbers on the edges of the box, let's give the player an option to make them a light grey so while they are visible they are not as obstructing as they are now." The decisions below follow his rule.
+
+- Settings has a switch, Light candidates, off by default. It is global, saved with the settings (section 14), and takes effect at once, including on a puzzle in progress and with a hint on screen. Like every setting, it is reached from the main menu and from the pause menu.
+- On, the play screen draws every ring in light grey: the open candidates, the crossed candidates and the X or slash on them. The senior graphic designer sets the grey and the look (DESIGN_SYSTEM section 11).
+- It changes only how the ring is drawn. Marks, Auto Cross, hints, undo, the score, the timer, stats, completion and saving are untouched. Turning it on or off is not an undo step, costs nothing and closes nothing.
+- A hint's candidates to cross keep their full hint look (10.2), so they stand out from the light ring.
+- Lessons always draw the ring at full strength, whatever the setting (15.4). The setting is kept as it is and applies again on the play screen.
+- With Show candidates off there is no ring to lighten. The switch stays usable, and applies when the ring shows again.
+
+Decision: the line under the switch reads exactly: "Draws the candidate ring in light grey, so the big digits stand out. Your marks stay."
+- Reason: it follows the other two rows: what the switch does, then a promise that nothing the player made is lost. "Big digits" says why a player would want it.
+- Example: a player finds the ring too busy, turns the switch on, and reads that the marks stay.
+
+Decision: light does not mean unreadable. In the light ring the four states of 4.2 still differ by shape, not by grey alone: an open candidate is a plain digit, a hand cross is a digit with a drawn X, a restored candidate looks open, and an Auto Cross mark keeps its different shape from a hand X.
+- Reason: 2.3 and 4.2 forbid telling states apart by color alone, and a lighter color makes that rule matter more.
+- Example: Bart's example on Position B (4.4), light on. X = r5c5 shows 2, 3, 4, 6 and 9 with the hand cross and 1, 5, 7 and 8 plain, all in light grey. A placed 8 in the next cell is drawn as before, so it stands out from the ring.
+
+Decision: the switch is off by default, so a player who never opens Settings sees the ring as it always looked.
+- Reason: Bart asked for an option, not a new look for everyone.
+- Example: a fresh install shows the full strength ring. After the player turns Light candidates on, kills the app and reopens it, the ring is still light.
+
+Decision: a hint's candidates to cross stay at full strength even though the rest of the ring is light, and with Show candidates off they still show alone in the hint cross look (4.5).
+- Reason: a hint says where to look. A hint chip drawn as grey as the ring would not be seen.
+- Example: Light candidates on, the Pointing hint of 10.2 on screen. The 7s in r5c4, r5c6 and r5c8 show in the hint cross look at full strength. Every other candidate is light grey.
 
 ## 5. Auto Cross
 
@@ -426,7 +471,7 @@ Decision: undo history survives closing the app. It is saved with the puzzle in 
 
 - The timer starts at 0:00 when a new puzzle's board first appears. Time spent generating the puzzle is not counted.
 - It runs only while the puzzle screen is showing with nothing over the board. The hint panel and the full board message do not stop it.
-- It pauses while the pause menu is open (including Settings and About opened from it, and About opened from that Settings; 15.7), while the app is in the background or has lost focus, while the window is too small (8.1), and while the player is on any other screen (title, Info, About, main menu, lessons, stats) with a puzzle in progress.
+- It pauses while the pause menu is open (including Settings and About opened from it, and About opened from that Settings; 15.7), while the app is in the background or has lost focus, while the window is too small (8.1), and while the player is on any other screen (title, Info, About, main menu, lessons, Scores, Daily) with a puzzle in progress.
 - When the app comes back from the background during a puzzle, the pause menu is showing. The timer resumes when the player taps Resume. The coffee cup in the band pauses the same way before it opens the browser (15.7). If the player left from Settings or About opened from the pause menu, that screen shows as left, over the still paused puzzle.
 - Android Back on the puzzle screen opens the pause menu. Back in the pause menu resumes, except while the window is too small (8.1).
 - It stops for good at completion.
@@ -686,9 +731,9 @@ Decision (Bart, Hard Stop 2): a generated Beginner puzzle has at least 36 givens
 ## 12. Completion
 
 - The puzzle completes the moment a placement or replacement leaves every cell filled with no conflict.
-- At that moment, in this order: the timer stops; the board locks (no input, Undo and Hint disabled, any hint closes); the final score is computed (section 9); the New best labels are decided (12.1); stats update and are saved (section 13); the saved puzzle and its undo history are deleted; the completion screen shows.
-- The completion screen shows the level, the final time, the final score with its parts (points after hints, time bonus, total), the number of hints used, and any New best label (12.1). Buttons: Play again (a new puzzle at the same level, with no dialog, since nothing is in progress) and Menu, then under them the small Buy me a coffee button (Bart, 2026-10-22; 15.7).
-- Example: the Hard example in 9.3 shows "Hard, 22:30, points 420, time bonus 175, score 595, 2 hints", plus any label 12.1 gives it.
+- At that moment, in this order: the win fanfare plays with the placement's click (20.3); the timer stops; the board locks (no input, Undo and Hint disabled, any hint closes); the final score is computed (section 9); the New best labels are decided (12.1); stats update (section 13); the score goes on the scoreboard and its place is decided (17); for a daily puzzle the daily log and the streak update (18); the trophies are checked (19.3); everything is saved; the saved puzzle and its undo history are deleted; the completion screen shows (21.4) and throws its confetti once (20.4).
+- The completion screen shows the level, the final time, the final score with its parts (points after hints, time bonus, total), the number of hints used, any New best label (12.1), and the lines and stickers of 21.4: the Top 10 place, the daily lines for a daily puzzle and a sticker for each new trophy. Buttons: Play again (a new ordinary puzzle at the same level, with no dialog, since nothing is in progress) and Menu, then under them the small Buy me a coffee button (Bart, 2026-10-22; 15.7).
+- Example: the Hard example in 9.3 shows "Hard, 22:30, points 420, time bonus 175, score 595, 2 hints", plus any label 12.1 gives it, and, if it made the board, "Top 10 place".
 
 ### 12.1 New best labels
 
@@ -749,9 +794,9 @@ Stored per level: started, completed, best time, total time of completed puzzles
 | A puzzle is completed | Completed +1; total time + t; best time and best score updated if beaten. The New best labels are decided first, from the bests as they were (12.1). |
 | A puzzle is abandoned | Nothing. It already counted as started. |
 | A lesson is finished for the first time | Lessons completed +1 |
-| Reset Stats, after confirmation | Every level's started, completed, best time, total time and best score cleared. If a puzzle is in progress, its level's Started becomes 1, so Completed never exceeds Started. Lesson progress is kept (Bart, Hard Stop 1). The next completion at each level counts as a first completion and shows no New best label (12.1). |
+| Reset Stats, after confirmation | Every level's started, completed, best time, total time and best score cleared. If a puzzle is in progress, its level's Started becomes 1, so Completed never exceeds Started. Lesson progress is kept (Bart, Hard Stop 1). The next completion at each level counts as a first completion and shows no New best label (12.1). Version 1.1: the scoreboard (17) is cleared too. Trophies (19), the daily log (18) and lesson progress are kept. |
 
-Reset Stats is a button in Settings. It asks "Reset all stats? This cannot be undone." with Cancel and Reset. Cancel changes nothing.
+Reset Stats is a button in Settings. It asks "Reset all stats and scores? This cannot be undone." with Cancel and Reset. Cancel changes nothing. The stats list above does not change in version 1.1. Reset clears the stats and the scoreboard, and keeps the trophies, the daily puzzles (which dates are solved, the streaks) and lesson progress.
 
 Average example: Easy completions in 300 s with 1 hint (score 160 + 116 = 276) and 401 s with 2 hints (score 120 + 88 = 208). Total 701 s, divided by 2 is 350.5 s, rounded up to 351 s, shown as 5:51.
 
@@ -759,13 +804,16 @@ Average example: Easy completions in 300 s with 1 hint (score 160 + 116 = 276) a
 
 | What | Contents | Saved | Deleted |
 | --- | --- | --- | --- |
-| Puzzle in progress | Puzzle ID (reproduces the givens and the solution) and level; every placed digit; the state of every candidate of every non-given cell (the four states of 4.2); timer; score and hints bought; mode; selected cell; undo history; the hint on screen, if any | When the board first appears; after every board change and undo; after a mode switch, a hint bought or closed, and an Auto Cross change; when the app pauses, goes to the background or leaves the puzzle screen | At completion or abandon |
-| Settings | Sound (default on), skin (one of the two built-in skins, Pop light or Pop dark; default Pop light), Auto Cross (default off), Show candidates (default on; 4.5), last level started (default Easy; 15.0) | When changed; the last level when a new puzzle starts being made (15.2) | Never. Reset Stats does not change them. |
+| Puzzle in progress | Puzzle ID (reproduces the givens and the solution) and level; every placed digit; the state of every candidate of every non-given cell (the four states of 4.2); timer; score and hints bought; mode; selected cell; undo history; the hint on screen, if any; the date of the daily puzzle, if it is a daily (18) | When the board first appears; after every board change and undo; after a mode switch, a hint bought or closed, and an Auto Cross change; when the app pauses, goes to the background or leaves the puzzle screen | At completion or abandon |
+| Settings | Sound (default on), skin (one of the five built-in skins: Light, Dark, Mint, Grape, Ocean; default Light), Auto Cross (default off), Show candidates (default on; 4.5), Light candidates (default off; 4.6), last level started (default Easy; 15.0) | When changed; the last level when a new puzzle starts being made (15.2) | Never. Reset Stats does not change them. A missing or unreadable value falls back to its default; an unknown skin falls back to Light. |
 | Stats | Section 13 | At puzzle start, completion and Reset Stats | Cleared by Reset Stats |
+| Scoreboard | The entries of the ten best scores of each level (score, level, time, hints, date, daily or not) and the total score (17) | At completion and Reset Stats | Cleared by Reset Stats |
+| Daily log | For each daily date and level that was solved: the best score and best time, and whether the date's first solve happened on that date (18) | When a daily puzzle is completed | Never. Reset Stats keeps it. |
+| Trophies | Which of the twenty are earned, and the date each was earned (19) | When one is earned | Never. Reset Stats keeps them. |
 | Lesson progress | Which lessons were finished | When a lesson is finished the first time | Never |
 | First launch | Whether the lesson 1 offer was answered (15.3) | When answered | Never |
 
-- Not saved: a lesson in progress (it restarts from its first screen), which screen was showing (every app start opens the title screen, 15.0), the full board message, and the window arrangement and too small message (2.4, 8.1), which come from the window each time.
+- Not saved: a lesson in progress (it restarts from its first screen), which screen was showing (every app start opens the title screen, 15.0), the Scores tab and level shown, the Daily screen's month and selected date, the full board message, and the window arrangement and too small message (2.4, 8.1), which come from the window each time.
 - If the app dies without warning, no board change is lost, because each one is saved at once. At most the timer seconds since the last save are lost.
 - If saved data cannot be read or fails validation, that part falls back to its default (for the puzzle: none in progress), the other parts load normally, and the game does not crash.
 
@@ -792,13 +840,13 @@ Bart, 2026-10-14. These are his rules, not designer decisions.
 - Example: with an Easy puzzle in progress at 2:00, the player taps Buy me a coffee. The browser opens https://buymeacoffee.com/playinc. The player switches back to Sudoku: the title screen shows, and PLAY resumes the Easy puzzle at 2:00, with Easy Started unchanged.
 - The main menu (15.1) is reached from MENU on the title screen, and from the pause menu's Menu and the completion screen's Menu, as before. Android Back on the main menu opens the title screen. This replaces the Phase 6 rule that Back on the main menu closes the app.
 - Example, a new player: install, open the app, and the title screen shows. Tap PLAY: the lesson 1 offer shows. Tap Skip: a new Easy puzzle starts at 0:00 with a score of 200. Play two minutes, then tap Pause, then Menu: the main menu shows Continue. Press Back: the title screen. Tap PLAY: the same Easy puzzle, same cell and mode, timer at 2:00 and running.
-- Example, MENU: with an Easy puzzle in progress at 2:00, the player launches the app and taps MENU. The main menu shows Continue, New puzzle, Lessons, Stats, Settings, About and Buy me a coffee. The player opens Stats, presses Back twice and is on the title screen again. PLAY then resumes the Easy puzzle at 2:00.
+- Example, MENU: with an Easy puzzle in progress at 2:00, the player launches the app and taps MENU. The main menu shows Continue, New puzzle, Daily, Lessons, Scores, Settings, About and Buy me a coffee. The player opens Scores, presses Back twice and is on the title screen again. PLAY then resumes the Easy puzzle at 2:00.
 - Example, the last level: the player completes a Hard puzzle, taps Menu on the completion screen and presses Back. On the title screen PLAY starts a new Hard puzzle. If instead the player had started a Beginner puzzle from level select and then abandoned it for a Medium one, PLAY after completing the Medium puzzle starts Medium.
 
 ### 15.1 App start and the main menu
 
 - The app starts on the title screen (15.0), never on the main menu.
-- The main menu is reached from MENU on the title screen (15.0), from the pause menu's Menu and from the completion screen's Menu. Its buttons: Continue first, only when a puzzle is in progress, then New puzzle, Lessons, Stats, Settings and About, then the small Buy me a coffee button last (Bart, 2026-10-22; 15.7). Continue and New puzzle are full width; Lessons and Stats, then Settings and About, are two rows of two (15.7).
+- The main menu is reached from MENU on the title screen (15.0), from the pause menu's Menu and from the completion screen's Menu. Its buttons: Continue first, only when a puzzle is in progress, then New puzzle, Daily, Lessons, Scores, Settings and About, then the small Buy me a coffee button last (Bart, 2026-10-22; 15.7). Version 1.1 (21.1): Continue is full width; New puzzle and Daily, Lessons and Scores, then Settings and About, are three rows of two. Stats is no longer a button: it is a tab of Scores.
 - Continue opens the puzzle in progress with the saved cell selected, the saved mode on and the timer running.
 - Android Back on the main menu opens the title screen (15.0).
 
@@ -810,7 +858,9 @@ Bart, 2026-10-14. These are his rules, not designer decisions.
 - With a puzzle in progress, a dialog asks: "You have a {level} puzzle in progress. Start a new {chosen level} puzzle? The current one will count as started, not completed." Buttons: Keep playing and Start new.
 - Keep playing returns to the puzzle in progress with nothing changed.
 - Start new abandons the old puzzle: it and its undo history are deleted and stats do not change. Then the new puzzle is generated, and when its board appears its level's Started goes up by 1.
-- Play again on the completion screen starts a new puzzle at the same level with no dialog.
+- Play again on the completion screen starts a new puzzle at the same level with no dialog. It is always an ordinary puzzle, also after a daily puzzle, so it is a different board and it becomes the last level started.
+- A daily puzzle (18) starts from the Daily screen and follows the same rules, with these differences. The new puzzle is the one the date and level give, not a random one. It does not change the last level started. The confirm dialog, when another puzzle is in progress, reads: "You have a {level} puzzle in progress. Start the {chosen level} daily puzzle for {date}? The current one will count as started, not completed." {date} is the date as "2 Dec 2026". The buttons are Keep playing and Start new, and Back or a tap outside means Keep playing, as before.
+- Example: Medium was the last level started, and a Hard puzzle is in progress. On the Daily screen the player taps Beginner for 2 Dec 2026. The dialog reads "You have a Hard puzzle in progress. Start the Beginner daily puzzle for 2 Dec 2026? The current one will count as started, not completed." Start new abandons the Hard puzzle and starts the daily Beginner puzzle. Later, with nothing in progress, PLAY starts a Medium puzzle, because the daily did not change the last level.
 
 ### 15.3 First launch
 
@@ -829,6 +879,8 @@ LESSONS.md holds the lesson content. These rules apply to every lesson:
 - Lessons use the same board, selection, Place and Cross Out modes and Erase as puzzles.
 - Auto Cross is always off in lessons, whatever the setting, because lessons teach crossing by hand.
 - Lessons always show the ring and the mode toggle, whatever the Show candidates setting (Bart, 2026-10-14). The setting is kept as it is and applies again on the play screen.
+- Lessons always draw the ring at full strength, whatever the Light candidates setting (Bart, 2026-12-02; 4.6). The setting is kept as it is and applies again on the play screen.
+- Lessons show no counts on the digit keys (20.1). The group flash and the group chime work in lessons as they do in puzzles (20.2).
 - No timer, score, hints or puzzle stats in lessons. A puzzle in progress stays saved and untouched, and its timer does not run.
 - Until the step's answer is complete, every tap that is not part of it, as LESSONS.md defines it, is a wrong tap. That includes selecting a different cell. A wrong tap changes nothing (board, ring, selection and mode stay as they were), the lesson's short explanation shows, and the player tries again. The player cannot fail.
 - Reason: lessons are scripted around one cell, so this keeps the player on the taught cell and makes every tap teach.
@@ -853,7 +905,7 @@ Tap PLAY to start. It brings back the puzzle you were playing, or starts a new o
 
 The title screen has PLAY, MENU, INFO, ABOUT and Buy me a coffee. Back on the title screen closes the game. Your puzzle is saved.
 
-MENU on the title screen opens the main menu. During a puzzle, tap the Pause button, then Menu. You also get there from Menu when you finish a puzzle. The main menu has Continue (when a puzzle is in progress), New puzzle, Lessons, Stats, Settings, About and Buy me a coffee. Back on the main menu takes you to the title screen.
+MENU on the title screen opens the main menu. During a puzzle, tap the Pause button, then Menu. You also get there from Menu when you finish a puzzle. The main menu has Continue (when a puzzle is in progress), New puzzle, Daily, Lessons, Scores, Settings, About and Buy me a coffee. Back on the main menu takes you to the title screen.
 
 About shows the game's version, who made it, its license, how to get in touch, the privacy policy and the open source notices. Open it from ABOUT on the title screen, or from About on the main menu, the pause menu or Settings. Back takes you to where you opened it. If you open it while a puzzle is paused, the puzzle stays paused.
 
@@ -877,6 +929,8 @@ The game never checks your crosses. You can cross out any digit, even all nine, 
 
 If you would rather keep the candidates in your head, turn off Show candidates in Settings. The rings are hidden, and your crosses are kept for when you turn it back on.
 
+If the small digits get in your way, turn on Light candidates in Settings. The ring is drawn in light grey, so the big digits stand out. Your crosses stay as they are. Lessons always show the ring at full strength.
+
 **Place and Cross out** [3]
 
 The pad has the digits 1 to 9 and a switch with two modes, Place and Cross out. The switch and the selected cell both show which mode is on.
@@ -896,6 +950,14 @@ Erase removes a digit you placed in the selected cell. Givens cannot be erased. 
 Erase does not clear crosses. To bring back a crossed digit, tap it again in Cross out mode.
 
 Undo takes back your last change: a digit placed, replaced or erased, or a candidate crossed out or brought back. Tap it again to go further back, all the way to the start of the puzzle. Undo selects the cell it changed. Your undo history is kept when you close the game. Undo never gives back the cost of a hint.
+
+**Counts, flash and sounds** [20]
+
+Each digit key shows a small number: how many of that digit are still missing from the board. A digit that is on the board nine times shows 0. The key then looks done, and it still works. The count only reads the digits on the board, right or wrong, so it never tells you whether a digit is right. Lessons show no numbers.
+
+When a row, column or box holds nine different digits for the first time, it flashes and a soft chime plays. The game only looks at that one row, column or box. It does not check the answer, so a flash does not mean the digits are right for the solution.
+
+Sounds, with Sound on: a click when you place a digit, cross a candidate out or bring it back, a chime when a row, column or box flashes, and a short fanfare when you finish a puzzle. The finish screen throws confetti once. With Sound off, nothing plays.
 
 **Auto Cross** [5]
 
@@ -965,11 +1027,29 @@ A level is set by the hardest technique the puzzle needs, not by how many digits
 
 **Finishing and stats** [12, 13]
 
-A puzzle is finished the moment the board is full with no clash. The timer stops, and you see the level, your time, your points after hints, your time bonus, your score and the number of hints you used. Then choose Play again for another puzzle at the same level, or Menu.
+A puzzle is finished the moment the board is full with no clash. The timer stops, and you see the level, your time, your points after hints, your time bonus, your score and the number of hints you used. If your score made the Top 10, it says which place. If you earned a trophy, a sticker says so. Then choose Play again for another puzzle at the same level, or Menu.
 
-Stats, on the main menu, show for each level: Started (puzzles whose board appeared, including ones you left unfinished), Completed, Best time, Average time (of completed puzzles) and Best score. They also show how many of the five lessons you have finished.
+Stats are in Scores, on the main menu, under the Stats tab. They show for each level: Started (puzzles whose board appeared, including ones you left unfinished), Completed, Best time, Average time (of completed puzzles) and Best score. They also show how many of the five lessons you have finished.
 
 When a result beats your best at that level, the finish screen says New best time or New best score, or both. A tie is not a new best. The first puzzle you finish at a level shows neither, because there is nothing to beat yet.
+
+**Daily puzzles** [18]
+
+Every date has five daily puzzles, one for each level. Everyone gets the same five on the same date. Open Daily on the main menu, pick a date on the calendar, and tap a level.
+
+You can play any date from 1 January 2026 up to today, never a date in the future. A date is done when you solve at least one of its five puzzles.
+
+Your streak counts days in a row. A day counts only if you first solved a puzzle on that very day. Playing an old date later marks it done, but it does not mend a streak. The current streak ends today, or yesterday if you have not played today yet, so it only breaks after a whole day with no solve. Best streak is your longest one.
+
+A daily puzzle is an ordinary puzzle. It counts in your stats and in the Top 10, hints cost the same, and only one puzzle can be in progress, so the game asks before it drops another one. If you solve a daily puzzle again, the date keeps your better result. Starting a daily puzzle does not change the level that PLAY starts. The game trusts the date on your phone.
+
+**Scores and trophies** [17, 19]
+
+Scores, on the main menu, has three tabs: Top 10, Stats and Trophies.
+
+Top 10 lists your best scores, for all levels or for one level. A higher score comes first. A tie goes to the shorter time, and then to the older one. Below the list is your total score, which adds up the score of every puzzle you finished. Puzzles you left unfinished never count. Everything stays on your phone, and the way a score is worked out has not changed.
+
+There are twenty trophies. Tap one to see what it takes. A trophy you earned is yours for good, even if you reset your stats.
 
 **Lessons** [15.3, 15.4]
 
@@ -977,18 +1057,19 @@ Five short lessons teach the basics: 1 How Sudoku works, 2 The ring and Cross Ou
 
 In a lesson, a tap that is not the answer changes nothing and a short note tells you why, so you cannot fail. Lessons have no timer, score or hints, and Auto Cross is always off. Your puzzle in progress waits, with its timer stopped.
 
-**Settings** [4.5, 5, 13.2, 14]
+**Settings** [4.5, 4.6, 5, 13.2, 14, 20.3, 21.6]
 
 Settings opens from the main menu and from the pause menu.
 
-- Sound: a click when you place a digit, or cross out a candidate or bring it back. On at first.
+- Sound: a click when you place a digit, or cross out a candidate or bring it back, a chime when a row, column or box flashes, and a fanfare when you finish a puzzle. On at first.
 - Show candidates: shows the candidate ring in empty cells. Turn it off to hide every ring and the Place and Cross out switch, so every tap places a digit. Your crosses are kept, and Auto Cross keeps working, so turning it back on shows the rings as they are now. Lessons always show the ring. On at first.
+- Light candidates: draws the candidate ring in light grey, so the big digits stand out. Your crosses stay as they are. Lessons always show the ring at full strength. Off at first.
 - Auto Cross: see above. Off at first. You can change it while candidates are hidden.
-- Skin: Light, the first choice, or Dark.
-- Reset stats: clears the stats of every level after you confirm. Your lesson progress stays. This cannot be undone.
+- Skin: Light, the first choice, Dark, Mint, Grape or Ocean. They only change the colors.
+- Reset stats: clears the stats of every level and your Top 10 scores after you confirm. Your trophies, your daily puzzles and your lesson progress stay. This cannot be undone.
 
 Decision: the Info screen also has a "Getting around" section, beyond the list in Bart's request.
-- Reason: Lessons, Stats, Settings and New puzzle live on the main menu, not on the title screen, so a player needs to be told the three ways there: MENU on the title screen, the pause menu's Menu and the completion screen's Menu (15.0).
+- Reason: Lessons, Scores, Daily, Settings and New puzzle live on the main menu, not on the title screen, so a player needs to be told the three ways there: MENU on the title screen, the pause menu's Menu and the completion screen's Menu (15.0).
 - Example: a player on the title screen who wants lesson 3 reads "MENU on the title screen opens the main menu", taps MENU, then taps Lessons.
 
 ### 15.6 About screen text
@@ -1048,9 +1129,9 @@ About:
 
 Decision: on the main menu, the pause menu and Settings, About comes right after the screen's own buttons, and Buy me a coffee comes after About, last. On Settings both come under the setting rows, after Reset stats.
 - Reason: About is a normal button of each screen, as ABOUT is on the title screen, and Bart's coffee button is the small last button everywhere, as on the title screen. The same order on every screen means the player always finds them in the same place.
-- Example: the pause menu reads Resume, Settings, Menu, About, then the small Buy me a coffee. The main menu with a puzzle in progress reads Continue, New puzzle, Lessons, Stats, Settings, About, then Buy me a coffee, laid out as the main menu rule below says. Settings reads Sound, Show candidates, Auto Cross, Skin, Reset stats, then About, then Buy me a coffee.
+- Example: the pause menu reads Resume, Settings, Menu, About, then the small Buy me a coffee. The main menu with a puzzle in progress reads Continue, New puzzle, Daily, Lessons, Scores, Settings, About, then Buy me a coffee, laid out as the main menu rule below says. Settings reads Sound, Show candidates, Light candidates, Auto Cross, Skin, Reset stats, then About, then Buy me a coffee.
 
-Main menu layout (Bart, later on 2026-10-22, as built): Continue (only when a puzzle is in progress) and New puzzle full width, then Lessons and Stats side by side as one row of two, then Settings and About as a second row of two, then the small Buy me a coffee button last. The reading order, left to right and top to bottom, is still Continue, New puzzle, Lessons, Stats, Settings, About, Buy me a coffee.
+Main menu layout (Bart, later on 2026-10-22, as built; changed in version 1.1, see 21.1): Continue (only when a puzzle is in progress) full width, then New puzzle and Daily as a row of two, then Lessons and Scores as a row of two, then Settings and About as a row of two, then the small Buy me a coffee button last. The reading order, left to right and top to bottom, is Continue, New puzzle, Daily, Lessons, Scores, Settings, About, Buy me a coffee.
 
 Coffee cup position (Bart, later on 2026-10-22; this replaces the designer's earlier choice of the header row): the header row stays as 2.4 and DESIGN_SYSTEM 7.5 have it, Hint, time, score, Pause (mirrored side by side). The coffee cup sits in the band, at the end away from the level sticker, under Pause.
 - Reason (Bart's): the header row has no room for a fifth 48 dp control at 320 dp wide or in the side column. Under Pause, the cup sits with the button it acts like, and Hint keeps the far end with nothing tappable near it.
@@ -1066,7 +1147,7 @@ Examples:
 
 How to read them:
 - Core: a unit test on the stated position, in tests/core or tests/puzzles. App: checked by hand in the running game.
-- Unless a test says otherwise: settings at their defaults (sound on, Pop light skin, Auto Cross off, Show candidates on) and a new Beginner puzzle.
+- Unless a test says otherwise: settings at their defaults (sound on, Light skin, Auto Cross off, Show candidates on, Light candidates off) and a new Beginner puzzle.
 - E, F, G and H are empty cells the tester picks. Position B, X, Y and Z are defined in sections 4.4 and 5.3. AC-n and U-n are the examples in section 5.
 
 ### Board and input
@@ -1205,7 +1286,7 @@ How to read them:
 - Expected: every open d in E's peers is crossed by Auto Cross, including in the cell whose answer is d. After the erase they reopen, except where another d still rules them out. The solution is never read.
 
 **AT-32 Auto Cross X and hand X look different** (App)
-- Steps: on one board, show candidates crossed by hand, candidates crossed by Auto Cross, and one cell with all nine crossed by hand. Do it in Pop light and in Pop dark, with the board at its size on a 360 dp wide screen (as AT-66). Run the contrast script.
+- Steps: on one board, show candidates crossed by hand, candidates crossed by Auto Cross, and one cell with all nine crossed by hand. Do it in every skin (Light, Dark, Mint, Grape and Ocean), with the board at its size on a 360 dp wide screen (as AT-66). Run the contrast script.
 - Expected: the two Xs can be told apart without color. Both pass 3:1. Every digit crossed by hand is drawn on top of its X with a thin outline and reads clearly, in the cell with all nine crossed too. Every digit crossed by Auto Cross stays visible. Restored by hand looks exactly like open.
 
 **AT-33 Auto Cross does not change the score** (Core)
@@ -1323,7 +1404,7 @@ How to read them:
 
 **AT-55 Reset Stats** (App)
 - Steps: have stats on several levels, one finished lesson and a Medium puzzle in progress. Settings, Reset Stats, Cancel. Then Reset Stats, Reset. Then complete the Medium puzzle.
-- Expected: Cancel changes nothing. After Reset every level shows 0 started, 0 completed and "-" for times and score, except Medium Started, which is 1. Lessons completed is unchanged. The puzzle in progress continues. After completing it, Medium shows 1 started and 1 completed.
+- Expected: Cancel changes nothing. After Reset every level shows 0 started, 0 completed and "-" for times and score, except Medium Started, which is 1. Lessons completed is unchanged. The puzzle in progress continues. After completing it, Medium shows 1 started and 1 completed. The dialog reads "Reset all stats and scores? This cannot be undone." and, after Reset, the Top 10 is empty and its total score is 0. Trophies and daily puzzles are kept (AT-95).
 
 **AT-56 Lessons completed** (App)
 - Steps: finish a lesson. Finish it again. Leave another lesson halfway.
@@ -1336,8 +1417,8 @@ How to read them:
 - Expected: every digit, every candidate with its exact state and look, the score, the mode and the selected cell are as they were. The timer is within one second of its value when the app went to the background. Undo works back to the start of the puzzle. After the force-stop variant, the last action is there.
 
 **AT-58 Settings persist** (App)
-- Steps: fresh install. Open Settings and look at the skin picker. Turn sound off, pick Pop dark, turn Auto Cross on. Kill the app and reopen.
-- Expected: the skin picker offers exactly two skins, Pop light and Pop dark, with Pop light selected on the fresh install. After reopening, all three settings are as set and the game shows Pop dark.
+- Steps: fresh install. Open Settings and look at the skin picker. Turn sound off, pick Dark, turn Auto Cross on and Light candidates on. Kill the app and reopen. Then pick Ocean, kill the app and reopen.
+- Expected: the skin picker offers exactly five skins, Light, Dark, Mint, Grape and Ocean, with Light selected on the fresh install. After the first reopening, all four settings are as set and the game shows the Dark skin. After the second, it shows Ocean.
 
 **AT-59 Stats and lesson progress persist** (App)
 - Steps: after AT-53 and AT-56, kill the app and reopen.
@@ -1388,7 +1469,7 @@ How to read them:
 These run on a Galaxy Z Fold5, or in the editor with the window set to each size in dp and the stated insets. "Status bar" is a 32 dp inset at the top, "gesture bar" a 24 dp inset at the bottom, "taskbar" a 48 dp inset at the bottom in place of the gesture bar. Measure sizes on a screenshot, converting pixels to dp by the screen density (2.625 on the Fold5).
 
 **AT-70 Window shapes** (App)
-- Steps: run the game in each window below. In each, start or continue a Medium puzzle, select a cell, place a digit, cross a candidate, buy a hint and leave it on screen, then open the pause menu, Settings, the main menu, the title screen, the Info screen, the About screen, level select, stats, the lessons list, a lesson, and the "Start a new puzzle?" dialog. Complete a Beginner puzzle in at least one stacked window and one side by side window to see the completion screen. Then, mid puzzle with a hint on screen, change the window from the inner full screen to the inner top half and back.
+- Steps: run the game in each window below. In each, start or continue a Medium puzzle, select a cell, place a digit, cross a candidate, buy a hint and leave it on screen, then open the pause menu, Settings, the main menu, the title screen, the Info screen, the About screen, level select, the Scores screen with its three tabs, the Daily screen, the lessons list, a lesson, and the "Start a new puzzle?" dialog. Complete a Beginner puzzle in at least one stacked window and one side by side window to see the completion screen. Then, mid puzzle with a hint on screen, change the window from the inner full screen to the inner top half and back.
 
 | Window (dp) | Insets | Expected arrangement |
 | --- | --- | --- |
@@ -1433,14 +1514,14 @@ These run on a Galaxy Z Fold5, or in the editor with the window set to each size
 - Expected (App): after the relaunch PLAY starts one new Beginner puzzle (score 100, timer from 0:00), the making a puzzle card shows if making it takes a moment, and Beginner Started goes up by exactly 1, so the second tap started nothing. The last PLAY resumes the Medium puzzle.
 
 **AT-76 Main menu and Back** (App)
-- Steps: with a puzzle in progress at a time T, tap Pause, then Menu. Open Stats and press Back. Press Back on the main menu. On the title screen tap MENU, note the level's Started on Stats, go back, wait 30 s on the main menu and press Back. Tap PLAY and complete the puzzle. On the completion screen tap Menu, then press Back. Tap MENU.
-- Expected: the main menu shows Continue and New puzzle full width, then Lessons and Stats as a row of two, then Settings and About as a row of two, then the small Buy me a coffee, whether reached by Pause and Menu or by MENU. Back on Stats returns to the main menu. Back on the main menu opens the title screen every time and never closes the app. MENU starts no puzzle and leaves Started unchanged. PLAY resumes the puzzle at T, not counting the time on the main menu. After the completion, the main menu reached by MENU has no Continue.
+- Steps: with a puzzle in progress at a time T, tap Pause, then Menu. Open Scores, then its Stats tab, and press Back. Press Back on the main menu. On the title screen tap MENU, note the level's Started on the Stats tab, go back, wait 30 s on the main menu and press Back. Tap PLAY and complete the puzzle. On the completion screen tap Menu, then press Back. Tap MENU.
+- Expected: the main menu shows Continue full width, then New puzzle and Daily as a row of two, Lessons and Scores as a row of two, and Settings and About as a row of two, then the small Buy me a coffee, whether reached by Pause and Menu or by MENU. Back on Scores returns to the main menu. Back on the main menu opens the title screen every time and never closes the app. MENU starts no puzzle and leaves Started unchanged. PLAY resumes the puzzle at T, not counting the time on the main menu. After the completion, the main menu reached by MENU has no Continue.
 - Steps, part 2: fresh install, launch, tap MENU, press Back, tap PLAY.
 - Expected, part 2: MENU opens the main menu with no lesson offer and no Continue. The offer shows on the PLAY that follows.
 
 **AT-77 Info screen** (App)
 - Steps: on the title screen tap INFO. Read the whole screen, scrolling to the end, at 320 by 568 dp and at 360 by 800 dp. Press Back. Then check the 15.5 text against the GDD: the levels' points, hint costs and par times against 9.1; the Easy example with the formula in 9.2; the skin names against the Settings skin picker; the lesson titles against the Lessons screen.
-- Expected: the Info screen opens over the title screen and shows the text of 15.5 word for word, with its fifteen headings in order, from How to play to Settings, and none of the bracketed section numbers. Every line can be reached by scrolling and nothing is cut off. Back returns to the title screen. The numbers match 9.1 exactly, the example gives 160 plus 50, which is 210, as in 9.3, and the skin names and lesson titles match the screens. The text has no em dash and no double hyphen.
+- Expected: the Info screen opens over the title screen and shows the text of 15.5 word for word, with its eighteen headings in order, from How to play to Settings (the three added in version 1.1 are Counts, flash and sounds, Daily puzzles, and Scores and trophies), and none of the bracketed section numbers. Every line can be reached by scrolling and nothing is cut off. Back returns to the title screen. The numbers match 9.1 exactly, the example gives 160 plus 50, which is 210, as in 9.3, and the skin names and lesson titles match the screens. The text has no em dash and no double hyphen.
 
 **AT-78 About screen** (Core, App)
 - Steps (App): turn on airplane mode. On the title screen tap ABOUT. Read the whole screen, scrolling to the end. Tap the email address, the privacy address, the source address, the card's other lines, and every web address in the notices. Press Back. Repeat the reading in a 320 by 568 dp window and in the 690 by 400 dp window of AT-70. (The Buy me a coffee button is AT-86. About from other screens is AT-89.)
@@ -1459,7 +1540,7 @@ These run on a Galaxy Z Fold5, or in the editor with the window set to each size
 **AT-87 Buy me a coffee on the main menu, pause menu, Settings and completion screen** (App)
 - Steps, part 1: with the lesson offer answered, start an Easy puzzle, select a cell, switch to Cross Out and play until the timer shows 2:00. Note Easy Started and the stats. With the phone online and `adb logcat` running, tap Pause. On the pause menu tap Buy me a coffee, then switch back to Sudoku with the recent apps button. Tap Settings, tap Buy me a coffee there and switch back. Tap About, tap its Buy me a coffee and switch back. Press Back twice. Tap Menu. On the main menu tap Buy me a coffee and switch back. Tap Settings, tap Buy me a coffee and switch back. Press Back, then tap Continue.
 - Expected, part 1: on each screen the button comes after the screen's own buttons and is less prominent than them: the pause menu reads Resume, Settings, Menu, About, Buy me a coffee; the main menu reads as AT-76 states; Settings reads as AT-79 states. Each tap opens the phone's web browser on exactly https://buymeacoffee.com/playinc, and the log shows one view intent with that address per tap. Each switch back shows the screen the button was on, as left, with no dialog. Every time the pause menu shows, its time reads 2:00. After Continue the puzzle is as left: every digit and mark, the same cell selected, Cross Out on, and the timer running on from 2:00, never counting the time in the browser or on the other screens. Easy Started, the other stats and every setting are unchanged.
-- Steps, part 2: complete the Easy puzzle. On the completion screen tap Buy me a coffee and switch back. Open Stats from the main menu (Menu, Stats).
+- Steps, part 2: complete the Easy puzzle. On the completion screen tap Buy me a coffee and switch back. Open the Stats tab from the main menu (Menu, Scores, Stats).
 - Expected, part 2: the button sits under Play again and Menu and is less prominent than them. The tap opens the browser as in part 1. Switching back shows the same completion screen, with the same level, time, score parts, hints and labels. Stats show the completion counted once: Easy Completed went up by exactly 1.
 - Steps, part 3: turn on airplane mode. Tap Buy me a coffee once on the pause menu of a new puzzle, once on Settings and once on the main menu, switching back each time.
 - Expected, part 3: each tap opens the browser, which shows its own offline page. The game shows no message and no error, and switching back shows the screen as left.
@@ -1486,7 +1567,7 @@ These run on a Galaxy Z Fold5, or in the editor with the window set to each size
 
 **AT-79 The Settings row and its default** (App, Core)
 - Steps (App): fresh install. Open Settings from the main menu. Read the rows top to bottom. Turn Show candidates off, kill the app, launch it and open Settings again. Turn it on, kill, launch, open Settings.
-- Expected (App): the rows are Sound, Show candidates, Auto Cross, Skin, Reset stats, followed by the About button and then the small Buy me a coffee button (15.7). The row's name is "Show candidates", its switch is on, and the line under it reads exactly "Shows the candidate ring in empty cells. Off, every tap places a digit. Your marks stay." After each relaunch the switch is as it was set. No other setting changed.
+- Expected (App): the rows are Sound, Show candidates, Light candidates, Auto Cross, Skin, Reset stats, followed by the About button and then the small Buy me a coffee button (15.7). The row's name is "Show candidates", its switch is on, and the line under it reads exactly "Shows the candidate ring in empty cells. Off, every tap places a digit. Your marks stay." After each relaunch the switch is as it was set. No other setting changed.
 - Steps (Core): save settings with Show candidates off and load them. Then load settings where Show candidates is missing, is the text "false", and is an empty list.
 - Expected (Core): off loads as off. Each damaged value loads as on, and the other settings load normally.
 
@@ -1515,3 +1596,539 @@ These run on a Galaxy Z Fold5, or in the editor with the window set to each size
 **AT-85 Lessons always show the ring** (App)
 - Steps: with a puzzle in progress, turn Show candidates off. Open lesson 2 (the candidate ring) from the Lessons screen and play it through. Leave and tap Continue.
 - Expected: in the lesson every empty cell shows its ring and the mode toggle shows. Crossing in Cross Out works and the lesson accepts Bart's example as AT-14 says. Back in the puzzle the rings are hidden, the toggle is hidden, and Settings still shows Show candidates off.
+
+### Version 1.1: scoreboard
+
+Unless a test says otherwise, these use the defaults of section 16 and a phone whose date is 2 Dec 2026. Core tests give the code a date instead of using the clock.
+
+**AT-90 Scoreboard entries and places** (Core)
+- Steps: with an empty scoreboard, add these completions in order, each with its final score from section 9: (1) Easy, 9:00 (540 s), 1 hint; (2) Hard, 22:30 (1350 s), 2 hints; (3) Medium, 15:00 (900 s), 1 hint; (4) Beginner, 7:00 (420 s), 5 hints; (5) Medium, 25:00 (1500 s), 0 hints. After each, note the place returned and the total score.
+- Expected: the scores are 210, 595, 420, 12 and 400. The places are 1, 1, 1, 1 and 2 (each is the first entry of its level, except the last, which is below the 420). The totals are 210, 805, 1225, 1237 and 1637. The overall top ten reads 595 (Hard), 420 (Medium), 400 (Medium), 210 (Easy), 12 (Beginner). The Medium list reads 420, 400. Each entry keeps its score, level, seconds, hints, date and daily flag.
+
+**AT-91 Order, ties and the limit of ten** (Core)
+- Steps, part 1: continue AT-90 with (6) Medium, 24:00 (1440 s), 0 hints, then (7) the same again: Medium, 24:00, 0 hints.
+- Expected, part 1: both have score 400 (over par, so no time bonus). Entry 6 gets place 2 (400 in 1440 s beats 400 in 1500 s) and entry 5 moves to place 3. Entry 7 gets place 3, below entry 6, because with an equal score and an equal time the older entry stays above, and above entry 5. The Medium list is 420, 400 (1440 s, entry 6), 400 (1440 s, entry 7), 400 (1500 s). The total is 2437.
+- Steps, part 2: fill the Beginner list with ten entries scoring from 100 down to 91, one point apart. Then add Beginner, 7:00, 5 hints (score 12). Then add Beginner, 0:01, 0 hints.
+- Expected, part 2: the first add returns 0 and the list is unchanged, but the total score goes up by 12. The second scores 100 plus a bonus of 99 (floor(100 times 479 / 480)), which is 199, gets place 1, and the entry that was tenth (91) falls off the list. The total still includes the 91.
+- Steps, part 3: add entries so that more than ten overall are in the five lists, with some equal scores.
+- Expected, part 3: the overall list has exactly ten entries, ordered by the same rule.
+
+**AT-92 Nothing is recorded for an abandoned puzzle or a lesson** (App)
+- Steps: note the Top 10 and the total score. Start a Medium puzzle, play a little, then New puzzle, Easy, Start new. Finish a lesson. Then complete the Easy puzzle.
+- Expected: after the abandon and the lesson, the Top 10 and the total score are unchanged. After the Easy completion there is exactly one new entry, and the total went up by its score.
+
+**AT-93 The Top 10 tab** (App)
+- Steps: on a fresh install, open Scores. Look at the Top 10 tab. Then complete a Beginner puzzle with one hint, and an Easy puzzle with none. Open Scores again and step through the levels with the arrows. Check the rows against the completion screens. Complete a daily puzzle and look again.
+- Expected: the fresh tab shows the stepper on "All levels", the text "No scores yet. Solve a puzzle to get on the board." and "Total score" with 0. After the two completions, All levels lists both, the higher score first, and the total is their sum. Each row shows its place, its score, and a second line with the level, the time as m:ss, "1 hint" or "0 hints", and the date as "2 Dec 2026". The left arrow is off on All levels and the right arrow is off on Expert. Beginner shows one row, Medium shows the empty text, and the total line is the same in every view. The daily puzzle's row carries the tag "Daily". The tab opens on All levels every time.
+
+**AT-94 The scoreboard persists, and a damaged file** (Core, App)
+- Steps (App): after AT-93, kill the app and reopen it, and look at the Top 10. Then replace the saved scoreboard with unreadable data, and with readable data holding an entry with score 99999 for a Beginner puzzle, a level 9, and a date "2026-13-45", and start the game each time.
+- Expected (App): after the reopen the rows and the total score are as before. Unreadable data gives an empty board with total 0. In the second file the three impossible entries are dropped, the valid ones are kept, and a total below the sum of the kept entries is raised to it. The game does not crash, and the stats, trophies and daily log load normally.
+- Steps (Core): load a scoreboard file with twelve valid Easy entries in the wrong order.
+- Expected (Core): the list holds the ten best, in order.
+
+**AT-95 Reset stats and the scoreboard** (App)
+- Steps: have stats, Top 10 entries, an earned trophy, a solved daily date with a streak and one finished lesson. Open Settings, Reset stats, and read the dialog. Tap Cancel. Then Reset stats again and tap Reset. Look at Scores, the Daily screen and Lessons. Complete a puzzle.
+- Expected: the dialog reads "Reset all stats and scores? This cannot be undone." with Cancel and Reset. Cancel changes nothing. After Reset the stats are cleared as AT-55 says, the Top 10 is empty and the total is 0, but the trophies are all still earned, the Daily screen shows the same solved dates and the same streaks, and the lesson is still finished. The next completion gets place 1, its level's first completion shows no New best label, and a trophy that was already earned is not announced again.
+
+### Version 1.1: daily puzzles
+
+**AT-96 The same puzzles for a date** (Core)
+- Steps: for the dates 2026-01-01, 2026-12-02 and 2027-03-15 and each level, ask for the puzzle id twice. Build the puzzle from each id on a second run of the program. Compare with the fixed copy of the ids in tests/puzzles. Check that each puzzle has exactly one solution and grades at its level (AT-49).
+- Expected: the same date and level always give the same id and the same givens, on every run. The five levels of a date give five different puzzles, and two different dates give different ones. The Expert id always comes from the bank (seed 1 to the bank size). The ids match the fixed copy. Every puzzle passes AT-49. An invalid date or level gives no puzzle.
+
+**AT-97 Playable dates** (Core)
+- Steps: with today 2026-12-02, ask whether these are playable: 2025-12-31, 2026-01-01, 2026-06-15, 2026-12-02, 2026-12-03, 2027-01-01, "2026-02-30", "2026-1-5", "" and the number 20260101. Repeat with today "".
+- Expected: only 2026-01-01, 2026-06-15 and 2026-12-02 are playable. With today "" nothing is.
+
+**AT-98 The streak examples** (Core)
+- Steps: with an empty daily log, run example S-1 of 18.4: record a solve on each of 2026-11-28, 2026-11-29, 2026-11-30 and 2026-12-01, each with today equal to that date. Ask for the streaks with today 2026-12-02. Record a solve on 2026-12-02 with today 2026-12-02, then a second level on the same date.
+- Expected: before today's solve the current streak is 4 and the best is 4. After the first solve of 12-02 the call returns true, the current streak is 5 and the best is 5. The second level returns false and changes no streak.
+- Steps, part 2 (a skipped day): with an empty log, record on-time solves on 11-24, 11-25, 11-26, 11-27, then 11-29, 11-30 and 12-01 (each with today equal to its date). Ask with today 12-02. Record 12-02 on time.
+- Expected, part 2: with today 12-02 the current streak is 3 and the best is 4. After 12-02 the current streak is 4 and the best is 4. With the 12-02 solve left out and today 12-03, the current streak is 0 and the best is 4.
+- Steps, part 3 (an old day played late): in the part 2 log without 12-02, record a solve for 11-28 with today 2026-12-02.
+- Expected, part 3: the call returns true (the first solve of that date). 11-28 is done and not on time. With today 12-02 the current streak is still 3 and the best is still 4, because 11-28 does not join the runs. Then record 12-02 on time: the current streak is 4, the best 4.
+
+**AT-99 Done dates and the best result** (Core)
+- Steps: record 2026-12-02 level Hard with score 595 and 1350 s, today 2026-12-02. Record the same date and level with score 933 and 1200 s. Record it again with score 500 and 900 s. Record it with score 933 and 1100 s. Record Easy for the same date.
+- Expected: the date is done after the first. The best for Hard becomes 933 and 1200 s, stays after the 500, then becomes 933 and 1100 s (the same score, the shorter time). The Easy record returns false (the date's first solve was the Hard one), levels_done is 2, and is_level_done is true for Hard and Easy only.
+
+**AT-100 The Daily screen** (App)
+- Steps: with today 2 Dec 2026 and no daily solved, open Daily from the main menu. Look at everything, then tap the arrows through every month. Select 1 Dec, then 2 Dec, then tap 3 Dec. Solve the Beginner daily of 2 Dec. Come back to the Daily screen.
+- Expected: the title is "Daily puzzles". The streak card shows "Streak" and "Best streak", both "0 days". The calendar shows "December 2026", weeks start on Monday, the 1st is under Tue, today is marked and selected, and the day card's heading is "Today" over five rows Beginner to Expert, each reading "Not solved yet". The left arrow is off in January 2026 and the right arrow is off in December 2026; January 2026 starts under Thu. Selecting 1 Dec makes the heading "1 Dec 2026". Tapping 3 Dec, and every later day, does nothing: it cannot be selected and nothing starts. After the solve, 2 Dec shows its done mark, the Beginner row reads "Solved: " followed by the points and the time as the completion screen showed them (for example "Solved: 156 points, 3:30"), the streak card shows "1 day" for both, and the other four rows still read "Not solved yet".
+
+**AT-101 Starting a daily puzzle** (App)
+- Steps, part 1: with no puzzle in progress, tap the Hard row of today. Note the level sticker and the stats. Then, with that puzzle in progress, tap Pause, Menu, Daily, and tap the Hard row of today again.
+- Expected, part 1: the puzzle starts after the making a puzzle card, at 0:00, and its level's Started goes up by 1. The sticker reads "Daily Hard". The second tap resumes the same puzzle exactly as Continue does (the same cells, marks, time), with no dialog and Started unchanged, and the row read "In progress" before it was tapped.
+- Steps, part 2: with the daily Hard puzzle in progress, tap the Easy row of today. Read the dialog. Tap Keep playing, then Back. Do it again and tap Start new.
+- Expected, part 2: the dialog reads exactly "You have a Hard puzzle in progress. Start the Easy daily puzzle for 2 Dec 2026? The current one will count as started, not completed." with Keep playing and Start new. Keep playing returns to the Hard puzzle, unchanged. Back or a tap outside does the same. Start new abandons the Hard puzzle (its Started stays counted, nothing else changes) and starts the daily Easy puzzle.
+- Steps, part 3: with the daily Easy puzzle in progress, go to New puzzle and choose Medium, and read the dialog.
+- Expected, part 3: the dialog is the old one of 15.2, naming Easy and Medium.
+- Steps, part 4: tap a daily row, and while the making a puzzle card shows, tap another row several times.
+- Expected, part 4: only one puzzle starts and its level's Started goes up by exactly 1.
+
+**AT-102 A daily puzzle is an ordinary puzzle** (App)
+- Steps: start an ordinary Medium puzzle from New puzzle, so the last level started is Medium. Start the Hard daily of 2 Dec from the Daily screen and tap Start new on the dialog. Buy one hint and note the cost and the score. Tap Pause, Menu, and look at the Top 10 and Stats. Then abandon the daily: Pause, Menu, New puzzle, Easy, Start new. Then tap Pause, Menu, Back and PLAY.
+- Expected: the hint costs 140, as any Hard hint, and the score goes from 700 to 560. The sticker reads "Daily Hard" on the play screen and in the pause menu. Hard Started went up by 1 when the daily's board appeared, and the abandon added no Completed and no Top 10 entry. The daily did not change the last level started: after only the Medium puzzle and the daily, PLAY (with nothing in progress) would start Medium. In this run the Easy puzzle started from New puzzle becomes the last level, so the final PLAY resumes that Easy puzzle.
+
+**AT-103 Completing a daily puzzle** (App)
+- Steps: on 2 Dec 2026, with no daily solved yet, solve the Beginner daily of 2 Dec in 3:30 with no hint (score 156). Read the completion screen. Then solve the Easy daily of 2 Dec. Then solve the Beginner daily of 1 Dec (not solved before). Look at the Daily screen, Top 10 and Stats after each.
+- Expected: Beginner and Easy Completed go up by 1 each, and both results are on the Top 10 with the tag "Daily". The first completion screen shows "Daily puzzle" with "2 Dec 2026" and "Daily streak" with "1 day", plus the trophy stickers of AT-109. The Easy one shows "Daily streak" "1 day" (a second level the same day does not add a day). The 1 Dec solve shows "Daily puzzle" "1 Dec 2026" and "Daily streak" "1 day" (1 Dec is done but not on time, so today still counts alone). On the Daily screen 1 Dec shows its done mark, and the streak card still shows "1 day" and "1 day".
+- Play again on a daily completion screen starts an ordinary puzzle of the same level and sets the last level started.
+
+**AT-104 Playing a solved daily again** (Core, App)
+- Steps (Core): record the Hard daily of 2026-12-02 with 595 points in 1350 s. Then record 933 points in 1200 s, then 500 points in 900 s. Compute the second result from section 9: Hard, 20:00, no hints.
+- Expected (Core): the second result is 700 plus floor(700 times 600 / 1800) = 233, which is 933. The kept best goes 595, then 933, and stays 933 after the 500.
+- Steps (App): solve the Hard daily of 2 Dec. Start the same Hard row again from the Daily screen and solve it more slowly with more hints. Look at the Top 10, Stats, the Daily screen and the completion screen. Do it once more straight after, without finishing any other puzzle between them.
+- Expected (App): each replay starts a fresh puzzle on the same board (no marks from the first), counts in Started and Completed, and has its own entry on the Top 10 with the tag "Daily". The Hard row keeps the better result: "Solved: " the better score and its time. The streak and the date's done mark do not change. Each replay shows a place if it earned one, and a replay straight after another counts too: Completed went up by 1 for every one of the three solves.
+
+**AT-105 A daily puzzle in progress survives a restart, and midnight** (App)
+- Steps: on a fresh install on 2 Dec 2026, start the Medium daily of 2 Dec, play to 2:00 and kill the app. Launch and tap PLAY. Then change the phone's date to 3 Dec 2026 and finish the puzzle. Read the completion screen and the Daily screen. Then solve the Beginner daily of 3 Dec.
+- Expected: PLAY resumes the daily at 2:00. The completion screen shows "Daily puzzle" "2 Dec 2026" and no "Daily streak" line (the streak is 0). 2 Dec is done, but because the first solve was made on 3 Dec it is not on time, so the streak card shows "0 days" and "0 days". 3 Dec is not done and its rows read "Not solved yet". The Beginner daily of 3 Dec completes with "Daily puzzle" "3 Dec 2026" and "Daily streak" "1 day", and the streak card shows "1 day" and "1 day".
+
+**AT-106 When the phone's date changes** (App)
+- Steps: with a phone date of 2 Dec 2026 and the dailies of 1 Dec and 2 Dec each solved on their own date (a streak of 2), set the phone's date to 5 Dec 2026. Open Daily. Set it back to 2 Dec, open Daily. Set it to 15 Mar 2025, open Daily and tap the rows. Set it to 2 Dec 2026 again.
+- Expected: on 5 Dec the dates 3, 4 and 5 are open, 5 Dec is today, and the streak card shows "0 days" for Streak (3 and 4 Dec were missed) and "2 days" for Best streak. Back on 2 Dec the days after the 2nd cannot be selected, and nothing that was solved is lost. On 15 Mar 2025 the Daily screen shows "The phone's date looks wrong. Daily puzzles need a date from 1 Jan 2026 or later.", no row can start a puzzle, and the rest of the game works. After setting 2 Dec 2026 again everything shows as it did. Nothing crashes at any step.
+
+### Version 1.1: trophies
+
+**AT-107 The twenty trophies** (Core)
+- Steps: read every trophy's id, title and description.
+- Expected: there are exactly twenty, in the order and with the titles and descriptions of the table in 19.1. Every description is a single sentence of at most about 60 characters, with no em dash and no double hyphen. An unknown id has no title.
+
+**AT-108 When each trophy is earned** (Core)
+- Steps: run each case with a fresh trophy case and the stats as they stand after the completion.
+  1. The first puzzle ever: Beginner, 3:30 (210 s), no hint, score 156.
+  2. An Expert puzzle, 40:00 (2400 s), no hint, score 1111.
+  3. A Beginner puzzle in exactly 4:00 (240 s), then in 4:01 (241 s).
+  4. A Hard puzzle in exactly 15:00 (900 s), then 15:01.
+  5. Scores of 999 and 1000. 
+  6. Tenth, fiftieth and hundredth puzzles solved in all.
+  7. A puzzle at each of the five levels.
+  8. A daily date done; best streaks of 2, 3, 7 and 30; the 31 days of one month done, one of them late.
+  9. All five lessons finished.
+- Expected: 1 earns First solve, Beginner, On my own and Speedy (210 is under half of 480), in that order. 2 earns First solve, Expert, On my own, Sharp mind and Four digits (the score is 1000 or more), in that order, and no Speedy (2400 s is over half of 2700). 3: 240 s earns Speedy and 241 s does not. 4: 900 s earns Speedy and 901 s does not. 5: 999 does not earn Four digits and 1000 does. 6: Ten down, Fifty club and Century at 10, 50 and 100 solved. 7: Full set when the fifth level is solved. 8: Daily player after the first done date, Three in a row, Full week and Thirty days at the best streak of 3, 7 and 30 (and the best streak counts, so a trophy stays earned after the streak breaks), and Whole month when the last day of the month is done, a late solve included. 9: Graduate when the fifth lesson is finished. A puzzle that used a hint never earns On my own or Sharp mind.
+
+**AT-109 Earned once, kept, and announced** (App)
+- Steps: on a fresh install, complete a Beginner puzzle in under 4:00 with no hint. Read the completion screen. Complete a second puzzle in the same way. Open Scores, Trophies. Tap one earned and one locked trophy. Kill the app and reopen. Reset stats. Complete another puzzle.
+- Expected: the first completion screen shows one sticker per new trophy, in trophy order, each reading "New trophy: " and the title: "New trophy: First solve", "New trophy: Beginner", "New trophy: On my own", "New trophy: Speedy". The second shows no trophy sticker, because First solve, Beginner, On my own and Speedy are earned already. The Trophies tab shows the earned ones in color with their titles and the others in the locked look. Tapping a trophy shows its description under the grid, and for an earned one also "Earned " and the date, as "Earned 2 Dec 2026". With nothing tapped the line reads "Tap a trophy to see how to earn it." After the reopen and after Reset stats the earned trophies are still earned. After the reset the next completion announces no trophy that was earned before.
+
+**AT-110 Graduate** (App)
+- Steps: finish lessons 1 to 4, check Trophies, finish lesson 5, check Trophies. Reset stats.
+- Expected: Graduate is locked after four lessons and earned after the fifth, with no message at that moment. It is still earned after Reset stats. Finishing a lesson again earns and announces nothing.
+
+### Version 1.1: pad counts, flash and sounds
+
+**AT-111 Pad counts** (Core, App)
+- Steps (Core): on an empty board, then with the digit 5 in four cells, then in ten cells (clashes allowed), ask for the digit counts.
+- Expected (Core): 9 on the empty board for every digit, 5 with four 5s (9 minus 4), and 0 (never negative) with ten.
+- Steps (App): in a puzzle where a digit d is among the givens k times, read d's key. Place d in an empty cell where it clashes with a given. Erase it. Place it again and tap Undo. Place d in cells until the key reads 0, and then tap d once more on another empty cell. Turn Show candidates off and look. Open a lesson. Start a puzzle again.
+- Expected (App): the key reads 9 minus k, goes down by 1 for each placed d (the clash included, because the game never checks the answer), goes back up by 1 for the erase and for the undo, and reads 0 and never below. At 0 the key looks done and still places d in Place mode and crosses it in Cross Out mode. With Show candidates off the counts still show. No lesson shows any number on its keys. Every key's touch area is at least 48 by 48 dp and nothing overlaps at 320 by 568 dp.
+
+**AT-112 Group flash** (Core)
+- Steps: on a board with row 1 holding 5 3 4 6 7 8 9 1 in columns 1 to 8 and r1c9 empty, place 2 in r1c9. Then replace it with 4. Then erase it. Then place 2 again, and undo. Then build a board where one placement completes a row and a box at once, and place it. Then build a row with nine cells filled and one repeated digit, and place its last cell. Then place the last digit of a full valid board.
+- Expected: the first placement completes row 1: the result lists that group, and no other. The replace, the erase and the undo list no group. The second placement of 2 lists it again. The double placement lists both the row and the box. The filled row with a repeat lists nothing. The last placement of the board lists its groups and completes the puzzle. Groups already complete when the puzzle starts list nothing. The same holds for a lesson session.
+
+**AT-113 The flash does not read the solution** (Core)
+- Steps: take a puzzle whose solution has r1c8 = 2 and r1c9 = 1, and fill r1c8 with 1 and r1c9 with 2 in a row whose other cells are filled with different digits, so the row holds nine different digits.
+- Expected: the row is listed as completed even though two digits differ from the solution. No part of the flash rule reads the solution: running the rule on a copy of the puzzle with another solution gives the same answer.
+
+**AT-114 Flash and chime in the game** (App)
+- Steps: in a puzzle place the last missing digit of a row. Then the last missing digit that completes a column and a box together. Then place a digit that fills a row but repeats a digit. Then erase and undo. Do it with Sound on and Sound off.
+- Expected: the first two flash every cell of the completed groups, after the placed digit's own effect, and each plays the click and then one chime (the column and box together make one chime). The row with a repeat flashes nothing and plays only the click. Erase and undo flash nothing and play nothing. With Sound off the flash still shows and no sound plays. The flash never hides a digit, a conflict mark or a selection for longer than its short run.
+
+**AT-115 Sounds and confetti** (App)
+- Steps: complete a puzzle with Sound on. Then complete another with Sound off. Note when the sound plays and when the confetti shows. Return to the completion screen after Buy me a coffee. Turn the window shape from stacked to side by side on the completion screen.
+- Expected: with Sound on the last placement plays the click and then the win fanfare, and not the group chime. The completion screen opens with confetti once, which ends by itself, never blocks a tap and does not change any text or button. With Sound off nothing plays, and the confetti still shows. Coming back from the browser, or changing the window shape, shows the completion screen without a second burst. A lesson never plays the fanfare or throws confetti.
+
+### Version 1.1: screens and text
+
+**AT-116 The main menu for 1.1** (App)
+- Steps: open the main menu with a puzzle in progress and with none. Read it at 320 by 568 dp and in the 690 by 400 dp window of AT-70. Tap each button.
+- Expected: Continue (only with a puzzle in progress) is full width, then New puzzle and Daily as a row of two, Lessons and Scores as a row of two, Settings and About as a row of two, then the small Buy me a coffee. The button names are exactly "Continue", "New puzzle", "Daily", "Lessons", "Scores", "Settings", "About" and "Buy me a coffee". There is no Stats button. Daily opens the Daily screen and Scores opens the Scores screen on its Top 10 tab. Back on either returns to the main menu. Nothing is cut off and each button's touch area is at least 48 by 48 dp.
+
+**AT-117 The Scores screen** (App)
+- Steps: open Scores. Tap each tab. Check the Stats tab against AT-53 and AT-55. Open Trophies. Look at all three tabs at 320 by 568 dp.
+- Expected: the title is "Scores", with the tabs "Top 10", "Stats" and "Trophies" in that order, and the screen opens on Top 10. The Stats tab shows exactly the stats of 13.1, with "-" where there is no result. The Trophies tab shows twenty badges in four rows of five, each with its title. Everything fits or scrolls and nothing overlaps.
+
+**AT-118 The completion screen for 1.1** (App)
+- Steps: complete (1) an ordinary Hard puzzle that makes the Top 10 as place 3, (2) a puzzle that does not make it, (3) a daily puzzle on its own date with a streak of 4, (4) a puzzle that earns two trophies. Read each screen at 320 by 568 dp.
+- Expected: (1) shows "Top 10 place" with "3 in Hard" after the New best lines. (2) shows no Top 10 place line. (3) shows "Daily puzzle" with the date (for example "2 Dec 2026") and "Daily streak" with "4 days". (4) shows two stickers, "New trophy: " and each title. The order is the receipt, the Top 10 place, the daily lines, the stickers, then Play again, Menu and Buy me a coffee. The buttons never move and the receipt scrolls when it does not fit.
+
+**AT-119 The level sticker of a daily puzzle** (App)
+- Steps: start an ordinary Expert puzzle and look at the sticker, then start the Expert daily and look at the play screen and the pause menu at 320 by 568 dp.
+- Expected: the ordinary puzzle's sticker reads "Expert", the daily's reads "Daily Expert", on both screens. It fits in its place and does not touch the coffee cup.
+
+**AT-120 Settings for 1.1** (App)
+- Steps: open Settings. Read the rows. Open the skin picker. Pick each skin and look at the board, the pad, the menus and the completion screen.
+- Expected: the rows are Sound, Show candidates, Light candidates, Auto Cross, Skin, Reset stats, About, Buy me a coffee. The picker offers Light, Dark, Mint, Grape and Ocean, with Light selected on a fresh install. Each skin changes only colors: the layout, the rules and every text are the same. Every skin keeps the board readable at 360 dp wide. Choosing a skin takes effect at once.
+
+**AT-121 The new texts, word for word** (App)
+- Steps: find every text in 21.7 on its screen and compare it with the table.
+- Expected: each appears exactly as written, in the stated place, with "1 day" and "1 hint" and "1 point" in the singular and "0 days", "2 hints" in the plural. None contains an em dash or a double hyphen.
+
+**AT-122 Info for 1.1** (App)
+- Steps: open INFO and read the whole screen. Compare the new headings with 15.5 and the new rules.
+- Expected: the headings Counts, flash and sounds, Daily puzzles, and Scores and trophies show in the order of 15.5, with the text word for word. The text under The candidate ring mentions Light candidates, and the Settings list has Light candidates, five skins and the new Reset stats text. Every fact matches the sections named: the Top 10 order, the streak rule, that Reset stats keeps trophies, daily puzzles and lessons, and that counts read only the board.
+
+### Version 1.1: Light candidates
+
+**AT-123 The Light candidates row and its default** (App, Core)
+- Steps (App): fresh install. Open Settings and read the row. Turn it on, kill the app, launch and open Settings. Turn it off, kill, launch, open Settings.
+- Expected (App): the row is third, after Show candidates, and named "Light candidates". Its switch is off at first, and the line under it reads exactly "Draws the candidate ring in light grey, so the big digits stand out. Your marks stay." After each relaunch the switch is as set. No other setting changed.
+- Steps (Core): save settings with it on and load them. Then load settings where it is missing, is the text "true" and is an empty list.
+- Expected (Core): on loads as on. Each damaged value loads as off, and the other settings load normally.
+
+**AT-124 What Light candidates draws** (App)
+- Steps: Position B (4.4) or a real puzzle with Auto Cross on. In E cross 2, 3 and 4 by hand, restore one Auto Cross candidate by hand, and place a digit d in G. Take a screenshot with the switch off. Turn it on from the pause menu's Settings and Resume. Take a second screenshot. Select G and check the highlights and a conflict (place a digit that clashes with a given).
+- Expected: in the second screenshot every open candidate, every crossed candidate and its X or slash is light grey, and nothing else changed: the givens, the placed digits, the selection and highlights, and the conflict marks look as in the first. The four candidate states can still be told apart by shape, not by grey alone. The ring is still readable at 360 dp wide, and a crossed digit is still readable under its mark.
+
+**AT-125 Light candidates changes only the drawing** (App, Core)
+- Steps: with a hint on screen that crosses candidates (as AT-84 finds one), turn Light candidates on and off from the pause menu. Do it with Show candidates off too. Open a lesson that shows the ring. Check the score, the timer, Undo and the stats around each change.
+- Expected: the hint's candidates to cross keep their full hint look and are easy to tell from the light ring. The switch costs nothing, adds no undo step, closes nothing and changes no mark, no score and no stat. With Show candidates off the switch can still be turned, and the ring comes back light when Show candidates is turned on. The lesson draws the ring at full strength, and after leaving it the puzzle's ring is light again. A saved puzzle comes back with the ring light after a restart.
+
+## 17. Scoreboard
+
+Version 1.1. The Development Manager's choice under Bart's go ahead of 2026-12-02 ("a scoreboard where we calculate a score based on solve time and difficulty"), for Bart to review.
+
+The score formula of section 9 does not change. The final score F already comes from the level's points (the difficulty) and the time bonus (the solve time), less the hints. The scoreboard only records F. It adds no new way to score.
+
+### 17.1 What is recorded
+
+Decision: every completed puzzle that counts for stats goes on the scoreboard, at the moment it is completed. A puzzle that is abandoned never does, and neither does a lesson.
+- Reason: the scoreboard and the Completed stat must always agree, and an abandoned puzzle has no final score (9.2). A puzzle whose completion the game counted once is recorded once, even if the app was killed in the middle of completing it.
+- Example: a Hard puzzle is completed in 22:30 with 2 hints: it adds one entry with score 595. A Medium puzzle that is abandoned adds nothing.
+
+Each entry keeps:
+- the final score F (section 9);
+- the level;
+- the final time in whole seconds;
+- the number of hints bought;
+- the date it was completed, from the phone's date, or none when the phone gives no readable date;
+- whether it was a daily puzzle (18).
+
+An entry carries no name. The scoreboard is the player's own list on this phone.
+
+### 17.2 Order, and ten per level
+
+Decision: the order is higher score first. When scores are equal, the shorter time first. When the score and the time are both equal, the older entry stays above the newer one.
+- Reason: score is the goal. Time is the natural tie breaker, since the score already rewards speed. A newer entry that only equals an old one has not beaten it, as with the New best labels (12.1).
+- Example: two Medium entries both score 400, one in 24:00 and one in 25:00. The 24:00 one is above. A third with 400 in 24:00 goes below the first 24:00 entry and above the 25:00 one.
+
+Decision: each of the five levels keeps its ten best entries, and there is also an overall list of the ten best entries of any level, in the same order.
+- Reason: a level list lets a Beginner player see progress that Expert scores would bury. The overall list shows the best of all.
+- The overall list is made from the five level lists. An entry that does not make its level's ten cannot be in the overall ten either, because ten entries of its own level are already above it.
+- An entry that falls off its level's list stays out for good. Entries are never brought back.
+
+### 17.3 Total score
+
+Decision: the game also keeps a total score: the sum of the final scores of every puzzle recorded since the last Reset stats, including entries that have fallen off the lists.
+- Reason: it gives a number that only grows with play, so every puzzle matters, even one that did not make the ten.
+- Example: with the five entries of the first example below, the total is 1637.
+
+### 17.4 Place
+
+Decision: "place" on the completion screen is the place of the new entry in its own level's list, from 1 (the top) to 10, counted after the entry is added and ties are settled by the rule of 17.2. It is not the place on the overall list. When the entry does not make its level's ten, there is no place and the completion screen shows no Top 10 line.
+- Reason: the level is already on the receipt, so "3 in Hard" says exactly which list.
+- Example: a Hard puzzle scoring 595 when the Hard list holds 700, 640 and 410 gets place 3: the list is then 700, 640, 595, 410.
+
+### 17.5 Worked examples
+
+Scores come from section 9. Start with an empty scoreboard and complete these in order:
+
+| # | Puzzle | Hints | Final score (S + T) | Place in its level | Total after |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Easy, 9:00 (540 s) | 1 | 160 + 50 = 210 | 1 | 210 |
+| 2 | Hard, 22:30 (1350 s) | 2 | 420 + 175 = 595 | 1 | 805 |
+| 3 | Medium, 15:00 (900 s) | 1 | 320 + 100 = 420 | 1 | 1225 |
+| 4 | Beginner, 7:00 (420 s) | 5 | 0 + 12 = 12 | 1 | 1237 |
+| 5 | Medium, 25:00 (1500 s) | 0 | 400 + 0 = 400 | 2 | 1637 |
+
+The overall Top 10 now reads 595 (Hard), 420 (Medium), 400 (Medium), 210 (Easy), 12 (Beginner). The Medium list reads 420, 400.
+
+Ties. Then complete a Medium puzzle in 24:00 (1440 s) with no hints: it is over par, so its score is 400, equal to entry 5. Its time is shorter, so it takes place 2 and entry 5 moves to place 3. The total is 2037. Complete a second Medium puzzle in 24:00 with no hints: the same score and the same time as the last one, so it goes below it: place 3, and entry 5 (1500 s) is now place 4. The total is 2437.
+
+Not making it. Suppose the Beginner list holds ten entries scoring 100 down to 91. A Beginner puzzle that scores 12 (as entry 4) does not make the list: no Top 10 line shows, but the total grows by 12. A Beginner puzzle in 0:01 with no hints scores 100 plus floor(100 times 479 / 480) = 99, which is 199, takes place 1, and the entry scoring 91 falls off the list. The total keeps its 91.
+
+### 17.6 Reset stats, privacy
+
+- Reset stats clears the lists and the total (13.2). The next completion at each level starts a new list: place 1, and a total equal to that score.
+- Nothing leaves the device. There is no network code, no account, no name and no online board. The scoreboard is saved on the phone only (14).
+
+## 18. Daily puzzles
+
+Version 1.1. The Development Manager's choice under Bart's go ahead of 2026-12-02, for Bart to review.
+
+### 18.1 What a daily puzzle is
+
+Decision: every date has five daily puzzles, one for each level. They come from the date alone, so every phone gets the same five puzzles on the same date, now and in every later version, with no network and nothing to download. Expert's daily puzzle comes from the Expert bank, like every Expert puzzle.
+- Reason: a shared daily puzzle gives players something to compare and a reason to come back, with nothing online.
+- Example: on 2 Dec 2026 two players who pick the Hard daily get the same givens. On 3 Dec both get a different Hard puzzle. Each of the five levels of one date is a different puzzle.
+
+### 18.2 Which dates can be played
+
+Decision: any date from 1 January 2026 to today, using the phone's date. Never a future date.
+- Reason: the past is a free archive that cannot be farmed ahead of time, and the future is closed so a date is never played before it exists for everyone.
+- Example: on 2 Dec 2026, 1 Jan 2026 to 2 Dec 2026 can be played. 3 Dec 2026 cannot. A date before 1 Jan 2026 cannot.
+
+### 18.3 A date is done
+
+Decision: a date is done when at least one of its five puzzles is solved. Each level of a date is also marked solved or not, with its best result.
+- Reason: one solve is a day's play. Asking for all five would end every streak.
+- Example: the player solves only the Easy daily of 2 Dec 2026. The date is done. Its Beginner, Medium, Hard and Expert rows still read "Not solved yet".
+
+### 18.4 The streak
+
+Decision: a date counts for the streak only when it is done and its first solve happened on that very date, by the phone's date at that moment. Call it an on time day. A date solved on a later day is done, but it is not on time.
+- Reason: a streak is about coming back every day. If a missed day could be mended later, the streak would mean nothing.
+- The current streak is the number of on time days in a row, counted back from today when today is an on time day. Otherwise it is counted back from yesterday. A day that is not on time ends the run. So the streak does not break at midnight: it breaks when a whole day goes by with no solve.
+- The best streak is the longest run of on time days ever recorded. A streak that breaks never lowers it.
+- Playing an old date later marks it done on the calendar. It does not make that date on time, so it never mends a streak.
+- Solving a second level of a date that is already done changes no streak.
+
+Examples:
+- S-1, an unbroken streak. On time solves on 28, 29 and 30 Nov and 1 Dec 2026. On 2 Dec the player has not played yet: the current streak is 4 days and the best is 4 days. After solving any daily of 2 Dec the current streak is 5 days and the best is 5 days. Solving the other four levels of 2 Dec changes nothing.
+- S-2, a skipped day. On time solves on 24, 25, 26 and 27 Nov, none on 28 Nov, then on time solves on 29 and 30 Nov and 1 Dec. On 2 Dec before playing: the current streak is 3 days (29 Nov to 1 Dec) and the best is 4 days (24 to 27 Nov). After solving 2 Dec: the current streak is 4 days and the best stays 4. If the player skips 2 Dec and opens the game on 3 Dec, the current streak is 0 days, because 2 Dec was not an on time day. The best is still 4.
+- S-3, an old day played late. Starting from S-2 on 2 Dec, before playing today, the player solves the Easy daily of 28 Nov, the skipped day. 28 Nov is now done and shows its mark on the calendar, but it is not on time. The current streak is still 3 days and the best is still 4. The runs on both sides of 28 Nov are not joined. Then the player solves a daily of 2 Dec: the current streak is 4 days (29 Nov to 2 Dec) and the best is 4.
+- Streak trophies (19) look at the best streak, so Three in a row, Full week and Thirty days stay earned when a streak breaks.
+
+### 18.5 A daily puzzle is an ordinary puzzle
+
+Decision: in every way not listed in 18.1 to 18.4 and 18.6, a daily puzzle is exactly an ordinary puzzle. It plays the same, it is saved and resumed the same way, and it uses the same level points, par times and hint costs (section 9, 10).
+- One puzzle in progress at a time. Starting a daily while another puzzle is in progress asks first, with the dialog of 15.2, worded for a daily.
+- Its level's Started goes up when its board first appears, and Completed when it is completed (13.2). Abandoning it changes nothing, as for any puzzle.
+- Its completion adds a scoreboard entry, marked as daily (17).
+- Starting a daily does not change the last level started that PLAY uses (15.0). Play again on its completion screen starts an ordinary puzzle of the same level, and that puzzle does set the last level started.
+- PLAY and Continue resume a daily puzzle in progress, like any puzzle in progress.
+- The puzzle in progress remembers its date, and it is saved with it (14). After the app is closed, PLAY resumes it, and its completion still records for that date.
+- Reason: one set of rules is easier to learn and to test, and it keeps the scoreboard and the stats honest.
+- Example: the player has Medium as the last level started and starts the Hard daily. After abandoning it, PLAY starts a Medium puzzle.
+
+### 18.6 Solving a daily again
+
+Decision: a daily puzzle that was solved can be started again from the Daily screen. It is a fresh puzzle on the same board and counts like any puzzle: Started, Completed, the scoreboard, the trophies. The date and the level keep the better of the two results: the higher score, and with an equal score the shorter time. A worse result leaves the kept one alone. The date's done state and the streak do not change.
+- Reason: the player may want a better score on a puzzle they liked, and the board is the same, so a replay is a fair way to improve. The scoreboard lists every completed run, as for any puzzle, so a replay costs nothing and takes nothing away.
+- Example: the Hard daily of 2 Dec 2026 is solved in 22:30 with 2 hints, score 595. It is solved again with no hints in 20:00 (1200 s): points 700, bonus floor(700 times 600 / 1800) = 233, score 933. The Hard row now reads "Solved: 933 points, 20:00". A third run scores 500: the row still reads 933, and the Top 10 has all three runs, as three entries.
+
+### 18.7 The phone's date
+
+Decision: the game trusts the phone's date. It never checks the network, and nothing breaks when the date is odd.
+- Reason: a game with no network cannot know the real date. A rule that punished a wrong clock would also punish honest players, for example after a trip across time zones.
+- The date moves forward: new dates open. Dates that were skipped are missed days, and the streak follows the rule of 18.4.
+- The date moves back: dates after the new today cannot be selected, and their results stay stored. The current streak counts only up to today. A daily puzzle that is already in progress for a date after today may still be resumed and completed; it records for its own date, and that date is not on time.
+- The date is before 1 Jan 2026, or the phone gives no readable date: no date can be played, the Daily screen shows the message of 21.3, and every other part of the game works. Scoreboard entries made then have no date.
+- Midnight during a puzzle: a daily puzzle started before midnight and finished after it is solved for its own date, but its first solve did not happen on that date, so the date is not on time.
+- Example: a player with a streak of 3 sets the phone's date a week ahead and solves that day's daily. That day is on time, but the six days between were never solved, so nothing joins them to the old run. Setting the date back, the day in the future is ignored by the current streak and cannot be selected. Cheating the clock gains nothing a player could not get by playing one day at a time, and it spoils only the cheater's own list.
+
+## 19. Trophies
+
+Version 1.1. The Development Manager's choice under Bart's go ahead of 2026-12-02, for Bart to review.
+
+### 19.1 The twenty trophies
+
+The ids and the conditions are the contract's (ARCHITECTURE 17.4). Titles are the contract's. The description of each is one short sentence that says what the player must do. This is the order they show in, four rows of five.
+
+| Id | Title | Description | Earned when |
+| --- | --- | --- | --- |
+| first_solve | First solve | Solve your first puzzle. | One puzzle solved, any level |
+| solve_beginner | Beginner | Solve a Beginner puzzle. | A Beginner puzzle solved |
+| solve_easy | Easy | Solve an Easy puzzle. | An Easy puzzle solved |
+| solve_medium | Medium | Solve a Medium puzzle. | A Medium puzzle solved |
+| solve_hard | Hard | Solve a Hard puzzle. | A Hard puzzle solved |
+| solve_expert | Expert | Solve an Expert puzzle. | An Expert puzzle solved |
+| all_levels | Full set | Solve a puzzle at each of the five levels. | A puzzle solved at each of the five levels |
+| no_hints | On my own | Solve a puzzle without buying a hint. | The puzzle just solved used no hint |
+| expert_no_hints | Sharp mind | Solve an Expert puzzle without buying a hint. | The puzzle just solved is Expert and used no hint |
+| speedy | Speedy | Solve a puzzle in half its par time or less. | The puzzle just solved took half its level's par time or less |
+| high_score | Four digits | Finish a puzzle with a score of 1000 or more. | The puzzle just solved scored 1000 or more |
+| solved_10 | Ten down | Solve 10 puzzles. | 10 puzzles solved in all |
+| solved_50 | Fifty club | Solve 50 puzzles. | 50 puzzles solved in all |
+| solved_100 | Century | Solve 100 puzzles. | 100 puzzles solved in all |
+| daily_first | Daily player | Solve a daily puzzle. | One daily date done |
+| streak_3 | Three in a row | Reach a daily streak of 3 days. | Best streak of 3 or more |
+| streak_7 | Full week | Reach a daily streak of 7 days. | Best streak of 7 or more |
+| streak_30 | Thirty days | Reach a daily streak of 30 days. | Best streak of 30 or more |
+| full_month | Whole month | Solve a daily puzzle on every day of one month. | Every day of one calendar month done |
+| graduate | Graduate | Finish all five lessons. | Every lesson finished |
+
+Details:
+- Half the par time (section 9.1) means, for Speedy: Beginner 4:00, Easy 6:00, Medium 10:00, Hard 15:00, Expert 22:30. Exactly half counts. One second more does not.
+- Four digits looks at the final score F (section 9). It is out of reach for Beginner and Easy, which top out at 200 and 400 with no hints, and within reach for Hard (about 17:08 or faster with no hints, and then 1000 or more) and Expert.
+- Count trophies (Ten down, Fifty club, Century, Full set) read the stats (13). Daily puzzles count in them like any puzzle. Lessons never do.
+- Whole month: every day of one calendar month is done, on time or late. A month still running cannot be full before its last day.
+- Streak trophies read the best streak (18.4).
+
+### 19.2 Earned once, kept for good
+
+Decision: a trophy is earned once, with the date it was earned. After that it is kept for good. Nothing takes one away: not Reset stats, not abandoning a puzzle, not a broken streak.
+- Reason: a trophy is a memory of something the player did.
+- Example: the player earns Century after 100 puzzles, resets the stats and solves 3 puzzles. Century is still earned. Ten down is also still earned, and is not announced again when the count reaches 10 again.
+- Reset stats sets the counts to zero, so a count trophy that was not earned yet is earned only when the new count reaches its number. The daily log is kept, so the streak and month trophies keep counting.
+
+### 19.3 When they are checked
+
+Decision: trophies are checked at two moments: at the completion of a puzzle (12), after the stats, the scoreboard and the daily log have been updated, and after a lesson is finished (15.4).
+- Reason: nothing else can change a condition.
+- Every trophy whose condition holds and that is not yet earned is earned at that moment. Several can be earned at once. The trophies about the puzzle just solved (On my own, Sharp mind, Speedy, Four digits) can only be earned at that completion.
+- After a lesson: only Graduate can be earned. It is not announced on a lesson screen. The player finds it on the Trophies tab.
+- Decision: the completion screen announces each new trophy with a sticker, "New trophy: " and the title, one per trophy, in the order of the table, after the receipt lines (21.4).
+
+Examples:
+- The very first puzzle: Beginner, 3:30 (210 s), no hints: points 100, bonus floor(100 times 270 / 480) = 56, score 156. It earns First solve, Beginner, On my own and Speedy (210 is at most 240). The completion screen shows "New trophy: First solve", "New trophy: Beginner", "New trophy: On my own" and "New trophy: Speedy", in that order.
+- An Expert puzzle in 40:00 (2400 s) with no hints: points 1000, bonus floor(1000 times 300 / 2700) = 111, score 1111. It earns Expert, On my own, Sharp mind and Four digits, and First solve too if it is the player's first puzzle. It does not earn Speedy, since 2400 is over 1350.
+- A daily puzzle that is the first one of a date earns Daily player, in the same list.
+
+## 20. Pad counts, group flash and sounds
+
+Version 1.1. The Development Manager's choice under Bart's go ahead of 2026-12-02, for Bart to review.
+
+### 20.1 Counts on the pad
+
+Decision: on the play screen each digit key shows how many of that digit are still missing from the board: 9 minus the number of cells that hold the digit, givens and placed digits both, and never below 0.
+- Reason: it saves the player from counting, as Bart's candidate ring saves them from remembering. It is not a hint, because it reads only the board.
+- Wrong digits count too. The game never checks the answer (section 6), so a count cannot tell the player that a digit is wrong. A wrong 5 lowers the count for 5 as a right one does.
+- A key at 0 looks done, for example dimmed with a check, as the designer decides, and it still works. It places the digit in Place mode and crosses it in Cross Out mode.
+- Reason for "still works": the player may need to replace a wrong digit, and a locked key would trap them. Counts below 0 are never shown: with ten 5s on a clashing board, the key reads 0.
+- The counts update after every change of the board: place, replace, erase, undo.
+- The counts show on the play screen with the pad, whether Show candidates is on or off, whether Auto Cross is on or off and whatever the skin. No setting turns them off. They are not shown in lessons (15.4).
+- Example: a puzzle whose givens hold four 5s: the 5 key reads 5. The player places a 5: it reads 4. The 5 clashes with a given and shows the conflict mark, and the key still reads 4. Erase: 5 again.
+
+### 20.2 The group flash
+
+Decision: when a place or a replace leaves a row, a column or a box holding nine different digits, and that group did not before the action, every cell of that group flashes and the group chime plays (20.3).
+- "Nine different digits" means all nine cells are filled and no digit is repeated, so the group holds 1 to 9 once each.
+- The rule compares the group before the action with the group after it. A group that was already complete does not flash again. Erase, undo, crossing, restoring, Auto Cross, loading a saved puzzle and the start of a puzzle never flash.
+- A replace can only flash a group it completes. A replace inside a complete group breaks it, which flashes nothing.
+- One action can complete several groups at once: they all flash together, with one chime.
+- When the action finishes the puzzle, every cell celebrates and the win fanfare plays, instead of the group flash and the chime (12, 20.3).
+- It works in lessons too (15.4).
+- The flash is shown after the placed digit's own effect, runs briefly, and never hides a digit, a conflict mark or the selection for longer than that. The designer decides the look and the timing.
+- Reason: it rewards finishing a group with a small moment, and it never takes the player's attention away from the board.
+- Why it does not reveal the solution: the rule looks only at the board's own groups. It never reads the solution. A group with nine different digits has no clash inside itself, which the player could check by eye. It does not say the digits are right. A group can hold nine different digits that differ from the solution's, and the clash then shows up later, in another group.
+- Example: row 1 holds 5 3 4 6 7 8 9 1 in columns 1 to 8 and r1c9 is empty. The player places 2 in r1c9: the row holds 1 to 9 for the first time, so its nine cells flash and the chime plays. Replacing the 2 with 4 breaks the row and flashes nothing. Erasing it and placing 2 again flashes the row again, because it is not complete before the action. If the solution has 2 in r1c8 and 1 in r1c9, the row has the digits swapped, and it still flashes, because the game does not look at the solution.
+- Example, two groups: the last digit of column 9 is also the last digit of box 6. Placing it flashes both and plays one chime.
+
+### 20.3 Sounds
+
+Decision: the click rules of 3.4 do not change. Version 1.1 adds two sounds. Everything is made in code, no files.
+
+| Sound | When | Not when |
+| --- | --- | --- |
+| Click | As 3.4 | As 3.4 |
+| Group chime | A place or replace completes a group (20.2), unless it also finishes the puzzle. Two soft rising notes, after the click. Once, however many groups. | Erase, undo, crossing, restoring, Auto Cross, nothing happens, completing the puzzle |
+| Win fanfare | The placement that finishes the puzzle, with its click, in place of the group chime. A short rising run of notes that rings out. | Anything else. Lessons have no fanfare. |
+
+- With Sound off, none of them plays. The flash and the confetti still show, because they are not sound.
+- The group chime plays in lessons, as the flash does.
+- Reason: the sounds are small rewards, and the same Sound switch controls all of them, so a player never has to look for more settings.
+
+### 20.4 Confetti
+
+Decision: when the completion screen opens, confetti is thrown once. It is purely visual: it never covers a button or a text for tapping, it blocks no tap, it ends by itself in a few seconds, and it does nothing to the game. It shows with Sound off. It does not throw again when the player comes back from the browser or changes the window's shape.
+- Reason: finishing a puzzle deserves a moment. Once is a moment, and more would be noise.
+- Example: the player completes a puzzle: the fanfare plays at the last placement, and the completion screen opens with confetti falling. The player taps Buy me a coffee and comes back: the same screen shows, with no second burst.
+
+## 21. Screens and text for 1.1
+
+Version 1.1. The Development Manager's choices under Bart's go ahead of 2026-12-02, for Bart to review. The designer decides the look (DESIGN_SYSTEM section 11). Everything here is the order, the content and the exact words.
+
+### 21.1 The main menu
+
+Decision: the main menu reads Continue (only when a puzzle is in progress), full width; then New puzzle and Daily as a row of two; then Lessons and Scores as a row of two; then Settings and About as a row of two; then the small Buy me a coffee last.
+- Reason: Stats moved into Scores as a tab, so Scores takes its button. Daily goes next to New puzzle, because both start a puzzle.
+- Example: with a puzzle in progress at 360 by 800 dp the player sees Continue, then New puzzle | Daily, Lessons | Scores, Settings | About, and the coffee button.
+- Daily opens the Daily screen (21.3). Scores opens the Scores screen (21.2). Back on each returns to the main menu. Everything else in 15.1 stays.
+
+### 21.2 The Scores screen
+
+The title is "Scores". Under it three tabs: "Top 10", "Stats" and "Trophies". The screen always opens on Top 10, and the tab is not remembered. Any other way into the old stats screen opens the Stats tab. Back returns to where Scores was opened from.
+
+Top 10 tab:
+- A stepper: a left arrow, the current value and a right arrow. The values are "All levels", then "Beginner", "Easy", "Medium", "Hard", "Expert". It opens on "All levels". The arrows do not wrap: the left arrow is off on "All levels" and the right arrow is off on "Expert".
+- Under it the list, up to ten rows, best first (17.2). Each row has its place, its score and a second line with the level, the time as m:ss (or h:mm:ss), the hints as "0 hints", "1 hint", "2 hints" and so on, and the date as "2 Dec 2026". The date is left out when the entry has none. A daily puzzle's row also has the tag "Daily".
+- Example row: "1" and "595", and under it "Hard, 22:30, 2 hints, 2 Dec 2026".
+- Empty list, whether the whole list or one level's: "No scores yet. Solve a puzzle to get on the board."
+- Under the list a line "Total score" with the total (17.3). It shows in every view and reads 0 when there is nothing.
+
+Stats tab: exactly the stats of 13.1 as they were on the old stats screen, with "-" where there is no result. Nothing is added or removed.
+
+Trophies tab:
+- Twenty badges in four rows of five, in the order of 19.1, each with its title. An earned trophy is shown in color. A trophy not earned has the locked look. Its title and description are never secret.
+- Under the grid a detail line. With nothing tapped it reads "Tap a trophy to see how to earn it." Tapping a trophy shows its description. For an earned trophy it also shows "Earned " and its date, as "Earned 2 Dec 2026". An earned trophy without a date shows no date line.
+- Example: the player taps Speedy, which is earned on 2 Dec 2026: "Solve a puzzle in half its par time or less." and "Earned 2 Dec 2026".
+
+### 21.3 The Daily screen
+
+The title is "Daily puzzles". One scrolling column.
+
+- The streak card: two values, "Streak" (the current streak) and "Best streak". A value reads "0 days", "1 day", "4 days": "day" only for exactly 1.
+- The month calendar:
+  - Its title is the month and year, for example "December 2026", with a button for the previous month and one for the next. Weeks start on Monday, with the short day names "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun".
+  - The previous button is off in January 2026. The next button is off in the month of today. Months outside that range cannot be shown.
+  - It opens on today's month with today selected. A done date shows a done mark. Today is marked. The selected date is marked. A date after today is dimmed and cannot be selected: tapping it does nothing.
+  - Example: December 2026 starts on a Tuesday, so the 1st is under "Tue" and the 2nd under "Wed". January 2026 starts under "Thu".
+- The day card for the selected date. Its heading is the date, as "2 Dec 2026", and "Today" when it is today. Under it five rows, Beginner to Expert. Each row shows the level and one caption:
+  - "Not solved yet"
+  - "In progress"
+  - "Solved: 595 points, 22:30" (the best result kept for that date and level, 18.6; "1 point" when the score is 1)
+  - "In progress" wins when a solved puzzle is also being replayed.
+- What a tap on a row does:
+  - Not solved yet: starts that daily puzzle. With another puzzle in progress, the dialog of 15.2 asks first.
+  - Solved: starts it again as a fresh puzzle (18.6), with the same dialog.
+  - In progress: resumes it exactly as Continue does. No dialog. Stats do not change.
+  - Another puzzle in progress (any other puzzle, daily or not): the dialog of 15.2, "You have a {level} puzzle in progress. Start the {chosen level} daily puzzle for {date}? The current one will count as started, not completed." with Keep playing and Start new.
+  - Nothing happens while a puzzle is being made.
+- When the phone's date is before 1 Jan 2026 or cannot be read, the screen shows only its title and this message, and no streak card, calendar or rows: "The phone's date looks wrong. Daily puzzles need a date from 1 Jan 2026 or later."
+- The streak card, the calendar and the day card are up to date when the player returns from a puzzle.
+
+### 21.4 The completion screen
+
+The receipt of 12 keeps its order: the level, the time, the score with its parts, the hints, the New best labels. In version 1.1 these follow, in this order:
+- "Top 10 place" with the place and the level, as "3 in Hard". Only when the entry made the ten of its level's list (17.4).
+- For a daily puzzle: "Daily puzzle" with its date, as "2 Dec 2026". Then "Daily streak" with the current streak, as "4 days" or "1 day". The streak line shows only when the streak is 1 or more.
+- A sticker for each trophy earned by this completion, in the order of 19.1: "New trophy: " and the title, for example "New trophy: Speedy".
+- Confetti is thrown once when the screen opens (20.4).
+- The receipt scrolls when it does not fit, as before. Play again, Menu and the small Buy me a coffee stay where they were.
+- Example: a Hard daily puzzle for 2 Dec 2026, on its own date, with a streak of 4 and place 3, that earns Speedy: "Top 10 place 3 in Hard", "Daily puzzle 2 Dec 2026", "Daily streak 4 days", and the sticker "New trophy: Speedy".
+
+### 21.5 The play screen
+
+- The digit keys show the counts (20.1).
+- The level sticker of a daily puzzle reads "Daily " and the level, for example "Daily Hard". An ordinary puzzle's sticker reads the level only. The same sticker shows in the pause menu.
+- Reason: the player should know the puzzle is a daily, and the date is on the Daily screen.
+
+### 21.6 Settings
+
+- The rows are, top to bottom: Sound, Show candidates, Light candidates, Auto Cross, Skin, Reset stats, then About and the small Buy me a coffee.
+- The Light candidates row's line reads exactly: "Draws the candidate ring in light grey, so the big digits stand out. Your marks stay." (4.6)
+- Skin offers five built in skins: Light, Dark, Mint, Grape and Ocean. Light is the default and the first choice. A skin changes only colors: the layout, the rules and the words stay the same. All five keep the board readable and pass the contrast checks of AT-66. A skin takes effect at once. A saved skin that is not one of the five loads as Light.
+- Reset stats asks: "Reset all stats and scores? This cannot be undone." with Cancel and Reset. Trophies, daily puzzles and lessons are kept (13.2).
+
+### 21.7 The words
+
+Every piece of text the player sees that 1.1 adds, exactly:
+
+| Where | Text |
+| --- | --- |
+| Main menu buttons | "Daily", "Scores" |
+| Scores screen title and tabs | "Scores"; "Top 10", "Stats", "Trophies" |
+| Top 10 stepper | "All levels", "Beginner", "Easy", "Medium", "Hard", "Expert" |
+| Top 10 empty list | "No scores yet. Solve a puzzle to get on the board." |
+| Top 10 total line | "Total score" |
+| Top 10 row | "{level}, {time}, {n} hints, {date}" ("1 hint" for one); the tag "Daily" |
+| Trophies detail line | "Tap a trophy to see how to earn it."; "Earned {date}" |
+| Daily screen title | "Daily puzzles" |
+| Streak card | "Streak", "Best streak"; "0 days", "1 day", "4 days" |
+| Calendar | "December 2026" (month and year); "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" |
+| Day card heading | "Today", or the date, as "2 Dec 2026" |
+| Level row captions | "Not solved yet", "In progress", "Solved: 595 points, 22:30" ("1 point" for one) |
+| Daily dialog | "You have a {level} puzzle in progress. Start the {chosen level} daily puzzle for {date}? The current one will count as started, not completed." Buttons: "Keep playing", "Start new" |
+| Daily date message | "The phone's date looks wrong. Daily puzzles need a date from 1 Jan 2026 or later." |
+| Completion lines | "Top 10 place" with "3 in Hard"; "Daily puzzle" with "2 Dec 2026"; "Daily streak" with "4 days" |
+| Trophy sticker | "New trophy: Speedy" (the title of the trophy) |
+| Daily level sticker | "Daily Hard" (the level's name after "Daily ") |
+| Settings | "Light candidates"; its line in 21.6; the skins "Light", "Dark", "Mint", "Grape", "Ocean" |
+| Reset stats dialog | "Reset all stats and scores? This cannot be undone." Buttons: "Cancel", "Reset" |
+| Info screen | The new text of 15.5 |
+
+None of these contains an em dash or a double hyphen.

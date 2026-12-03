@@ -45,7 +45,7 @@ func test_click_stream_is_built_once() -> void:
 	for i: int in 20:
 		service.call("play_click")
 	assert_true(player.stream == before, "fast taps reuse the same stream")
-	assert_eq(service.get_child_count(), 1, "fast taps add no nodes")
+	assert_eq(service.get_child_count(), 3, "fast taps add no nodes (click, group, win players)")
 	assert_true(player.max_polyphony <= 2, "overlap is capped")
 	_drop(service)
 

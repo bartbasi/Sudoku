@@ -11,6 +11,9 @@ const DEFAULT_ID := &"pop_light"
 const SKIN_PATHS: Array[String] = [
 	"res://src/skins/pop_light.tres",
 	"res://src/skins/pop_dark.tres",
+	"res://src/skins/pop_mint.tres",
+	"res://src/skins/pop_grape.tres",
+	"res://src/skins/pop_ocean.tres",
 ]
 
 var current: GameSkin
@@ -30,7 +33,7 @@ func _init() -> void:
 		current = _skins[0]
 
 
-## Every built-in skin, in display order: pop_light, pop_dark.
+## Every built-in skin, in display order: pop_light, pop_dark, pop_mint, pop_grape, pop_ocean.
 func all() -> Array[GameSkin]:
 	return _skins.duplicate()
 

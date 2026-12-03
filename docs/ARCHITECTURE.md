@@ -772,3 +772,315 @@ Rules (security, checked by the security reviewer):
 - scenes/lessons/ holds the lessons list and the lesson player (lessons-dev).
 - docs/GENERATION_TIMING.md belongs to puzzle-engine-dev.
 - `ScreenMetrics` (src/board) is used by every screen.
+
+## 17. Version 1.1 (2026-12-02, the overnight update)
+
+Added by the Development Manager under Bart's go ahead of 2026-12-02 (CLAUDE.md). Everything in sections 1 to 16 stays true unless a line here says otherwise. Rules for the player are in GDD sections 17 to 21, the look is in DESIGN_SYSTEM.md section 11. Where this section names an older class, the lines here are added to it; nothing is removed.
+
+### 17.1 The features, in one place
+
+| Feature | Rule in short | Areas |
+| --- | --- | --- |
+| Scoreboard | The ten best final scores per level, the ten best overall, and the total of every final score. Each entry keeps score, level, time, hints, date and whether it was a daily puzzle. Order: higher score, then shorter time, then the older entry. Reset stats clears it. | core, ui, save |
+| Daily puzzles | Five puzzles per date, one per level, from `DailyPuzzle`. Playable for any date from 2026-01-01 to today. A date is done when at least one of its five is solved. A date counts for the streak only if its first solve happened on that date. | core, puzzles, ui, save |
+| Trophies | Twenty, listed in 17.4. Earned once, kept for good, Reset stats keeps them. | core, design, ui, save |
+| Digit counts | Each digit key shows how many of that digit are missing from the board (9 minus the cells holding it, never under 0). At 0 the key looks done and still works. Play screen only, not lessons. | board, design |
+| Group flash | A place or replace that leaves a row, column or box holding nine different digits, when it did not before, flashes those cells and plays the group chime. Never reads the solution. Works in lessons too. | core, skins, board, design, audio |
+| Fanfare and confetti | The placement that solves a puzzle plays the click and then the win fanfare, with no group flash or chime, and the completion screen throws confetti once. | audio, board, design, ui |
+| Light candidates | A Settings switch, off by default, that draws the candidate ring in light grey (17.10; Bart, 2026-12-02). | core, skins, board, ui |
+| Skins | Five built in: `pop_light` (default), `pop_dark`, `pop_mint`, `pop_grape`, `pop_ocean`. | core, skins, design, ui |
+| Navigation | Main menu: Continue; New puzzle and Daily; Lessons and Scores; Settings and About; coffee. Scores opens the records screen (tabs Top 10, Stats, Trophies). | ui |
+
+### 17.2 core additions (core-logic-dev)
+
+```gdscript
+class_name CalDate extends RefCounted                  # calendar dates as "YYYY-MM-DD" strings; pure integer math, no engine clock
+const MIN_YEAR := 2000
+const MAX_YEAR := 2199
+static func is_valid(date: Variant) -> bool            # a String of exactly that form naming a real day in MIN_YEAR to MAX_YEAR
+static func make(year: int, month: int, day: int) -> String   # "" when it is not a real day in range
+static func year_of(date: String) -> int               # 0 when invalid; month_of and day_of the same
+static func month_of(date: String) -> int
+static func day_of(date: String) -> int
+static func day_number(date: String) -> int            # days since 2000-01-01, which is 0; -1 when invalid
+static func from_day_number(number: int) -> String     # "" when out of range
+static func add_days(date: String, days: int) -> String   # "" when the input is invalid or the result leaves the range
+static func weekday(date: String) -> int               # 0 Monday to 6 Sunday; -1 when invalid (2000-01-01 was a Saturday, 5)
+static func days_in_month(year: int, month: int) -> int   # 0 when the month is not 1 to 12
+static func month_name(month: int) -> String           # "January" to "December", "" otherwise
+static func short_month_name(month: int) -> String     # "Jan" to "Dec"
+static func label(date: String) -> String              # "2 Dec 2026"; "" when invalid
+# Valid dates compare correctly as plain strings (a < b).
+
+class_name ScoreEntry extends RefCounted
+var score: int = 0
+var level: int = 0
+var seconds: int = 0
+var hints: int = 0
+var date: String = ""                                  # CalDate string, or "" when the clock gave none
+var daily: bool = false
+func to_dict() -> Dictionary
+static func from_dict(data: Variant) -> ScoreEntry     # null if invalid (level 0 to 4, score 0 to twice the level's points,
+                                                       # seconds 0 to 1e9, hints 0 to 5, date "" or valid)
+
+class_name Scoreboard extends RefCounted
+const PER_LEVEL := 10
+const OVERALL := 10
+func add(entry: ScoreEntry) -> int                     # adds to the total; returns its place 1 to 10 in its level's list, 0 if it did not make it
+func top(level: int) -> Array[ScoreEntry]              # best first; empty for a level outside 0 to 4
+func top_overall() -> Array[ScoreEntry]                # the OVERALL best across the five lists, same order rule
+func total_score() -> int                              # sum of every score ever added, capped at DataCheck.MAX_EXACT
+func entry_count() -> int
+func reset() -> void                                   # clears the lists and the total
+func to_dict() -> Dictionary
+static func from_dict(data: Variant) -> Scoreboard     # never null; an invalid entry is dropped, lists are re-sorted and cut to PER_LEVEL,
+                                                       # a total below the sum of the kept entries is raised to it
+
+class_name DailyLog extends RefCounted                 # which daily puzzles were solved (GDD 18)
+const MAX_DAYS := 4000
+func record(date: String, level: int, seconds: int, score: int, today: String) -> bool
+        # Keeps the better result for that date and level (higher score, then shorter time). The date becomes "on time"
+        # only if this is its first solve and date == today. Returns true when this is the date's first solve.
+        # Ignored (false) for an invalid date or level, or once MAX_DAYS other dates are stored.
+func is_done(date: String) -> bool                     # at least one level solved
+func is_on_time(date: String) -> bool
+func is_level_done(date: String, level: int) -> bool
+func levels_done(date: String) -> int                  # 0 to 5
+func best_score(date: String, level: int) -> int       # -1 when not solved
+func best_seconds(date: String, level: int) -> int     # -1 when not solved
+func days_done() -> int
+func days_done_in_month(year: int, month: int) -> int
+func is_month_full(year: int, month: int) -> bool      # every day of that month done
+func has_full_month() -> bool
+func current_streak(today: String) -> int              # on time days in a row ending today, or ending yesterday when today is not done yet
+func best_streak() -> int                              # the longest run of on time days ever stored
+func to_dict() -> Dictionary
+static func from_dict(data: Variant) -> DailyLog       # never null; invalid days are dropped
+
+class_name Trophies extends RefCounted                 # GDD 19
+const IDS: Array[StringName]                           # the twenty ids of 17.4, in display order
+static func title_of(id: StringName) -> String
+static func description_of(id: StringName) -> String
+func is_earned(id: StringName) -> bool
+func earned_date(id: StringName) -> String             # "" when not earned or earned without a date
+func earned_count() -> int
+func award(id: StringName, date: String) -> bool       # true the first time; false for an unknown id or one already earned
+func to_dict() -> Dictionary
+static func from_dict(data: Variant) -> Trophies       # never null; unknown ids and invalid dates are dropped
+
+class_name TrophyRules extends RefCounted
+static func earned_now(stats: Stats, daily: DailyLog, lessons_finished: int, lesson_count: int, last: CompletionResult) -> Array[StringName]
+        # Every trophy whose condition (17.4) holds right now, in IDS order. last is the puzzle just completed, or null
+        # (after a lesson is finished). The caller awards the ones not yet earned. Checked at completion and after a lesson, nowhere else.
+```
+
+Added to existing core classes:
+
+```gdscript
+# Settings
+const SKIN_IDS: Array[StringName] = [&"pop_light", &"pop_dark", &"pop_mint", &"pop_grape", &"pop_ocean"]
+
+# GameSession
+var daily_date: String = ""          # the date of a daily puzzle, "" for any other puzzle. Set by App right after create().
+                                     # Saved as "daily" in to_dict(), save_snapshot() and snapshot_to_dict(); from_dict() takes a
+                                     # missing key as "" (older saves) and rejects anything that is not "" or a valid CalDate.
+
+# ActionResult
+var completed_groups: PackedInt32Array   # Sudoku.group_cells indices (0 to 26), ascending, that this place or replace
+                                         # completed: nine different digits now, not so before. Empty for every other action.
+                                         # Filled for lesson sessions too.
+
+# Board
+func digit_counts() -> PackedInt32Array  # 10 ints: index d is the number of cells holding digit d (index 0 is the empty cells)
+func is_group_complete(group: int) -> bool   # nine different digits
+
+# CompletionResult
+var rank: int = 0                        # place 1 to 10 on its level's scoreboard list, 0 when it did not make it
+var total_score: int = 0                 # Scoreboard.total_score() after this puzzle
+var daily_date: String = ""              # set for a daily puzzle
+var streak: int = 0                      # DailyLog.current_streak(today) after this puzzle, for a daily puzzle
+var first_solve_of_day: bool = false     # for a daily puzzle: the date was not done before
+var new_trophies: Array[StringName] = [] # earned by this completion, in Trophies.IDS order
+
+# Stats
+func total_completed() -> int            # sum over the five levels
+# record_start() also forgets the last completed id. The guard is only for a finished puzzle that comes back after a kill between
+# the stats write and the delete of its save; that puzzle is resumed, never started. A puzzle that is started again on purpose
+# (a daily puzzle replayed, GDD 18.6) has the same id and must count.
+```
+
+core stays free of Nodes, files, singletons and the engine clock: App passes today's date in.
+
+### 17.3 puzzles addition (puzzle-engine-dev)
+
+```gdscript
+class_name DailyPuzzle extends RefCounted              # GDD 18
+const FIRST_DATE := "2026-01-01"
+static func seed_for(date: String, level: int) -> int
+        # Beginner to Hard: a SeededRng seeded from the day number and the level gives next_u32(). Expert:
+        # 1 + (day_number mod PuzzleSource.EXPERT_BANK_SIZE), so it always comes from the bank. -1 for an invalid date or level.
+        # The same on every device, for good: a fixed copy of a few dates in tests/puzzles catches any change.
+static func puzzle_id_for(date: String, level: int) -> String   # PuzzleId.make(level, seed_for(date, level)); "" when invalid
+static func is_playable(date: String, today: String) -> bool    # both valid and FIRST_DATE <= date <= today
+```
+
+A daily puzzle is an ordinary puzzle: `PuzzleSource.get_puzzle(level, DailyPuzzle.seed_for(date, level))`, with the ordinary id. Only `GameSession.daily_date` marks it as a daily.
+
+### 17.4 The trophies
+
+Ids in display order (four rows of five). Conditions use the stats as they stand after the completion was recorded.
+
+| Id | Title | Earned when |
+| --- | --- | --- |
+| `first_solve` | First solve | One puzzle solved, any level |
+| `solve_beginner` | Beginner | A Beginner puzzle solved |
+| `solve_easy` | Easy | An Easy puzzle solved |
+| `solve_medium` | Medium | A Medium puzzle solved |
+| `solve_hard` | Hard | A Hard puzzle solved |
+| `solve_expert` | Expert | An Expert puzzle solved |
+| `all_levels` | Full set | A puzzle solved at each of the five levels |
+| `no_hints` | On my own | The puzzle just solved used no hint |
+| `expert_no_hints` | Sharp mind | The puzzle just solved is Expert and used no hint |
+| `speedy` | Speedy | The puzzle just solved took half its level's par time or less |
+| `high_score` | Four digits | The puzzle just solved scored 1000 or more |
+| `solved_10` | Ten down | 10 puzzles solved in all |
+| `solved_50` | Fifty club | 50 puzzles solved in all |
+| `solved_100` | Century | 100 puzzles solved in all |
+| `daily_first` | Daily player | One daily date done |
+| `streak_3` | Three in a row | Best streak of 3 or more |
+| `streak_7` | Full week | Best streak of 7 or more |
+| `streak_30` | Thirty days | Best streak of 30 or more |
+| `full_month` | Whole month | Every day of one calendar month done |
+| `graduate` | Graduate | Every lesson finished |
+
+"Solved in all" and the per level counts come from `Stats`, so after Reset stats they count from zero again, but a trophy already earned stays. The lead game designer may reword titles and writes the descriptions; ids and conditions change only through this table.
+
+### 17.5 skins and design additions
+
+- `CellEffect.Kind` gains `GROUP` (a cell of a group that just became complete; `digit` is the cell's digit). `BoardPainter.draw_effects` draws it; the look and timing are in DESIGN_SYSTEM.md section 11 (`Motion.GROUP_FLASH`, `Motion.GROUP_STAGGER`).
+- `CellEffect` gains `var step: int = 0`: for `GROUP`, the cell's distance from the placed cell along its group, 0 to 8 (for a box, the distance in reading order). `BoardView.play_effect` takes it as an optional fourth argument `step: int = 0`. `Motion.effect_tween` holds that cell's flash at progress 0 for `Motion.PLACE + step * Motion.GROUP_STAGGER` after the input, so the whole flash ends inside 400 ms and no caller adds a delay of its own. The painter draws from `progress` alone. Other kinds ignore `step`.
+- `Skins.all()` returns the five skins in the order of `Settings.SKIN_IDS`. `GameSkin` gains the tokens DESIGN_SYSTEM.md section 1 adds for 1.1 (medals, calendar and pad count), and all five skin files set every token.
+- `Icons` gains `trophy`, `calendar`, `flame`, `star`, `medal` and `next` (DESIGN_SYSTEM.md 11.11).
+- New in src/design (ui-motion-artist):
+
+```gdscript
+class_name Badges extends RefCounted
+static func draw(canvas: CanvasItem, id: StringName, rect: Rect2, skin: GameSkin, earned: bool) -> void
+        # One trophy badge, drawn in code, for every id in Trophies.IDS. Not earned: the locked look. Unknown id: draws nothing.
+static func draw_medal(canvas: CanvasItem, place: int, rect: Rect2, skin: GameSkin) -> void
+        # The Top 10 medal for place 1, 2 or 3 (gold, silver, bronze, with the number on it). Any other place draws nothing.
+
+class_name BadgeView extends Control       # draws Badges.draw for its id; redraws on theme change
+var trophy_id: StringName
+var earned: bool
+
+class_name Confetti extends Control        # full rect, mouse filter ignore; pieces drawn in code from the skin's palette
+func burst() -> void                       # throws the pieces once and stops processing when the last one is gone
+func is_running() -> bool
+```
+
+- `ThemeFactory` gains the role `ROLE_PAD_COUNT` and the variations DESIGN_SYSTEM.md section 5 and 11 name: `CELEBRATE_STICKER_LABEL`, `CALENDAR_CARD`, `TAB_BUTTON`, `BUTTON_HALF`, `BUTTON_HALF_PRIMARY`, `DAY_BUTTON`, `DAY_BUTTON_DONE`, `DAY_BUTTON_ALL`, `BADGE_BUTTON`, `PAD_KEY_PLACE_DONE`, `PAD_KEY_CROSS_DONE`.
+- `Motion` gains `GROUP_FLASH`, `GROUP_STAGGER`, `TROPHY_IN`, `TROPHY_STAGGER` and `CONFETTI` (DESIGN_SYSTEM.md section 6). `Motion.effect_delay(effect: CellEffect) -> float` gives the start delay of an effect (GROUP and COMPLETE have one) and `Motion.effect_duration(kind: int) -> float` its length. A GROUP flash has its own slot per cell, so it does not cut the placed cell's PLACE effect short; any later effect of another kind on that cell ends both.
+- The trophies grid shows the ids in `Trophies.IDS` order, four columns in a narrow window and five from 380 dp wide (DESIGN_SYSTEM.md 11.3). "Four rows of five" in 17.4 is the order only.
+
+### 17.6 board additions (board-input-dev)
+
+```gdscript
+# NumberPad
+func set_remaining(counts: PackedInt32Array) -> void   # 9 ints (index d - 1 is what digit d still needs, 0 to 9) shows the counts;
+                                                       # an empty array hides them (the default, and what lessons keep)
+func remaining(digit: int) -> int                      # -1 while the counts are hidden
+
+# BoardController
+var show_counts: bool = false          # true: keeps the pad's counts in step with session.board on setup and on every board_changed
+
+# PlayArea
+func set_show_counts(on: bool) -> void # the play screen calls it with true; lessons never call it
+```
+
+BoardController, after an applied place or replace: when `result.completed` it plays `CellEffect.Kind.COMPLETE` on every cell as before and calls `Audio.play_win()`; otherwise, when `result.completed_groups` is not empty, it plays `CellEffect.Kind.GROUP` on each cell of those groups (after the cell's own PLACE effect) and calls `Audio.play_group()`. The click still plays for the placement itself.
+
+### 17.7 audio additions (audio-dev)
+
+```gdscript
+# Audio autoload
+func play_group() -> void              # the group chime; no-op when disabled
+func play_win() -> void                # the win fanfare; no-op when disabled
+
+class_name ChimeSynth extends RefCounted
+static func build_group(mix_rate: int = 44100) -> AudioStreamWAV   # 150 to 260 ms, two soft rising notes
+static func build_win(mix_rate: int = 44100) -> AudioStreamWAV     # 600 to 1100 ms, a short rising run of notes that rings out
+```
+
+Both are built once in code, peak below full scale, start and end at silence, and share nothing with the click. No audio files.
+
+### 17.8 ui and save additions (ui-systems-dev)
+
+```gdscript
+# App autoload
+signal records_changed()                       # the scoreboard, the daily log or the trophies changed
+
+var scoreboard: Scoreboard
+var daily: DailyLog
+var trophies: Trophies
+var date_source: Callable                      # returns today's "YYYY-MM-DD" from the device clock (Time.get_date_dict_from_system);
+                                               # tests replace it. No network, no permission.
+func today() -> String                         # date_source's answer when CalDate.is_valid, else ""
+func start_daily(date: String, level: int) -> void
+        # Like start_new_puzzle, but the seed is DailyPuzzle.seed_for(date, level), the new session gets daily_date = date,
+        # and settings.last_level does not change. Ignored unless DailyPuzzle.is_playable(date, today()) and the level is valid.
+func is_daily_in_progress(date: String, level: int) -> bool
+
+const RECORDS: StringName = &"records"         # scenes/ui/records_screen.tscn; payload &"scores" (default), &"stats" or &"trophies"
+const DAILY: StringName = &"daily"             # scenes/ui/daily_screen.tscn
+# AppService.STATS stays and opens the records screen on its Stats tab.
+```
+
+`on_puzzle_completed()` now, in order: stats as before (`record_completion`); if that counted the puzzle (not a repeat of the last completed id), it adds a `ScoreEntry` to the scoreboard and sets `rank` and `total_score`; for a daily puzzle it calls `daily.record(...)` and sets `daily_date`, `streak` and `first_solve_of_day`; it awards every trophy `TrophyRules.earned_now` gives that is not yet earned and lists them in `new_trophies`; it writes the changed files, deletes the saved puzzle, and emits `stats_changed` and `records_changed`. `record_lesson_finished` also checks the trophies. `reset_stats()` also calls `scoreboard.reset()`; the daily log and the trophies stay.
+
+Three more save files, same rules as section 12 (JSON only, every field validated, atomic writes, `MAX_BYTES_OTHER`):
+
+| File | Contents | Class |
+| --- | --- | --- |
+| user://scores.json | `Scoreboard.to_dict()` | Scoreboard |
+| user://daily.json | `DailyLog.to_dict()` | DailyLog |
+| user://trophies.json | `Trophies.to_dict()` | Trophies |
+
+Screens:
+
+- **Records** (`records_screen.gd`): a title row, a row of three tab buttons (Top 10, Stats, Trophies), and one body per tab, only one showing. Top 10 has a level stepper (All levels, then the five levels) over the list, and the total score. Stats is the old stats screen's content, unchanged. Trophies is the grid of twenty `BadgeView`s with titles; tapping one shows its description.
+- **Daily** (`daily_screen.gd`): a title row and one scrolling column: the streak card, the month calendar with previous and next month buttons (never before January 2026, never after this month), and the day card for the selected date with five level rows. A row shows the level and, when solved, its best score and time. Tapping a row starts that puzzle, or resumes it when it is the one in progress; with another puzzle in progress it asks first, like New puzzle (GDD 15.2). Future days cannot be selected.
+- **Completion**: the receipt gains a scoreboard line when `rank` is 1 to 10, a daily line and a streak line for a daily puzzle, and a sticker per new trophy; `Confetti.burst()` runs once when the screen opens.
+- **Play**: `play_area.set_show_counts(true)`; the level sticker of a daily puzzle shows that it is one.
+- **Main menu**, **Settings** (five skins) and **Info** follow GDD 15 and 21 and DESIGN_SYSTEM.md section 11.
+
+### 17.9 Platform
+
+Version 1.1, Android version code 2. Still no permissions, no network code, nothing third party, no files that are not code.
+
+### 17.10 Light candidates (Bart, 2026-12-02)
+
+A Settings switch, "Light candidates", off by default. On, the play screen draws the candidate ring in a light grey, so the givens and placed digits stand out and the ring gets in the way less. It only changes how the ring is drawn: marks, Auto Cross, hints, undo, score and saving are untouched. A hint's candidates to cross keep their full hint look. Lessons always draw the ring at full strength. With Show candidates off there is no ring to lighten; the switch stays usable and applies when the ring shows again.
+
+```gdscript
+# Settings (core)
+var faint_candidates: bool = false          # saved as "faint_candidates"; a missing or invalid value is false
+
+# GameSkin (skins): the tokens DESIGN_SYSTEM.md section 1 adds for the light ring (open digit, crossed digit, hand X, Auto Cross slash)
+
+# BoardDrawState (skins)
+var faint_ring: bool = false                # true: draw open candidates, crossed candidates and their marks with the light ring tokens;
+                                            # hint_crosses chips, digits, highlights and conflicts are unchanged
+
+# BoardView (board)
+var faint_ring: bool = false                # copied into BoardDrawState.faint_ring; setting it redraws
+
+# PlayArea (board)
+func set_faint_candidates(on: bool) -> void # view.faint_ring = on; lessons never call it
+
+# App (ui)
+func set_faint_candidates(on: bool) -> void # saves settings, emits settings_changed; the play screen applies
+                                            # settings.faint_candidates to its PlayArea on open and on settings_changed
+```
+
+The Settings rows are, top to bottom: Sound, Show candidates, Light candidates, Auto Cross, Skin, Reset stats.

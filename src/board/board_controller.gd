@@ -8,6 +8,11 @@ class_name BoardController extends Node
 ##
 ## A gate (lessons) sees each action first. When it refuses, nothing reaches
 ## the session and action_rejected is emitted instead.
+##
+## After a place or replace it also shows the group flash and plays the group
+## chime (ARCHITECTURE.md 17.6, DESIGN_SYSTEM.md 11.8), or, when the puzzle is
+## solved, the completion wave and the win fanfare. With show_counts on it
+## keeps the pad's digit counts in step with the board.
 ## Owner: board-input-dev.
 
 signal action_applied(action: BoardAction, result: ActionResult)
@@ -20,6 +25,16 @@ var gate: Callable = Callable()
 ## The node whose play_click() plays the click. Null means the Audio autoload.
 ## Tests set their own.
 var audio: Node = null
+
+## True keeps the pad's digit counts in step with the session's board (9 minus
+## the cells holding the digit): on setup and on every board change, whoever
+## made it. False never gives the pad counts. Setting it updates the pad at once.
+var show_counts: bool = false:
+	set(value):
+		if show_counts == value:
+			return
+		show_counts = value
+		_sync_counts()
 
 var _session: GameSession = null
 var _view: BoardView = null
@@ -43,7 +58,10 @@ func setup(session: GameSession, view: BoardView, pad: NumberPad) -> void:
 		_session.mode_changed.connect(_on_mode_changed)
 		_session.undo_available_changed.connect(_on_undo_available_changed)
 		_session.completed.connect(_on_completed)
+		_session.board_changed.connect(_on_board_changed)
 	_sync_pad()
+	if show_counts:
+		_sync_counts()
 
 
 ## The session set up last, or null.
@@ -77,10 +95,13 @@ func handle(action: BoardAction) -> void:
 			result = _session.erase()
 		BoardAction.Kind.UNDO:
 			result = _session.undo()
+	var placed: bool = result.applied and action.kind == BoardAction.Kind.PAD and _placed_digit(digits_before)
 	if result.applied and action.kind in [BoardAction.Kind.PAD, BoardAction.Kind.ERASE, BoardAction.Kind.UNDO]:
-		_start_effect(digits_before, marks_before, result)
+		_start_effect(digits_before, marks_before, result, placed)
 	if result.click:
 		_play_click()
+	if placed:
+		_play_celebration(result)
 	action_applied.emit(action, result)
 
 
@@ -88,7 +109,7 @@ func handle(action: BoardAction) -> void:
 ## is the selected cell afterwards (undo selects the cell it reverses).
 ## Undo therefore plays the effect of the reverse action (DESIGN_SYSTEM.md 6).
 ## A finished puzzle plays the completion wave over every cell instead.
-func _start_effect(digits_before: PackedInt32Array, marks_before: PackedByteArray, result: ActionResult) -> void:
+func _start_effect(digits_before: PackedInt32Array, marks_before: PackedByteArray, result: ActionResult, placed: bool) -> void:
 	if _view == null:
 		return
 	var board: Board = _session.board
@@ -103,6 +124,8 @@ func _start_effect(digits_before: PackedInt32Array, marks_before: PackedByteArra
 	var new_digit: int = board.digits[cell]
 	if new_digit != 0 and new_digit != old_digit:
 		_view.play_effect(CellEffect.Kind.PLACE, cell, new_digit)
+		if placed:
+			_start_group_effects(cell, result.completed_groups)
 		return
 	if new_digit == 0 and old_digit != 0:
 		_view.play_effect(CellEffect.Kind.ERASE, cell, old_digit)
@@ -125,12 +148,56 @@ func _start_effect(digits_before: PackedInt32Array, marks_before: PackedByteArra
 		return
 
 
+## True when the action left a new digit in the selected cell: a place or a
+## replace, not a cross, a restore or a removal.
+func _placed_digit(digits_before: PackedInt32Array) -> bool:
+	var cell: int = _session.selected
+	if not Sudoku.is_cell(cell) or digits_before.size() != Sudoku.CELLS or _session.board == null:
+		return false
+	var now: int = _session.board.digits[cell]
+	return now != 0 and now != digits_before[cell]
+
+
+## The group flash: every cell of every completed group, once, with its
+## distance from the placed cell along its group (a cell in two groups takes
+## the smaller). Motion adds the start delay.
+func _start_group_effects(placed_cell: int, groups: PackedInt32Array) -> void:
+	var steps: Dictionary[int, int] = {}
+	for group: int in groups:
+		var cells: PackedInt32Array = Sudoku.group_cells(group)
+		var at: int = cells.find(placed_cell)
+		if at < 0:
+			continue
+		for i: int in cells.size():
+			var step: int = absi(i - at)
+			if not steps.has(cells[i]) or step < steps[cells[i]]:
+				steps[cells[i]] = step
+	var ordered: Array[int] = []
+	ordered.assign(steps.keys())
+	ordered.sort()
+	for cell: int in ordered:
+		_view.play_effect(CellEffect.Kind.GROUP, cell, _session.board.digits[cell], steps[cell])
+
+
+## The win fanfare for a solved puzzle, or else the group chime once for any
+## number of completed groups.
+func _play_celebration(result: ActionResult) -> void:
+	if result.completed:
+		_call_audio(&"play_win")
+	elif not result.completed_groups.is_empty():
+		_call_audio(&"play_group")
+
+
 func _play_click() -> void:
+	_call_audio(&"play_click")
+
+
+func _call_audio(method: StringName) -> void:
 	var player: Node = audio
 	if player == null and is_inside_tree():
 		player = get_node_or_null(^"/root/Audio")
-	if player != null and player.has_method(&"play_click"):
-		player.call(&"play_click")
+	if player != null and player.has_method(method):
+		player.call(method)
 
 
 func _sync_pad() -> void:
@@ -144,6 +211,18 @@ func _sync_pad() -> void:
 	_pad.set_mode(_session.mode)
 	_pad.set_undo_enabled(_session.can_undo())
 	_pad.set_locked(_session.is_completed)
+
+
+func _sync_counts() -> void:
+	if _pad == null:
+		return
+	var counts: PackedInt32Array = PackedInt32Array()
+	if show_counts and _session != null and _session.board != null:
+		var held: PackedInt32Array = _session.board.digit_counts()
+		counts.resize(9)
+		for d: int in range(1, 10):
+			counts[d - 1] = maxi(0, 9 - held[d])
+	_pad.set_remaining(counts)
 
 
 func _unlink() -> void:
@@ -165,6 +244,8 @@ func _unlink() -> void:
 			_session.undo_available_changed.disconnect(_on_undo_available_changed)
 		if _session.completed.is_connected(_on_completed):
 			_session.completed.disconnect(_on_completed)
+		if _session.board_changed.is_connected(_on_board_changed):
+			_session.board_changed.disconnect(_on_board_changed)
 
 
 func _on_cell_pressed(cell: int) -> void:
@@ -196,6 +277,11 @@ func _on_undo_available_changed(_available: bool) -> void:
 	# Ask the session rather than trust the flag: after completion it is false.
 	if _pad != null and _session != null:
 		_pad.set_undo_enabled(_session.can_undo())
+
+
+func _on_board_changed(_cells: PackedInt32Array) -> void:
+	if show_counts:
+		_sync_counts()
 
 
 func _on_completed(_seconds: int, _score: int) -> void:

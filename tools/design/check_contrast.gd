@@ -3,12 +3,15 @@ extends SceneTree
 ##
 ##   timeout 300 godot --headless --path . --script res://tools/design/check_contrast.gd
 ##
-## Part 1, the final skins: src/skins/pop_light.tres and pop_dark.tres, loaded
-## as GameSkin. Every pair in SKIN_RULES, the marks that must differ in color
-## (SKIN_TOLD_APART), each file setting every property with opaque colors, the
-## sizes on the phone readability is judged on, and that the two tables in
-## docs/DESIGN_SYSTEM.md section 1 match the files exactly (names, order,
-## types and values). Edit values in the doc, then run write_skins.gd.
+## Part 1, the five final skins: src/skins/pop_light.tres, pop_dark.tres,
+## pop_mint.tres, pop_grape.tres and pop_ocean.tres, read as text (so a token
+## GameSkin does not have yet is still checked). Every pair in SKIN_RULES and
+## LIGHT_RING_RULES, the marks that must differ in color (SKIN_TOLD_APART), the
+## medals' edge and the light ring's own ceiling, each file setting every
+## property with opaque colors, the sizes on the phone readability is judged
+## on, and that the tables in docs/DESIGN_SYSTEM.md section 1 and section 11.1
+## match the files exactly (names, order, types and values). Edit values in the
+## doc, then run write_skins.gd.
 ##
 ## Part 2, the Phase 1 record: for every direction in light and dark it
 ## computes the WCAG 2 contrast
@@ -173,6 +176,14 @@ const SKIN_RULES: Array = [
 	["mode_toggle_active_text", ["mode_toggle_active_bg"], 4.5, "text"],
 	["switch_on_bg", ["surface_bg"], 3.0, "switch track"],
 	["switch_knob", ["switch_on_bg"], 3.0, "switch knob"],
+	# Version 1.1 (DESIGN_SYSTEM.md section 11)
+	["medal_ink", ["medal_gold", "medal_silver", "medal_bronze"], 4.5, "number on a medal"],
+	["pad_count_place", ["pad_key_place_bg"], 4.5, "pad count, Place look"],
+	["pad_count_cross", ["pad_key_cross_bg"], 4.5, "pad count, Cross Out look"],
+	["pad_done_text", ["pad_done_bg"], 4.5, "digit and check on a done key"],
+	["outline", ["pad_done_bg"], 3.0, "UI outline on a done key"],
+	["outline", DIGIT_FILLS, 4.5, "group flash block on a cell fill"],
+	["cell_bg", ["outline"], 4.5, "digit on a group flash"],
 ]
 
 ## [token, other tokens, minimum color distance, what it is]. Marks that touch
@@ -186,7 +197,37 @@ const SKIN_TOLD_APART: Array = [
 	["cross_mark_auto", ["cross_mark_hand"], 0.3, "Auto Cross slash and hand X"],
 	["hint_cross_bg", ["candidate_crossed", "cross_mark_hand", "cross_mark_auto", "conflict_mark", "digit_conflict", "cell_conflict_bg", "cell_same_digit_bg"], 0.3, "hint cross chip"],
 	["cell_selected_bg", ["cell_peer_bg"], 0.15, "selected fill and peer fill"],
+	["faint_cross_mark_auto", ["faint_cross_mark_hand"], 0.2, "light ring: slash and hand X"],
+	["medal_gold", ["medal_silver", "medal_bronze"], 0.15, "medals"],
+	["medal_silver", ["medal_bronze"], 0.15, "medals"],
 ]
+
+## The light ring (Settings: Light candidates, DESIGN_SYSTEM.md 11.8) is an
+## opt in and deliberately below the text rules, so it has its own group and
+## its own floor, 2:1, and the normal rules above are not touched. It is
+## checked on every fill a ring can sit on (RING_FILLS: a cell with a conflict
+## or the same digit holds a digit and shows no ring). Besides the floor, the
+## open candidate must be clearly lighter than the normal ring: at most
+## LIGHT_RING_CEILING:1 on the plain cell and under half the normal ratio.
+const LIGHT_RING_FLOOR: float = 2.0
+const LIGHT_RING_CEILING: float = 5.0
+const LIGHT_RING_RULES: Array = [
+	["faint_candidate_open", RING_FILLS, LIGHT_RING_FLOOR, "light ring: open candidate"],
+	["faint_candidate_crossed", RING_FILLS, LIGHT_RING_FLOOR, "light ring: crossed digit"],
+	["faint_cross_mark_hand", RING_FILLS, LIGHT_RING_FLOOR, "light ring: hand X"],
+	["faint_cross_mark_auto", RING_FILLS, LIGHT_RING_FLOOR, "light ring: Auto Cross slash"],
+	["faint_cross_mark_auto", ["faint_candidate_crossed"], 1.2, "light ring: slash on its digit"],
+]
+## A medal sits on surface_bg and surface_alt_bg; its edge shows by the outline
+## in medal_ink or by its own fill, whichever is stronger, at least 3:1.
+const MEDALS: Array[String] = ["medal_gold", "medal_silver", "medal_bronze"]
+const MEDAL_EDGE_BGS: Array[String] = ["surface_bg", "surface_alt_bg"]
+const MEDAL_EDGE_MIN: float = 3.0
+const DARK_SKINS: Array[String] = ["pop_dark", "pop_ocean"]
+const SKIN_IDS: Array[String] = ["pop_light", "pop_dark", "pop_mint", "pop_grape", "pop_ocean"]
+
+## The property names each skin file wrote, in file order, by id.
+var _file_orders: Dictionary = {}
 
 ## Tokens that may be translucent.
 const SKIN_TRANSLUCENT: Array[String] = ["scrim"]
@@ -276,33 +317,33 @@ func _run() -> int:
 func _run_final_skins() -> Vector2i:
 	var total: int = 0
 	var failed: int = 0
-	print("Final skins (src/skins/pop_light.tres and pop_dark.tres), WCAG 2 contrast ratio")
+	print("Final skins (src/skins/*.tres, read as text), WCAG 2 contrast ratio")
 	print("")
-	for id: String in Palettes.SKIN_IDS:
+	for id: String in SKIN_IDS:
 		print("%s (%s)" % [id, Palettes.skin_path(id)])
 		var problems: PackedStringArray = _check_skin_file(id)
 		for problem: String in problems:
 			print("  FAIL  %s" % problem)
 		total += 1
 		failed += 1 if not problems.is_empty() else 0
-		var skin: GameSkin = Palettes.skin(id)
-		if skin == null:
+		var skin: Dictionary = _skin_values(id)
+		if skin.is_empty():
 			print("")
 			continue
-		var known: PackedStringArray = Palettes.skin_tokens()
-		for rule: Array in SKIN_RULES:
+		var all_rules: Array = SKIN_RULES + LIGHT_RING_RULES
+		for rule: Array in all_rules:
 			var fg_name: String = rule[0]
 			var bg_names: Array = rule[1]
 			var target: float = rule[2]
 			var kind: String = rule[3]
 			for bg_name: String in bg_names:
-				if not known.has(fg_name) or not known.has(bg_name):
+				if not skin.has(fg_name) or not skin.has(bg_name):
 					total += 1
 					failed += 1
-					print("  FAIL  %s or %s is not a GameSkin property (%s)" % [fg_name, bg_name, kind])
+					print("  FAIL  %s or %s is not set by the skin file (%s)" % [fg_name, bg_name, kind])
 					continue
-				var fg: Color = skin.get(fg_name)
-				var bg: Color = skin.get(bg_name)
+				var fg: Color = skin[fg_name]
+				var bg: Color = skin[bg_name]
 				var ratio: float = contrast(fg, bg)
 				var ok: bool = ratio >= target and fg.a >= 1.0 and bg.a >= 1.0
 				total += 1
@@ -314,16 +355,24 @@ func _run_final_skins() -> Vector2i:
 			var minimum: float = rule[2]
 			var what: String = rule[3]
 			for name_b: String in others:
-				if not known.has(name_a) or not known.has(name_b):
+				if not skin.has(name_a) or not skin.has(name_b):
 					total += 1
 					failed += 1
-					print("  FAIL  %s or %s is not a GameSkin property (%s)" % [name_a, name_b, what])
+					print("  FAIL  %s or %s is not set by the skin file (%s)" % [name_a, name_b, what])
 					continue
-				var distance: float = color_distance(skin.get(name_a), skin.get(name_b))
+				var distance: float = color_distance(skin[name_a], skin[name_b])
 				var apart: bool = distance >= minimum
 				total += 1
 				failed += 0 if apart else 1
 				print("  %s  %5.2f  >= %.2f  %-24s vs %-20s (%s, color distance)" % ["PASS" if apart else "FAIL", distance, minimum, name_a, name_b, what])
+		var extra: PackedStringArray = _check_medals_and_light_ring(skin)
+		total += 1
+		if extra.is_empty():
+			print("  PASS  medal edges (>= %.1f:1 on the card) and the light ring is clearly lighter than the normal ring (<= %.1f:1 on a plain cell, under half the normal ratio)" % [MEDAL_EDGE_MIN, LIGHT_RING_CEILING])
+		else:
+			failed += 1
+			for problem: String in extra:
+				print("  FAIL  %s" % problem)
 		print("")
 	print("Final skin sizes on the judged screen (%d dp wide, width-bound board)" % int(JUDGED_DP_WIDTH))
 	var size_problems: PackedStringArray = _check_skin_sizes()
@@ -335,117 +384,167 @@ func _run_final_skins() -> Vector2i:
 		for problem: String in size_problems:
 			print("  FAIL  %s" % problem)
 	print("")
-	print("docs/DESIGN_SYSTEM.md section 1 tables against the two skin files")
+	print("docs/DESIGN_SYSTEM.md section 1 and 11.1 tables against the %d skin files" % SKIN_IDS.size())
 	var doc_problems: PackedStringArray = _check_design_doc()
 	total += 1
 	if doc_problems.is_empty():
-		print("  PASS  3 identity fields and %d tokens: names, order, types and both values match" % Palettes.skin_tokens().size())
+		print("  PASS  3 identity fields and %d tokens: names, order, types and every skin's values match" % _token_names().size())
 	else:
 		failed += 1
 		for problem: String in doc_problems:
 			print("  FAIL  %s" % problem)
+	var missing: PackedStringArray = PackedStringArray()
+	var known: PackedStringArray = Palettes.skin_tokens()
+	for token: String in _token_names():
+		if not known.has(token):
+			missing.append(token)
+	if not missing.is_empty():
+		print("  NOTE  GameSkin does not have %d tokens yet (grid-cell-artist adds them): %s" % [missing.size(), ", ".join(missing)])
 	print("")
 	print("Final skins: %d checks, %d failed" % [total, failed])
 	print("")
 	return Vector2i(total, failed)
 
 
-## The file loads as a GameSkin, writes every property itself (so a change to
-## a default in game_skin.gd can never change a skin silently), has the right
-## identity, and every color is opaque except the scrim.
+## What the medals and the light ring must be beyond single pairs.
+func _check_medals_and_light_ring(skin: Dictionary) -> PackedStringArray:
+	var problems: PackedStringArray = PackedStringArray()
+	for medal: String in MEDALS:
+		for bg: String in MEDAL_EDGE_BGS:
+			var edge: float = maxf(contrast(skin["medal_ink"], skin[bg]), contrast(skin[medal], skin[bg]))
+			if edge < MEDAL_EDGE_MIN:
+				problems.append("%s has no edge on %s: best %.2f:1, needs %.1f:1" % [medal, bg, edge, MEDAL_EDGE_MIN])
+	var faint: float = contrast(skin["faint_candidate_open"], skin["cell_bg"])
+	var normal: float = contrast(skin["candidate_open"], skin["cell_bg"])
+	if faint > LIGHT_RING_CEILING or faint >= normal * 0.5:
+		problems.append("the light ring's open candidate is %.2f:1 on a plain cell, the normal ring %.2f:1: not clearly lighter" % [faint, normal])
+	return problems
+
+
+## The skin file as name -> value: colors, floats, the id, the display name and
+## is_dark. Read as text so a token GameSkin does not have yet is still
+## checked. Empty if the file is missing.
+func _skin_values(id: String) -> Dictionary:
+	var values: Dictionary = {}
+	var order: PackedStringArray = PackedStringArray()
+	var path: String = Palettes.skin_path(id)
+	if not FileAccess.file_exists(path):
+		return values
+	var in_resource: bool = false
+	for line: String in FileAccess.get_file_as_string(path).split("\n"):
+		if line.begins_with("["):
+			in_resource = line.begins_with("[resource]")
+			continue
+		if not in_resource or not line.contains(" = "):
+			continue
+		var name: String = line.get_slice(" = ", 0).strip_edges()
+		if name == "script":
+			continue
+		values[name] = str_to_var(line.substr(line.find(" = ") + 3))
+		order.append(name)
+	_file_orders[id] = order
+	return values
+
+
+## Every token name of the section 1 token table, in order.
+func _token_names() -> PackedStringArray:
+	var names: PackedStringArray = PackedStringArray()
+	for cells: PackedStringArray in _doc_rows("## 1.", "| Token | Type | Pop light | Pop dark |"):
+		if cells[1] == "Color" or cells[1] == "float":
+			names.append(_unquote(cells[0]))
+	return names
+
+
+## The file loads, writes every property itself (so a change to a default in
+## game_skin.gd can never change a skin silently), has the right identity, and
+## every color is opaque except the scrim.
 func _check_skin_file(id: String) -> PackedStringArray:
 	var problems: PackedStringArray = PackedStringArray()
 	var path: String = Palettes.skin_path(id)
 	if not FileAccess.file_exists(path):
 		problems.append("%s does not exist; run tools/design/write_skins.gd" % path)
 		return problems
-	var skin: GameSkin = Palettes.skin(id)
-	if skin == null:
-		problems.append("%s does not load as a GameSkin" % path)
-		return problems
-	var written: Dictionary[String, bool] = {}
-	for line: String in FileAccess.get_file_as_string(path).split("
-"):
-		if line.contains(" = "):
-			written[line.get_slice(" = ", 0).strip_edges()] = true
+	var skin: Dictionary = _skin_values(id)
 	var names: PackedStringArray = PackedStringArray(Palettes.SKIN_IDENTITY_FIELDS)
-	names.append_array(Palettes.skin_tokens())
+	names.append_array(_token_names())
 	for name: String in names:
-		if not written.has(name):
+		if not skin.has(name):
 			problems.append("%s does not set %s" % [path.get_file(), name])
-	for token: String in Palettes.skin_tokens():
-		var kind: String = Palettes.skin_token_type(token)
-		if kind == "":
-			problems.append("%s has no type" % token)
-		elif kind == "Color":
-			var color: Color = skin.get(token)
+	for name: String in skin:
+		if not names.has(name):
+			problems.append("%s sets %s, which no table lists" % [path.get_file(), name])
+	for token: String in _token_names():
+		if skin.has(token) and skin[token] is Color:
+			var color: Color = skin[token]
 			if not SKIN_TRANSLUCENT.has(token) and color.a < 1.0:
 				problems.append("%s must be opaque" % token)
-	if String(skin.id) != id or skin.display_name.is_empty():
+	if String(skin.get("id", "")) != id or String(skin.get("display_name", "")).is_empty():
 		problems.append("identity fields not set")
-	if skin.is_dark != (id == "pop_dark"):
+	if bool(skin.get("is_dark", false)) != DARK_SKINS.has(id):
 		problems.append("is_dark is wrong")
 	return problems
 
 
+func _f(skin: Dictionary, name: String) -> float:
+	return float(skin[name])
+
+
 ## Board geometry and stroke sizes on the judged screen, at every density in
-## JUDGED_DENSITIES. The numbers are the same in both skins.
+## JUDGED_DENSITIES. The numbers are the same in every skin.
 func _check_skin_sizes() -> PackedStringArray:
 	var problems: PackedStringArray = PackedStringArray()
-	var s: GameSkin = Palettes.skin("pop_light")
-	var dark: GameSkin = Palettes.skin("pop_dark")
-	if s == null or dark == null:
+	var s: Dictionary = _skin_values("pop_light")
+	if s.is_empty():
 		problems.append("the skin files do not load")
 		return problems
-	for token: String in Palettes.skin_tokens():
-		if Palettes.skin_token_type(token) == "float" and s.get(token) != dark.get(token):
-			problems.append("%s differs between the skins; the size checks assume one value" % token)
-	var board_dp: float = JUDGED_DP_WIDTH - 2.0 * s.page_margin - s.shadow_offset - s.line_outer_w
+	for id: String in SKIN_IDS:
+		var other: Dictionary = _skin_values(id)
+		for token: String in other:
+			if other[token] is float and not is_equal_approx(float(other[token]), _f(s, token)):
+				problems.append("%s differs between pop_light and %s; the size checks assume one value" % [token, id])
+	var board_dp: float = JUDGED_DP_WIDTH - 2.0 * _f(s, "page_margin") - _f(s, "shadow_offset") - _f(s, "line_outer_w")
 	var font: Font = Fonts.get_font(Fonts.Weight.SEMIBOLD)
-	var has_chip_pad: bool = Palettes.skin_tokens().has("hint_cross_pad")
-	if not has_chip_pad:
-		problems.append("hint_cross_pad is not a GameSkin property")
 	for density: float in JUDGED_DENSITIES:
-		var ring_px: float = (board_dp / 9.0 - 2.0 * s.ring_inset) * density
+		var ring_px: float = (board_dp / 9.0 - 2.0 * _f(s, "ring_inset")) * density
 		var size_px: int = RingLayouts.fit_font_size(RingLayouts.Layout.ROWS, ring_px, font)
 		var size_dp: float = float(size_px) / density
 		var ink_dp: float = Fonts.digit_cell(font, size_px).y / density
 		print("  density %.3f: board %.1f dp, cell %.2f dp, candidates %d px = %.2f dp (floor %.1f), tallest digit %.2f dp" % [
 			density, board_dp, board_dp / 9.0, size_px, size_dp, CANDIDATE_FLOOR_DP, ink_dp])
-		if has_chip_pad:
-			problems.append_array(_check_chip(s, density, ring_px, size_px, font))
+		problems.append_array(_check_chip(s, density, ring_px, size_px, font))
 		if ink_dp < CANDIDATE_INK_FLOOR_DP:
 			problems.append("the tallest candidate digit is %.2f dp at density %.3f, below the %.1f dp floor" % [ink_dp, density, CANDIDATE_INK_FLOOR_DP])
 		if size_dp < CANDIDATE_FLOOR_DP:
 			problems.append("candidates are %.2f dp at density %.3f, below the %.1f dp floor" % [size_dp, density, CANDIDATE_FLOOR_DP])
-		var cell_px: float = maxf(1.0, roundf(s.line_cell_w * density))
-		var box_px: float = maxf(1.0, roundf(s.line_box_w * density))
+		var cell_px: float = maxf(1.0, roundf(_f(s, "line_cell_w") * density))
+		var box_px: float = maxf(1.0, roundf(_f(s, "line_box_w") * density))
 		if box_px < MIN_BOX_TO_CELL_WEIGHT * cell_px:
 			problems.append("box line %d px is not %.1f times the cell line %d px at density %.3f" % [int(box_px), MIN_BOX_TO_CELL_WEIGHT, int(cell_px), density])
-		if s.cross_mark_w * density < MIN_X_STROKE_PX:
-			problems.append("mark stroke %.2f px at density %.3f, below %.1f px" % [s.cross_mark_w * density, density, MIN_X_STROKE_PX])
-		if maxf(1.0, roundf(s.knockout_w * density)) < MIN_KNOCKOUT_PX:
+		if _f(s, "cross_mark_w") * density < MIN_X_STROKE_PX:
+			problems.append("mark stroke %.2f px at density %.3f, below %.1f px" % [_f(s, "cross_mark_w") * density, density, MIN_X_STROKE_PX])
+		if maxf(1.0, roundf(_f(s, "knockout_w") * density)) < MIN_KNOCKOUT_PX:
 			problems.append("knockout under 1 px")
-	if not is_equal_approx(s.candidate_gap, RingLayouts.GAP):
-		problems.append("candidate_gap %.2f differs from the fitting gap %.2f in ring_layouts.gd" % [s.candidate_gap, RingLayouts.GAP])
-	var frame_in: float = s.selection_frame_w * 0.5
-	var marks_in: float = s.hint_mark_w * 0.5
-	if s.ring_inset - frame_in < MIN_RING_CLEARANCE_DP or s.ring_inset - marks_in < MIN_RING_CLEARANCE_DP:
-		problems.append("ring box clears the frame and marks by %.2f dp, needs %.1f" % [s.ring_inset - maxf(frame_in, marks_in), MIN_RING_CLEARANCE_DP])
-	if s.ring_inset - s.line_outer_w * 0.5 < MIN_RING_LINE_CLEARANCE_DP:
-		problems.append("ring box clears the outer line by %.2f dp" % (s.ring_inset - s.line_outer_w * 0.5))
-	if s.hint_mark_w < s.selection_frame_w:
-		problems.append("hint marks (%.1f dp) must be at least as heavy as the frame (%.1f dp) to cover it" % [s.hint_mark_w, s.selection_frame_w])
-	var corner_dash: float = (1.0 - s.selection_mid_dash - 2.0 * s.selection_gap) * 0.5
+	if not is_equal_approx(_f(s, "candidate_gap"), RingLayouts.GAP):
+		problems.append("candidate_gap %.2f differs from the fitting gap %.2f in ring_layouts.gd" % [_f(s, "candidate_gap"), RingLayouts.GAP])
+	var frame_in: float = _f(s, "selection_frame_w") * 0.5
+	var marks_in: float = _f(s, "hint_mark_w") * 0.5
+	var inset: float = _f(s, "ring_inset")
+	if inset - frame_in < MIN_RING_CLEARANCE_DP or inset - marks_in < MIN_RING_CLEARANCE_DP:
+		problems.append("ring box clears the frame and marks by %.2f dp, needs %.1f" % [inset - maxf(frame_in, marks_in), MIN_RING_CLEARANCE_DP])
+	if inset - _f(s, "line_outer_w") * 0.5 < MIN_RING_LINE_CLEARANCE_DP:
+		problems.append("ring box clears the outer line by %.2f dp" % (inset - _f(s, "line_outer_w") * 0.5))
+	if _f(s, "hint_mark_w") < _f(s, "selection_frame_w"):
+		problems.append("hint marks (%.1f dp) must be at least as heavy as the frame (%.1f dp) to cover it" % [_f(s, "hint_mark_w"), _f(s, "selection_frame_w")])
+	var corner_dash: float = (1.0 - _f(s, "selection_mid_dash") - 2.0 * _f(s, "selection_gap")) * 0.5
 	if corner_dash <= 0.0:
 		problems.append("Cross Out frame has no corner dashes")
-	if s.hint_bracket_len + 0.001 < corner_dash:
-		problems.append("hint brackets (%.2f) must cover the corner dashes (%.2f)" % [s.hint_bracket_len, corner_dash])
-	if s.hint_tick_len + 0.001 < s.selection_mid_dash:
-		problems.append("hint ticks (%.2f) must cover the middle dashes (%.2f)" % [s.hint_tick_len, s.selection_mid_dash])
-	var box_cell_dp: float = s.line_box_w / s.line_cell_w
+	if _f(s, "hint_bracket_len") + 0.001 < corner_dash:
+		problems.append("hint brackets (%.2f) must cover the corner dashes (%.2f)" % [_f(s, "hint_bracket_len"), corner_dash])
+	if _f(s, "hint_tick_len") + 0.001 < _f(s, "selection_mid_dash"):
+		problems.append("hint ticks (%.2f) must cover the middle dashes (%.2f)" % [_f(s, "hint_tick_len"), _f(s, "selection_mid_dash")])
+	var box_cell_dp: float = _f(s, "line_box_w") / _f(s, "line_cell_w")
 	print("  box line %.1f dp / cell line %.1f dp = %.1f; Cross Out frame: corner dash %.2f, gap %.2f, middle dash %.2f of the side" % [
-		s.line_box_w, s.line_cell_w, box_cell_dp, corner_dash, s.selection_gap, s.selection_mid_dash])
+		_f(s, "line_box_w"), _f(s, "line_cell_w"), box_cell_dp, corner_dash, _f(s, "selection_gap"), _f(s, "selection_mid_dash")])
 	return problems
 
 
@@ -453,16 +552,16 @@ func _check_skin_sizes() -> PackedStringArray:
 ## and below by hint_cross_pad times the candidate font size (2.7). It must
 ## grow by at least a pixel, keep chips in neighboring rows apart, and clear
 ## the selection frame and the hint marks on the cell edge.
-func _check_chip(s: GameSkin, density: float, ring_px: float, size_px: int, font: Font) -> PackedStringArray:
+func _check_chip(s: Dictionary, density: float, ring_px: float, size_px: int, font: Font) -> PackedStringArray:
 	var problems: PackedStringArray = PackedStringArray()
-	var pad: float = s.get("hint_cross_pad")
+	var pad: float = _f(s, "hint_cross_pad")
 	var pad_px: float = pad * float(size_px)
 	var slot: Vector2 = Fonts.digit_cell(font, size_px)
 	var rows: float = float(RingLayouts.rows(RingLayouts.Layout.ROWS).size())
 	var row_gap_px: float = (ring_px - rows * slot.y) / (rows - 1.0)
 	var chip_gap_px: float = row_gap_px - 2.0 * pad_px
-	var edge_in_px: float = maxf(s.selection_frame_w, s.hint_mark_w) * 0.5 * density
-	var clearance_dp: float = (s.ring_inset * density - edge_in_px - pad_px) / density
+	var edge_in_px: float = maxf(_f(s, "selection_frame_w"), _f(s, "hint_mark_w")) * 0.5 * density
+	var clearance_dp: float = (_f(s, "ring_inset") * density - edge_in_px - pad_px) / density
 	var top_row: PackedInt32Array = RingLayouts.rows(RingLayouts.Layout.ROWS)[0]
 	var side_gap_px: float = (ring_px - float(top_row.size()) * slot.x) / float(top_row.size() - 1)
 	print("    hint cross chip %.0f by %.1f px: pad %.2f px, %.2f px between rows, %.2f px between top row chips, %.2f dp clear of the frame and marks" % [
@@ -476,74 +575,121 @@ func _check_chip(s: GameSkin, density: float, ring_px: float, size_px: int, font
 	return problems
 
 
-## The two tables in section 1 of docs/DESIGN_SYSTEM.md against the skin
-## files. Identity rows look like: | `id` | StringName | `pop_light` | `pop_dark` |
-## Token rows look like: | `token` | Color | `#RRGGBB` | `#RRGGBB` | what |
-## The token rows must list exactly GameSkin's tokens, in its order, with its
-## types and both files' values.
+## The body rows of the first table under a heading that starts with heading
+## (or, when heading is empty, the first table anywhere) whose header row starts
+## with header.
+func _doc_rows(heading: String, header: String) -> Array[PackedStringArray]:
+	var rows: Array[PackedStringArray] = []
+	if not FileAccess.file_exists(DESIGN_SYSTEM_PATH):
+		return rows
+	var lines: PackedStringArray = FileAccess.get_file_as_string(DESIGN_SYSTEM_PATH).split("\n")
+	var in_section: bool = heading.is_empty()
+	var in_table: bool = false
+	for line: String in lines:
+		if line.begins_with("## "):
+			in_section = heading.is_empty() or line.begins_with(heading)
+			continue
+		if not in_section:
+			continue
+		var trimmed: String = line.strip_edges()
+		if not in_table:
+			if trimmed.begins_with(header):
+				in_table = true
+			continue
+		if not trimmed.begins_with("|"):
+			break
+		if trimmed.begins_with("| ---"):
+			continue
+		var cells: PackedStringArray = PackedStringArray()
+		for cell: String in trimmed.trim_prefix("|").trim_suffix("|").split("|"):
+			cells.append(cell.strip_edges())
+		if cells[0].begins_with("`") and cells.size() >= 4:
+			rows.append(cells)
+	return rows
+
+
+## The tables in section 1 (Pop light and Pop dark, and every number) and in
+## section 11.1 (Mint, Grape and Ocean, colors only) against the five skin
+## files: every file sets the identity fields and the section 1 tokens in the
+## table's order, with the table's types and values. A number in Mint, Grape
+## and Ocean is Pop light's. The section 11.1 table lists every color token of
+## section 1, in the same order, and nothing else.
 func _check_design_doc() -> PackedStringArray:
 	var problems: PackedStringArray = PackedStringArray()
 	if not FileAccess.file_exists(DESIGN_SYSTEM_PATH):
 		problems.append("%s does not exist" % DESIGN_SYSTEM_PATH)
 		return problems
-	var light_skin: GameSkin = Palettes.skin("pop_light")
-	var dark_skin: GameSkin = Palettes.skin("pop_dark")
-	if light_skin == null or dark_skin == null:
-		problems.append("the skin files do not load")
-		return problems
-	var lines: PackedStringArray = FileAccess.get_file_as_string(DESIGN_SYSTEM_PATH).split("
-")
-	var in_section: bool = false
-	var rows: Array[PackedStringArray] = []
-	var identity: Array[PackedStringArray] = []
-	for line: String in lines:
-		if line.begins_with("## "):
-			in_section = line.begins_with("## 1.")
-			continue
-		if not in_section or not line.begins_with("| `"):
-			continue
-		var cells: PackedStringArray = PackedStringArray()
-		for cell: String in line.trim_prefix("|").trim_suffix("|").split("|"):
-			cells.append(cell.strip_edges())
-		if cells.size() < 4:
-			continue
+	var identity: Array[PackedStringArray] = _doc_rows("## 1.", "| Field | Type | `pop_light` | `pop_dark` |")
+	var token_rows: Array[PackedStringArray] = []
+	for cells: PackedStringArray in _doc_rows("## 1.", "| Token | Type | Pop light | Pop dark |"):
 		if cells[1] == "Color" or cells[1] == "float":
-			rows.append(cells)
-		elif cells[1] in ["StringName", "String", "bool"]:
-			identity.append(cells)
+			token_rows.append(cells)
+	var five: Array[PackedStringArray] = _doc_rows("## 11.", "| Token | Type | Mint | Grape | Ocean |")
 	if identity.size() != Palettes.SKIN_IDENTITY_FIELDS.size():
 		problems.append("the identity table has %d rows, GameSkin has %d identity fields" % [identity.size(), Palettes.SKIN_IDENTITY_FIELDS.size()])
-	for cells: PackedStringArray in identity:
-		var field: String = _unquote(cells[0])
-		for side: int in 2:
-			var skin: GameSkin = light_skin if side == 0 else dark_skin
-			var written: String = _unquote(cells[2 + side])
-			var actual: String = str(skin.get(field)) if field != "is_dark" else ("true" if skin.is_dark else "false")
-			if written != actual:
-				problems.append("%s %s: the table says %s, the file %s" % [field, Palettes.SKIN_IDS[side], written, actual])
-	var tokens: PackedStringArray = Palettes.skin_tokens()
-	if rows.size() != tokens.size():
-		problems.append("the table has %d token rows, GameSkin has %d tokens" % [rows.size(), tokens.size()])
-	var light: Dictionary = Palettes.skin_table("pop_light")
-	var dark: Dictionary = Palettes.skin_table("pop_dark")
-	for n: int in mini(rows.size(), tokens.size()):
-		var cells: PackedStringArray = rows[n]
-		var token: String = _unquote(cells[0])
-		if token != tokens[n]:
-			problems.append("row %d is %s, GameSkin has %s there" % [n + 1, token, tokens[n]])
+	var five_by_name: Dictionary[String, PackedStringArray] = {}
+	var five_colors: PackedStringArray = PackedStringArray()
+	for cells: PackedStringArray in five:
+		five_by_name[_unquote(cells[0])] = cells
+		if cells[1] == "Color":
+			five_colors.append(_unquote(cells[0]))
+	var table_colors: PackedStringArray = PackedStringArray()
+	for cells: PackedStringArray in token_rows:
+		if cells[1] == "Color":
+			table_colors.append(_unquote(cells[0]))
+	if five_colors != table_colors:
+		problems.append("the table of section 11.1 lists %d colors, section 1 has %d, or they differ in names or order" % [five_colors.size(), table_colors.size()])
+	var light: Dictionary = _skin_values("pop_light")
+	for side: int in SKIN_IDS.size():
+		var id: String = SKIN_IDS[side]
+		var skin: Dictionary = _skin_values(id)
+		if skin.is_empty():
+			problems.append("%s does not load" % id)
 			continue
-		var kind: String = Palettes.skin_token_type(token)
-		if cells[1] != kind:
-			problems.append("%s: the table says %s, GameSkin %s" % [token, cells[1], kind])
-		for side: int in 2:
-			var written: String = _unquote(cells[2 + side])
-			var expected: Variant = (light if side == 0 else dark)[token]
-			var where: String = Palettes.SKIN_IDS[side]
+		# Order: identity fields, then every token of the table.
+		var expected: PackedStringArray = PackedStringArray(Palettes.SKIN_IDENTITY_FIELDS)
+		for cells: PackedStringArray in token_rows:
+			expected.append(_unquote(cells[0]))
+		if _file_orders.get(id, PackedStringArray()) != expected:
+			problems.append("%s does not list its properties in the table's order" % id)
+		for cells: PackedStringArray in identity:
+			var field: String = _unquote(cells[0])
+			var written: String = ""
+			if side < 2:
+				written = _unquote(cells[2 + side])
+			elif five_by_name.has(field):
+				written = _unquote(five_by_name[field][side])
+			var actual: String = str(skin.get(field, ""))
+			if written != actual:
+				problems.append("%s %s: the table says %s, the file %s" % [field, id, written, actual])
+		for cells: PackedStringArray in token_rows:
+			var token: String = _unquote(cells[0])
+			var kind: String = cells[1]
+			var written: String = ""
+			if side < 2:
+				written = _unquote(cells[2 + side])
+			elif kind == "float":
+				written = _unquote(cells[2])
+			elif five_by_name.has(token):
+				written = _unquote(five_by_name[token][2 + side - 2])
+				if five_by_name[token][1] != "Color":
+					problems.append("%s: the table of section 11.1 says %s, section 1 says Color" % [token, five_by_name[token][1]])
+			else:
+				problems.append("%s has no row in the table of section 11.1" % token)
+				continue
+			if not skin.has(token):
+				continue
 			if kind == "Color":
-				if written.to_upper() != String(expected).to_upper():
-					problems.append("%s %s: the table says %s, the file %s" % [token, where, written, expected])
-			elif not written.is_valid_float() or not is_equal_approx(written.to_float(), float(expected)):
-				problems.append("%s %s: the table says %s, the file %s" % [token, where, written, str(expected)])
+				var color: Color = skin[token]
+				var got: String = "#" + color.to_html(color.a < 1.0).to_upper()
+				if written.to_upper() != got:
+					problems.append("%s %s: the table says %s, the file %s" % [token, id, written, got])
+			elif not written.is_valid_float() or not is_equal_approx(written.to_float(), float(skin[token])):
+				problems.append("%s %s: the table says %s, the file %s" % [token, id, written, str(skin[token])])
+		if side >= 2:
+			for token: String in light:
+				if light[token] is float and not is_equal_approx(float(light[token]), float(skin.get(token, -1.0))):
+					problems.append("%s %s is not Pop light's number" % [token, id])
 	return problems
 
 

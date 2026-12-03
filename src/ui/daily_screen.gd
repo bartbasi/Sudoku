@@ -1,0 +1,400 @@
+extends UiScreen
+## The Daily puzzles screen (GDD 18 and 21.3, DESIGN_SYSTEM.md 11.5): a title
+## row, then one scrolling column with the streak card, the month calendar and
+## the day card for the selected date, five level rows. The calendar opens on
+## today's month with today selected, never goes before January 2026 or past
+## the month of today, and a day after today cannot be selected. A tap on a
+## level row resumes, starts or (with another puzzle in progress) asks first,
+## as New puzzle does (GDD 15.2). When the phone's date is before 1 Jan 2026
+## or unreadable, the screen shows only its message. Today is always read
+## again from App, so a date that moves while the screen is open is followed.
+## Owner: ui-systems-dev.
+
+const TouchTarget := preload("res://src/ui/touch_target.gd")
+const CONFIRM_TEXT: String = "You have a %s puzzle in progress. Start the %s daily puzzle for %s? The current one will count as started, not completed."
+const WRONG_DATE_TEXT: String = "The phone's date looks wrong. Daily puzzles need a date from 1 Jan 2026 or later."
+const NOT_SOLVED: String = "Not solved yet"
+const IN_PROGRESS: String = "In progress"
+
+var streak_value: Label = null
+var best_value: Label = null
+var month_title: Label = null
+var prev_button: Button = null
+var next_button: Button = null
+var grid: MonthGrid = null
+var day_heading: Label = null
+## The five level rows, Beginner to Expert, and what each shows.
+var level_buttons: Array[Button] = []
+var captions: Array[Label] = []
+var caption_icons: Array[IconView] = []
+## What shows when the date is wrong, and what hides then.
+var message: Label = null
+var content: VBoxContainer = null
+var confirm: ConfirmDialog = null
+
+var _selected: String = ""
+var _year: int = 0
+var _month: int = 0
+var _chosen_level: int = -1
+var _chosen_date: String = ""
+
+
+func build() -> void:
+	var s: GameSkin = skin()
+	var stack: VBoxContainer = UiKit.vbox(s.space_s)
+	column.add_child(stack)
+	stack.add_child(UiKit.title_row("Daily puzzles", s.space_s, _on_back_pressed))
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	stack.add_child(scroll)
+	var rows: VBoxContainer = UiKit.vbox(s.space_m)
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(rows)
+
+	message = UiKit.label(ThemeFactory.BODY, WRONG_DATE_TEXT, true)
+	message.name = "DateMessage"
+	message.visible = false
+	rows.add_child(message)
+
+	content = UiKit.vbox(s.space_m)
+	content.name = "Content"
+	rows.add_child(content)
+	content.add_child(_streak_card(s))
+	content.add_child(_month_card(s))
+	content.add_child(_day_block(s))
+
+	var shadow_room: Control = Control.new()
+	shadow_room.custom_minimum_size.y = s.shadow_offset
+	rows.add_child(shadow_room)
+
+	confirm = ConfirmDialog.new()
+	confirm.name = "Confirm"
+	confirm.setup(s, "", "Keep playing", "Start new", ThemeFactory.BUTTON_DANGER)
+	confirm.confirmed.connect(_on_start_new)
+	confirm.cancelled.connect(_on_keep_playing)
+	add_child(confirm)
+
+	refresh()
+	if app != null:
+		app.records_changed.connect(refresh)
+		app.session_changed.connect(_on_session_changed)
+
+
+func handle_back() -> bool:
+	if confirm.is_open():
+		confirm.cancel()
+		return true
+	return false
+
+
+func on_shown() -> void:
+	refresh()
+
+
+# What shows -----------------------------------------------------------------------
+
+## The date selected in the calendar, "" while the phone's date is wrong.
+func selected_date() -> String:
+	return _selected
+
+
+## True while the screen shows its wrong date message instead of the calendar.
+func shows_wrong_date() -> bool:
+	return message.visible
+
+
+## Reads today again and repaints everything: the streak, the month, the day
+## card. A selected date that is now after today, or a month out of range,
+## falls back to today.
+func refresh() -> void:
+	if app == null or content == null:
+		return
+	var today: String = app.today()
+	var usable: bool = DailyPuzzle.is_playable(today, today)
+	content.visible = usable
+	message.visible = not usable
+	if not usable:
+		_selected = ""
+		_year = 0
+		_month = 0
+		return
+	var fell_back: bool = false
+	if _selected == "" or not DailyPuzzle.is_playable(_selected, today):
+		_selected = today
+		fell_back = true
+	var shown: int = _month_index(_year, _month)
+	if fell_back or _year == 0 or shown < _month_index(CalDate.year_of(DailyPuzzle.FIRST_DATE), CalDate.month_of(DailyPuzzle.FIRST_DATE)) or shown > _month_index(CalDate.year_of(today), CalDate.month_of(today)):
+		_year = CalDate.year_of(today)
+		_month = CalDate.month_of(today)
+	_paint(today)
+
+
+func _paint(today: String) -> void:
+	UiKit.set_text(streak_value, day_count_text(app.daily.current_streak(today)))
+	UiKit.set_text(best_value, day_count_text(app.daily.best_streak()))
+	UiKit.set_text(month_title, "%s %d" % [CalDate.month_name(_month), _year])
+	prev_button.disabled = _month_index(_year, _month) <= _month_index(CalDate.year_of(DailyPuzzle.FIRST_DATE), CalDate.month_of(DailyPuzzle.FIRST_DATE))
+	next_button.disabled = _month_index(_year, _month) >= _month_index(CalDate.year_of(today), CalDate.month_of(today))
+	grid.show_month(_year, _month, today, _selected, app.daily)
+	UiKit.set_text(day_heading, "Today" if _selected == today else CalDate.label(_selected))
+	for level: int in Levels.COUNT:
+		_paint_row(level)
+
+
+func _paint_row(level: int) -> void:
+	var caption: Label = captions[level]
+	var icon: IconView = caption_icons[level]
+	if app.is_daily_in_progress(_selected, level):
+		UiKit.set_text(caption, IN_PROGRESS)
+		icon.icon = Icons.PLAY
+		icon.visible = true
+	elif app.daily.is_level_done(_selected, level):
+		UiKit.set_text(caption, solved_text(app.daily.best_score(_selected, level), app.daily.best_seconds(_selected, level)))
+		icon.icon = Icons.CHECK
+		icon.visible = true
+	else:
+		UiKit.set_text(caption, NOT_SOLVED)
+		icon.visible = false
+	icon.queue_redraw()
+
+
+## "0 days", "1 day", "4 days" (GDD 21.3).
+static func day_count_text(days: int) -> String:
+	return "%d %s" % [days, "day" if days == 1 else "days"]
+
+
+## "Solved: 595 points, 22:30", "1 point" for one (GDD 21.3).
+static func solved_text(score: int, seconds: int) -> String:
+	return "Solved: %d %s, %s" % [score, "point" if score == 1 else "points", UiKit.format_time(seconds)]
+
+
+static func _month_index(year: int, month: int) -> int:
+	return year * 12 + month - 1
+
+
+# Moving around the calendar ----------------------------------------------------------
+
+## The previous month, never before January 2026.
+func show_previous_month() -> void:
+	_step_month(-1)
+
+
+## The next month, never after the month of today.
+func show_next_month() -> void:
+	_step_month(1)
+
+
+func _step_month(step: int) -> void:
+	if app == null or _year == 0:
+		return
+	var today: String = app.today()
+	if not DailyPuzzle.is_playable(today, today):
+		return
+	var index: int = _month_index(_year, _month) + step
+	var first: int = _month_index(CalDate.year_of(DailyPuzzle.FIRST_DATE), CalDate.month_of(DailyPuzzle.FIRST_DATE))
+	var last: int = _month_index(CalDate.year_of(today), CalDate.month_of(today))
+	if index < first or index > last:
+		return
+	_year = index / 12
+	_month = index % 12 + 1
+	_paint(today)
+
+
+## Selects a day. A day after today, or one that is not a real date, does
+## nothing.
+func select_date(date: String) -> void:
+	if app == null:
+		return
+	var today: String = app.today()
+	if not DailyPuzzle.is_playable(date, today):
+		return
+	_selected = date
+	_paint(today)
+
+
+# Starting a puzzle -----------------------------------------------------------------------
+
+## A level row was tapped. That daily is the puzzle in progress: open the
+## play screen. No puzzle in progress: start it. Another puzzle in progress:
+## ask first. Nothing happens while a puzzle is being made.
+func choose(level: int) -> void:
+	if app.is_generating():
+		return
+	var date: String = _selected
+	if date == "" or not Levels.is_valid(level) or not DailyPuzzle.is_playable(date, app.today()):
+		return
+	if app.is_daily_in_progress(date, level):
+		app.goto(AppService.PLAY)
+		return
+	if not app.has_puzzle_in_progress():
+		app.start_daily(date, level)
+		return
+	_chosen_level = level
+	_chosen_date = date
+	UiKit.set_text(confirm.body, CONFIRM_TEXT % [Levels.name_of(app.session.level), Levels.name_of(level), CalDate.label(date)])
+	confirm.show_dialog()
+
+
+func _on_start_new() -> void:
+	var level: int = _chosen_level
+	var date: String = _chosen_date
+	_chosen_level = -1
+	_chosen_date = ""
+	# The date can have moved while the dialog was open: never abandon a
+	# puzzle for a daily that cannot start.
+	if not Levels.is_valid(level) or not DailyPuzzle.is_playable(date, app.today()):
+		_on_keep_playing()
+		return
+	app.abandon_puzzle()
+	app.start_daily(date, level)
+
+
+## Keep playing returns to the puzzle in progress, unchanged.
+func _on_keep_playing() -> void:
+	_chosen_level = -1
+	_chosen_date = ""
+	if app.has_puzzle_in_progress():
+		app.goto(AppService.PLAY)
+
+
+func _on_session_changed(_session: GameSession) -> void:
+	refresh()
+
+
+# Building ------------------------------------------------------------------------------------
+
+func _streak_card(s: GameSkin) -> PanelContainer:
+	var card: PanelContainer = UiKit.panel(ThemeFactory.CARD)
+	card.name = "StreakCard"
+	var row: HBoxContainer = UiKit.hbox(s.space_m)
+	card.add_child(row)
+	var badge: PanelContainer = UiKit.panel(ThemeFactory.CELEBRATE_STICKER)
+	badge.name = "Badge"
+	badge.custom_minimum_size = Vector2(DailySizes.STREAK_BADGE, DailySizes.STREAK_BADGE)
+	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var center: CenterContainer = CenterContainer.new()
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.add_child(center)
+	var flame: IconView = IconView.new()
+	flame.name = "Flame"
+	flame.icon = Icons.FLAME
+	flame.theme_type_variation = ThemeFactory.CELEBRATE_STICKER_LABEL
+	flame.custom_minimum_size = Vector2(DailySizes.STREAK_ICON, DailySizes.STREAK_ICON)
+	center.add_child(flame)
+	row.add_child(badge)
+	streak_value = _stat(row, s, "Streak")
+	best_value = _stat(row, s, "Best streak")
+	return card
+
+
+## A caption over a value, added to row. Returns the value label.
+func _stat(row: HBoxContainer, s: GameSkin, caption: String) -> Label:
+	var box: VBoxContainer = UiKit.vbox(0.0)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_child(UiKit.label(ThemeFactory.CAPTION, caption))
+	var value: Label = UiKit.label(ThemeFactory.VALUE, "")
+	box.add_child(value)
+	row.add_child(box)
+	return value
+
+
+func _month_card(s: GameSkin) -> PanelContainer:
+	var card: PanelContainer = UiKit.panel(ThemeFactory.CALENDAR_CARD)
+	card.name = "MonthCard"
+	var inside: VBoxContainer = UiKit.vbox(0.0)
+	card.add_child(inside)
+
+	var header: HBoxContainer = UiKit.hbox(0.0)
+	header.custom_minimum_size.y = Layout.HEADER_ROW
+	var prev: TouchTarget = UiKit.icon_button(Icons.BACK)
+	prev.name = "PrevMonth"
+	prev.button.pressed.connect(show_previous_month)
+	prev_button = prev.button
+	header.add_child(prev)
+	month_title = UiKit.label(ThemeFactory.VALUE, "")
+	month_title.name = "MonthTitle"
+	month_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	month_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	month_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	header.add_child(month_title)
+	var next: TouchTarget = UiKit.icon_button(Icons.NEXT)
+	next.name = "NextMonth"
+	next.button.pressed.connect(show_next_month)
+	next_button = next.button
+	header.add_child(next)
+	inside.add_child(header)
+	inside.add_child(_gap(s.space_s))
+
+	var weekdays: HBoxContainer = UiKit.hbox(DailySizes.CELL_OVERLAP)
+	weekdays.name = "Weekdays"
+	for name_of_day: String in MonthGrid.WEEKDAYS:
+		var heading: Label = UiKit.label(ThemeFactory.CAPTION, name_of_day)
+		heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		weekdays.add_child(heading)
+	inside.add_child(weekdays)
+	inside.add_child(_gap(s.space_xs))
+
+	grid = MonthGrid.new()
+	grid.name = "Grid"
+	grid.day_selected.connect(select_date)
+	inside.add_child(grid)
+	return card
+
+
+func _gap(height: float) -> Control:
+	var gap: Control = Control.new()
+	gap.custom_minimum_size.y = height
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return gap
+
+
+func _day_block(s: GameSkin) -> VBoxContainer:
+	var block: VBoxContainer = UiKit.vbox(s.space_s)
+	block.name = "DayBlock"
+	day_heading = UiKit.label(ThemeFactory.VALUE, "")
+	day_heading.name = "DayHeading"
+	block.add_child(day_heading)
+	var rows: VBoxContainer = UiKit.vbox(s.space_m)
+	block.add_child(rows)
+	for level: int in Levels.COUNT:
+		rows.add_child(_level_row(s, level))
+	return block
+
+
+func _level_row(s: GameSkin, level: int) -> Button:
+	var row: Button = UiKit.button(ThemeFactory.LIST_BUTTON, "", UiSizes.ROW)
+	row.name = Levels.name_of(level)
+	var line: HBoxContainer = UiKit.hbox(s.space_m)
+	line.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	line.offset_left = s.space_m + s.outline_w
+	line.offset_right = -(s.space_m + s.outline_w)
+	row.add_child(line)
+	var words: VBoxContainer = UiKit.vbox(0.0)
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(words)
+	words.add_child(UiKit.label(ThemeFactory.HEADING, Levels.name_of(level)))
+	var under: HBoxContainer = UiKit.hbox(s.space_xs)
+	words.add_child(under)
+	var icon: IconView = IconView.new()
+	icon.name = "CaptionIcon"
+	icon.theme_type_variation = ThemeFactory.BODY_SMALL
+	icon.custom_minimum_size = Vector2(DailySizes.CAPTION_ICON, DailySizes.CAPTION_ICON)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	icon.visible = false
+	under.add_child(icon)
+	var caption: Label = UiKit.label(ThemeFactory.BODY_SMALL, NOT_SOLVED)
+	caption.name = "Caption"
+	under.add_child(caption)
+	var pips: LevelPips = LevelPips.new()
+	pips.level = level
+	pips.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	line.add_child(pips)
+	row.pressed.connect(choose.bind(level))
+	level_buttons.append(row)
+	captions.append(caption)
+	caption_icons.append(icon)
+	return row

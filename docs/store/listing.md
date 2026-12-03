@@ -100,3 +100,72 @@ Production > Countries/regions: add all, or just the ones you want.
 ## Not in the listing
 
 The listing names no other game or app. The rules are described in Sudoku's own words.
+
+## Version 1.1 (built, waiting for Bart's review)
+
+Nothing here is live. The 1.0 texts above stay as they are until Bart approves 1.1 and uploads it. Version code 2, version name 1.1.
+
+**What's new** (Release notes, 500 characters at most): 472 characters
+
+```
+New in 1.1:
+- Scores: your ten best results for each level and overall, kept on your phone
+- Five daily puzzles every day, one per level, with a calendar and a streak
+- Twenty trophies to earn
+- The number pad shows how many of each digit are still missing
+- Rows, columns and boxes flash with a chime when they fill, and a solved puzzle plays a fanfare with confetti
+- Three new looks: Mint, Grape and Ocean
+- Light candidates: a setting that draws the ring in light grey
+```
+
+**Proposed full description for 1.1** (4,000 characters at most): 3383 characters
+
+<!-- full description 1.1 start -->
+A calm, classic 9 by 9 Sudoku with one big difference: every empty cell shows all nine candidates around its edge. You never have to write pencil marks. As you rule a digit out, you cross it out by hand, and it stays visible under its X, so you can always see what you already ruled out. Change your mind and tap it again to bring it back.
+
+HOW IT PLAYS
+Pick a cell, then tap a digit. The number pad shows how many of each digit are still missing. In Place mode the digit goes in the cell. In Cross Out mode it crosses that candidate in the ring. Undo takes back any step, and erasing a digit brings back every mark exactly as you left it. Mistakes are shown as conflicts only, so the game never tells you the answer. Fill a row, column or box with nine different digits and it flashes with a short chime. A solved puzzle ends with a fanfare and confetti.
+
+FIVE LEVELS
+Beginner, Easy, Medium, Hard and Expert. Every puzzle has exactly one solution and can be solved by logic alone. Puzzles are made on your phone, so they never run out, and Expert puzzles come from a large set built into the game.
+
+HINTS THAT TEACH
+A hint never fills anything in. It points to a wrong digit, or it shows the next logical step and explains why, highlighting the candidate to cross out. Each hint costs a fifth of the puzzle's points, so you decide how much help is worth it.
+
+LESSONS
+Five short lessons teach the basics: how Sudoku works, the candidate ring and Cross Out, the last empty cell, the hidden single and the naked single. Each one lets you try the idea on a real board.
+
+SCORE AND SCOREBOARD
+Each level has its own points. Finish faster for a time bonus. Every finished puzzle goes on your scoreboard: the ten best scores for each level and the ten best overall, with the date, the time and the hints used. Stats keep, for every level, the puzzles you started and finished, your best and average times and your best score, and the game tells you when you beat a best. Scores stay on your phone. There is no online leaderboard.
+
+DAILY PUZZLES
+Five new puzzles every day, one for each level, the same for everyone on that date. The game makes them on your phone from the date, so nothing is downloaded. A calendar shows the days you have finished, and a streak counts the days in a row.
+
+TROPHIES
+Twenty trophies to earn just by playing, from your first solve to a long streak. Each one is drawn by the game itself.
+
+YOUR WAY
+- Five looks: Light, Dark, Mint, Grape and Ocean
+- Auto Cross, off by default, crosses candidates for you as you place digits
+- Show candidates can hide the rings if you prefer a plain board
+- Light candidates draws the rings in light grey so the big digits stand out
+- Your puzzle is saved as you play; close the app and pick up where you left off
+- Plays in portrait and works well on foldables and in split screen
+
+FREE AND PRIVATE
+Sudoku is free. There are no ads, no purchases, no accounts and no tracking. It works fully offline, asks for no permissions and collects no data. Everything it saves stays on your phone. Every picture and sound in the game is made by its own code.
+
+Sudoku is open source, free software under the GNU GPL version 3 with additional terms, made by Play, Inc. The code is at github.com/bartbasi/Sudoku. If you would like to support more games like it, there is a quiet Buy me a coffee button, never expected and always appreciated.
+<!-- full description 1.1 end -->
+
+**What changed against the 1.0 text**
+
+- SCORE AND STATS became SCORE AND SCOREBOARD, with the ten best scores per level and overall, kept on the phone. It says there is no online leaderboard.
+- New sections DAILY PUZZLES (made on the phone from the date, nothing downloaded, calendar and streak) and TROPHIES (earned by playing).
+- HOW IT PLAYS now mentions the pad's missing digit counts, the row, column and box flash with a chime, and the fanfare and confetti.
+- YOUR WAY: "Light and dark looks" became five looks, and a Light candidates line was added.
+- Short description, tags, FIVE LEVELS, HINTS THAT TEACH, LESSONS and FREE AND PRIVATE are unchanged.
+
+**Data safety**: the answers do not change for 1.1. Nothing is collected or shared, there is no network code, and the scoreboard, daily log and trophies are saved only in the app's private storage on the phone.
+
+**Graphics**: the screenshots in docs/store/graphics/ are the 1.0 ones. They were not regenerated for 1.1. Consider making new ones once the 1.1 screens are final (for example the Scores screen, the Daily calendar, trophies), with the command in docs/release.md section 3.

@@ -1,8 +1,9 @@
 extends UiScreen
 ## The main menu (DESIGN_SYSTEM.md 7.1, GDD 15.1 and 15.7): the SUDOKU
 ## wordmark, the hero, then Continue (only with a puzzle in progress, with
-## its level and time), New puzzle, then Lessons and Stats, and Settings and
-## About, side by side in two rows, then the smaller Buy me a coffee button. About opens
+## its level and time), then New puzzle | Daily, Lessons | Scores and
+## Settings | About, three rows of two (GDD 21.1), then the smaller Buy me a
+## coffee button. Daily and Scores open their screens; About opens
 ## the About screen over this one; Back there comes back here. Buy me a
 ## coffee hands the support page to the phone's web browser
 ## (App.open_support_page); the game itself sends nothing. About and Buy me
@@ -24,8 +25,9 @@ var continue_button: Button = null
 ## The level and time line inside Continue.
 var continue_caption: Label = null
 var new_button: Button = null
+var daily_button: Button = null
 var lessons_button: Button = null
-var stats_button: Button = null
+var scores_button: Button = null
 var settings_button: Button = null
 var about_button: Button = null
 ## The face of Buy me a coffee; coffee_touch is its 48 dp touch area.
@@ -55,21 +57,24 @@ func build() -> void:
 	second.add_child(UiKit.with_shadow_room(buttons, s))
 	continue_button = _continue_button()
 	buttons.add_child(continue_button)
-	new_button = UiKit.button(ThemeFactory.BUTTON_SECONDARY, "New puzzle", Layout.BUTTON_TALL)
-	new_button.name = "NewPuzzle"
-	new_button.pressed.connect(func() -> void: app.goto(AppService.LEVEL_SELECT))
-	buttons.add_child(new_button)
-	# Lessons, Stats, Settings and About in two rows of two, in reading
-	# order (GDD 15.7). A row of three does not fit the right half of the
-	# smallest side by side window, and a fifth full row has no height there.
+	# New puzzle and Daily, Lessons and Scores, Settings and About: three rows
+	# of two, in reading order (GDD 21.1, DESIGN_SYSTEM.md 11.2). A row of
+	# three does not fit the right half of the smallest side by side window,
+	# and a fifth full row has no height there.
+	var first_pair: HBoxContainer = UiKit.hbox(s.space_m)
+	first_pair.name = "FirstPair"
+	buttons.add_child(first_pair)
 	var top_pair: HBoxContainer = UiKit.hbox(s.space_m)
 	top_pair.name = "TopPair"
 	buttons.add_child(top_pair)
 	var bottom_pair: HBoxContainer = UiKit.hbox(s.space_m)
 	bottom_pair.name = "BottomPair"
 	buttons.add_child(bottom_pair)
+	new_button = _half(first_pair, "New puzzle", func() -> void: app.goto(AppService.LEVEL_SELECT))
+	new_button.name = "NewPuzzle"
+	daily_button = _half(first_pair, "Daily", _on_daily)
 	lessons_button = _half(top_pair, "Lessons", func() -> void: app.goto(AppService.LESSONS))
-	stats_button = _half(top_pair, "Stats", func() -> void: app.goto(AppService.STATS))
+	scores_button = _half(top_pair, "Scores", _on_scores)
 	settings_button = _half(bottom_pair, "Settings", func() -> void: app.goto(AppService.SETTINGS))
 	about_button = _half(bottom_pair, "About", _on_about)
 	var coffee: UiKit.TouchTarget = UiKit.coffee_button()
@@ -85,14 +90,24 @@ func on_shown() -> void:
 	refresh()
 
 
-## A secondary button that takes an equal share of row.
+## A half width button that takes an equal share of row.
 func _half(row: HBoxContainer, text: String, action: Callable) -> Button:
-	var button: Button = UiKit.button(ThemeFactory.BUTTON_SECONDARY, text, Layout.BUTTON_TALL)
+	var button: Button = UiKit.button(ThemeFactory.BUTTON_HALF, text, Layout.BUTTON_TALL)
 	button.name = text
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.pressed.connect(action)
 	row.add_child(button)
 	return button
+
+
+func _on_daily() -> void:
+	if app != null and not app.is_generating():
+		app.goto(AppService.DAILY)
+
+
+func _on_scores() -> void:
+	if app != null and not app.is_generating():
+		app.goto(AppService.RECORDS)
 
 
 func _on_about() -> void:
@@ -127,7 +142,7 @@ static func move_to_half(box: HalvesBox, item: Control, side: bool) -> void:
 func refresh() -> void:
 	var has_puzzle: bool = app != null and app.has_puzzle_in_progress()
 	continue_button.visible = has_puzzle
-	new_button.theme_type_variation = ThemeFactory.BUTTON_SECONDARY if has_puzzle else ThemeFactory.BUTTON_PRIMARY
+	new_button.theme_type_variation = ThemeFactory.BUTTON_HALF if has_puzzle else ThemeFactory.BUTTON_HALF_PRIMARY
 	if has_puzzle:
 		var line: String = "%s, %s" % [Levels.name_of(app.session.level), UiKit.format_time(app.session.elapsed_seconds())]
 		UiKit.set_text(continue_caption, line)

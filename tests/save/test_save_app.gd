@@ -153,12 +153,25 @@ func test_wrong_typed_and_out_of_range_puzzle_fields_give_no_puzzle() -> void:
 		assert_eq(app.load_session_file(), null, "%s = %s" % [change[0], str(change[1])])
 	# Every field but the hint is required; a missing hint means none on screen.
 	for key: String in good.keys():
-		if key == "hint":
+		if key == "hint" or key == "daily":
 			continue
 		var data: Dictionary = good.duplicate(true)
 		data.erase(key)
 		Fx.write_text(path, Fx.wrap(data))
 		assert_eq(app.load_session_file(), null, "missing %s" % key)
+	# A save from before 1.1 has no daily date: it loads as an ordinary puzzle.
+	var older: Dictionary = good.duplicate(true)
+	older.erase("daily")
+	Fx.write_text(path, Fx.wrap(older))
+	var old_session: GameSession = app.load_session_file()
+	assert_ne(old_session, null, "missing daily loads")
+	if old_session != null:
+		assert_eq(old_session.daily_date, "")
+	for bad: Variant in [5, "2026-02-30", "x", [], true]:
+		var data: Dictionary = good.duplicate(true)
+		data["daily"] = bad
+		Fx.write_text(path, Fx.wrap(data))
+		assert_eq(app.load_session_file(), null, "daily = %s" % str(bad))
 	Fx.write_text(path, Fx.wrap(good))
 	assert_ne(app.load_session_file(), null, "the unchanged data loads")
 	app.free()
