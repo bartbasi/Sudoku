@@ -183,6 +183,10 @@ func refresh() -> void:
 	var usable: bool = DailyPuzzle.is_playable(today, today)
 	message.visible = not usable
 	layout.queue_sort()
+	# A dialog for a daily that can no longer be played (the phone's date turned
+	# wrong, or went back before the chosen day) closes as Keep playing.
+	if confirm != null and confirm.is_open() and (not usable or not DailyPuzzle.is_playable(_chosen_date, today)):
+		confirm.cancel()
 	if not usable:
 		_selected = ""
 		_year = 0

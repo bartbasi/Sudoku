@@ -8,7 +8,7 @@ const ROOT: String = "user://test_scratch"
 
 ## An empty folder of its own under user://test_scratch.
 static func fresh_dir(tag: String) -> String:
-	var dir: String = ROOT.path_join("%s_%d" % [tag, Time.get_ticks_usec()])
+	var dir: String = ROOT.path_join("%s_%d_%d" % [tag, OS.get_process_id(), Time.get_ticks_usec()])
 	wipe(dir)
 	DirAccess.make_dir_recursive_absolute(dir)
 	return dir

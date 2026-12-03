@@ -142,25 +142,28 @@ func test_main_thread_cost_at_2000_steps() -> void:
 	app.request_session_save()
 	app.call(&"_queued_session_save")
 	_wait_for_worker(writer)
-	var now_us: int = 0
+	# The best round counts, not the average: a busy machine slows single
+	# rounds, and what this protects is what the save costs when it has the
+	# processor to itself.
+	var now_us: int = 1 << 40
 	for i: int in ROUNDS:
 		app.request_session_save()
 		var start: int = Time.get_ticks_usec()
 		app.call(&"_queued_session_save")
-		now_us += Time.get_ticks_usec() - start
+		now_us = mini(now_us, Time.get_ticks_usec() - start)
 		_wait_for_worker(writer)
 
 	# What ran on the main thread before: to_dict() of the whole session.
-	var before_us: int = 0
+	var before_us: int = 1 << 40
 	for i: int in ROUNDS:
 		var start: int = Time.get_ticks_usec()
 		var data: Dictionary = session.to_dict()
-		before_us += Time.get_ticks_usec() - start
+		before_us = mini(before_us, Time.get_ticks_usec() - start)
 		assert_true(not data.is_empty())
 
-	var now_ms: float = float(now_us) / float(ROUNDS) / 1000.0
-	var before_ms: float = float(before_us) / float(ROUNDS) / 1000.0
-	print("  main thread per save at %d steps: snapshot and hand off %.3f ms, to_dict before %.3f ms" % [steps, now_ms, before_ms])
+	var now_ms: float = float(now_us) / 1000.0
+	var before_ms: float = float(before_us) / 1000.0
+	print("  main thread per save (best of %d) at %d steps: snapshot and hand off %.3f ms, to_dict before %.3f ms" % [ROUNDS, steps, now_ms, before_ms])
 	assert_true(now_ms < before_ms, "the main thread does less than before")
 	assert_true(now_ms < 2.0, "well under a frame (%.3f ms)" % now_ms)
 	assert_eq(_saved(app), _as_saved(session.to_dict()), "and the file is still exactly to_dict()")

@@ -14,13 +14,12 @@ extends SceneTree
 ## main menu, the first launch offer, the pause menu, the completion screen
 ## (with About and Buy me a coffee where GDD 15.7 puts them, Settings too),
 ## the lists and the confirm dialog. Prints one line per failure and exits 0
-## only when every check passes. Saves go to user://window_check, which is
+## only when every check passes. Saves go to a folder of this run under user://, which is
 ## wiped before and after.
 ## Owner: ui-systems-dev.
 
 const Fx := preload("res://tests/save/save_fixtures.gd")
 const Model := preload("res://tools/design/layout_model.gd")
-const SAVE_DIR: String = "user://window_check"
 ## Rects may touch; anything closer than this counts as an overlap.
 const SLACK: float = 0.5
 ## Frames to wait after a change, so every container has sorted.
@@ -28,6 +27,8 @@ const SETTLE_FRAMES: int = 4
 ## The whole run must end well inside this many seconds.
 const WATCHDOG_SECONDS: float = 240.0
 
+## A folder of this run alone (process id and tick count), so two runs at once never share files.
+var SAVE_DIR: String = "user://window_check_%d_%d" % [OS.get_process_id(), Time.get_ticks_usec()]
 var _failures: PackedStringArray = PackedStringArray()
 var _checks: int = 0
 var _app: AppService = null
@@ -532,7 +533,8 @@ func _check_completion_v11(screen: Control, window: Shape, where: String, shown:
 	var faces: Array[Rect2] = []
 	var shapes: Array[PackedVector2Array] = []
 	var items: Array = stickers.duplicate()
-	items.append(screen.get(&"more_sticker"))
+	if screen.get(&"more_sticker") != null:
+		items.append(screen.get(&"more_sticker"))
 	for item: Variant in items:
 		var face: Rect2 = _tilted((item as Control).get_node(^"Face") as Control)
 		var shape: PackedVector2Array = _outline_of((item as Control).get_node(^"Face") as Control)

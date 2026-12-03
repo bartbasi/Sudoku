@@ -72,7 +72,7 @@ These came up during the work. None is built; each needs Bart's yes.
 
 ## How it was checked
 
-- 1,029 automated tests pass (684 before the update). They include a check of every screen in every supported window shape, in all five skins for the new screens.
+- 1,033 automated tests pass (684 before the update). They include a check of every screen in every supported window shape, in all five skins for the new screens.
 - The contrast checker passes for all five skins, including the light candidate ring on every cell color.
 - QA review: `docs/reviews/qa-1.1.md`. No Critical or High finding. All 36 new acceptance tests pass. A 1.0 save loads with nothing lost.
 - Security review: `docs/reviews/security-1.1.md`. No Critical, High or Medium finding. No network code, no permissions, nothing third party, no image, audio or font files.

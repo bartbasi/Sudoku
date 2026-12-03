@@ -21,7 +21,6 @@ extends SceneTree
 
 const Fx := preload("res://tests/save/save_fixtures.gd")
 const Model := preload("res://tools/design/layout_model.gd")
-const SAVE_DIR: String = "user://window_check_v11"
 ## Rects may touch; anything closer than this counts as an overlap.
 const SLACK: float = 0.5
 const SETTLE_FRAMES: int = 4
@@ -31,6 +30,8 @@ const DEFAULT_TODAY: String = "2026-12-02"
 ## Windows that also run every skin (the first words of their labels).
 const SKIN_WINDOWS: Array[String] = ["320 x 568", "360 x 800", "inner top half", "Fold5 inner 690 x 829"]
 
+## A folder of this run alone (process id and tick count), so two runs at once never share files.
+var SAVE_DIR: String = "user://window_check_v11_%d_%d" % [OS.get_process_id(), Time.get_ticks_usec()]
 var _failures: PackedStringArray = PackedStringArray()
 var _checks: int = 0
 var _app: AppService = null

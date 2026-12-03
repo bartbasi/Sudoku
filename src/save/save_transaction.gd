@@ -50,7 +50,10 @@ static func staged_path(dir: String, file_name: String) -> String:
 ## DONE, or FAILED when nothing was committed. stop_after is for tests: the
 ## run ends after that many steps (one per staged file, one for the marker, one
 ## per rename), leaving the folder as a kill at that point would. -1 runs it all.
-static func run(dir: String, files: Dictionary, max_bytes: int, stop_after: int = -1) -> int:
+## When DONE is returned, written (if given) is filled with the names of the
+## files that were really committed, which leaves out any file that was over
+## max_bytes.
+static func run(dir: String, files: Dictionary, max_bytes: int, stop_after: int = -1, written: Array[String] = []) -> int:
 	var steps: int = 0
 	var staged: Array[String] = []
 	for file_name: String in files:
@@ -90,6 +93,7 @@ static func run(dir: String, files: Dictionary, max_bytes: int, stop_after: int 
 		SaveStore.remove(dir.path_join(MARKER_FILE))
 		return FAILED
 	SaveStore.remove(dir.path_join(MARKER_FILE))
+	written.append_array(staged)
 	return DONE
 
 

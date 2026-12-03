@@ -23,6 +23,8 @@ func test_every_screen_lays_out_on_every_window() -> void:
 			fail(line.substr(5))
 		elif line.begins_with("window_check: "):
 			summary = line
+		elif line.contains("SCRIPT ERROR") or line.contains("Parse Error"):
+			fail(line)
 	print("  ", summary if not summary.is_empty() else "window_check printed no summary")
 	assert_eq(code, 0, "window_check exit code")
 	assert_true(summary.ends_with(" 0 failed"), "window_check: %s" % summary)

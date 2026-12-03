@@ -122,8 +122,9 @@ var _making_daily: String = ""
 ## save_all writes only what changed (QA 1.1 L5). A file that was missing or
 ## damaged at load has no entry and is written at the next save.
 var _on_disk: Dictionary[String, String] = {}
-## Test hook for the completion transaction: end it after this many steps, as
-## a kill would (SaveTransaction.run). -1 runs it whole.
+## TEST HOOK, never set by the game. Only tests/ui/test_app_v11_completion.gd
+## sets it, to end the completion transaction after this many steps as a kill
+## would (SaveTransaction.run). -1, the value in every real run, runs it whole.
 var _kill_completion_after: int = -1
 
 
@@ -497,6 +498,8 @@ func on_puzzle_completed() -> CompletionResult:
 		result.daily_date = session.daily_date
 		result.streak = daily.current_streak(day)
 	result.total_score = scoreboard.total_score()
+	# True here means only that the test hook _kill_completion_after stopped the
+	# save, as a kill would. The result is returned and the puzzle file is left.
 	if _commit_completion(repeat):
 		return result
 	_save_queued = false
@@ -511,8 +514,9 @@ func on_puzzle_completed() -> CompletionResult:
 ## Saves the result of a completion. A repeat changes nothing in the records,
 ## so the stats alone are written. Otherwise the stats and each records file
 ## whose content changed go in one SaveTransaction; if it cannot be staged, the
-## files are written one by one as before. Returns true only when the test
-## hook ended the transaction early, as a kill would.
+## files are written one by one as before. Returns true ONLY when the test hook
+## _kill_completion_after stopped the transaction early, to imitate a kill; it
+## does not mean "committed". In a real run it is always false.
 func _commit_completion(repeat: bool) -> bool:
 	var files: Dictionary = {STATS_FILE: stats.to_dict()}
 	var texts: Dictionary = {}
@@ -530,11 +534,15 @@ func _commit_completion(repeat: bool) -> bool:
 	if files.size() == 1:
 		_save_stats()
 		return false
-	var outcome: int = SaveTransaction.run(save_dir, files, SaveStore.MAX_BYTES_OTHER, _kill_completion_after)
+	var written: Array[String] = []
+	var outcome: int = SaveTransaction.run(save_dir, files, SaveStore.MAX_BYTES_OTHER, _kill_completion_after, written)
 	match outcome:
 		SaveTransaction.DONE:
+			# Only a file that was really written is on disk now. One left out
+			# for its size stays unrecorded, so a later save tries it again.
 			for file_name: String in texts:
-				_on_disk[file_name] = texts[file_name]
+				if written.has(file_name):
+					_on_disk[file_name] = texts[file_name]
 		SaveTransaction.FAILED:
 			_save_stats()
 			_save_records()

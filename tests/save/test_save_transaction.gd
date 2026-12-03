@@ -65,7 +65,9 @@ func test_an_oversized_file_is_left_out_and_the_rest_commits() -> void:
 	var dir: String = Fx.fresh_dir("tx_big")
 	SaveStore.write(dir.path_join("scores.json"), {"n": "0"}, SaveStore.MAX_BYTES_OTHER)
 	var files: Dictionary = {"stats.json": {"n": "1"}, "scores.json": {"big": "x".repeat(300)}}
-	assert_eq(SaveTransaction.run(dir, files, 100), SaveTransaction.DONE)
+	var written: Array[String] = []
+	assert_eq(SaveTransaction.run(dir, files, 100, -1, written), SaveTransaction.DONE)
+	assert_eq(written, ["stats.json"] as Array[String], "only the file that was written is reported")
 	assert_eq(SaveStore.read(dir.path_join("stats.json"), 100), {"n": "1"})
 	assert_eq(SaveStore.read(dir.path_join("scores.json"), SaveStore.MAX_BYTES_OTHER), {"n": "0"}, "the older file stays")
 	assert_eq(SaveTransaction.run(dir, {"scores.json": {"big": "x".repeat(300)}}, 100), SaveTransaction.FAILED)

@@ -1757,7 +1757,7 @@ Unless a test says otherwise, these use the defaults of section 16 and a phone w
 
 **AT-118 The completion screen for 1.1** (App)
 - Steps: complete (1) an ordinary Hard puzzle that makes the Top 10 as place 3, (2) a puzzle that does not make it, (3) a daily puzzle on its own date with a streak of 4, (4) a puzzle that earns two trophies, (5) a puzzle that earns five trophies at once, (6) a puzzle that earns four. Read each screen at 320 by 568 dp.
-- Expected: (1) shows "Top 10 place" with "3 in Hard" after the New best lines, with a medal drawn beside it (places 1 to 3 have a medal, place 3 here). (2) shows no Top 10 place line. (3) shows "Daily puzzle" with the date (for example "2 Dec 2026") and "Daily streak" with "4 days". (4) shows two stickers, "New trophy: " and each title. (5) shows three stickers for the first three trophies, then the line "And 2 more". (6) shows four stickers, every name, and no "And N more" line. The order is the stickers (and any "And N more" line), the receipt, the Top 10 place, the daily lines, then Play again, Menu and Buy me a coffee. The stickers are visible without scrolling. The buttons never move and the receipt scrolls when it does not fit.
+- Expected: (1) shows "Top 10 place" with "3 in Hard" after the New best lines, with a medal drawn beside it (places 1 to 3 have a medal, place 3 here). (2) shows no Top 10 place line. (3) shows "Daily puzzle" with the date (for example "2 Dec 2026") and "Daily streak" with "4 days". (4) shows two stickers, "New trophy: " and each title. (5) shows three stickers for the first three trophies, then the line "And 2 more". (6) shows four stickers, every name, and no "And N more" line. The order is the stickers (and any "And N more" line), the receipt, the Top 10 place, the daily lines, then Play again, Menu and Buy me a coffee. The stickers are the first thing in the scrolling area, so at 320 by 568 dp and at 360 by 800 dp they show without scrolling. In a window too short to show them all, such as 583 by 280 dp side by side, the first stickers show and the rest are reached by scrolling. The buttons never move and the receipt scrolls when it does not fit.
 
 **AT-119 The level sticker of a daily puzzle** (App)
 - Steps: start an ordinary Expert puzzle and look at the sticker, then start the Expert daily and look at the play screen and the pause menu at 320 by 568 dp.
@@ -2090,12 +2090,12 @@ The title is "Daily puzzles". One scrolling column.
 
 ### 21.4 The completion screen
 
-The stickers for new trophies come before the receipt, so the player sees them without scrolling (DESIGN_SYSTEM 11.6). The receipt of 12 keeps its order: the level, the time, the score with its parts, the hints, the New best labels. In version 1.1 these follow, in this order:
+The stickers for new trophies come before the receipt, as the first thing in the scrolling area, so on a phone shaped window (320 by 568 dp, 360 by 800 dp) the player sees them without scrolling. In a window too short to show them all, such as 583 by 280 dp side by side, the first ones show and the rest are reached by scrolling (DESIGN_SYSTEM 11.6). The receipt of 12 keeps its order: the level, the time, the score with its parts, the hints, the New best labels. In version 1.1 these follow, in this order:
 - "Top 10 place" with the place and the level, as "3 in Hard". Only when the entry made the ten of its level's list (17.4). The line reads the same for every place from 1 to 10, with a medal drawn beside it for places 1 to 3.
 - For a daily puzzle: "Daily puzzle" with its date, as "2 Dec 2026". Then "Daily streak" with the current streak, as "4 days" or "1 day". The streak line shows only when the streak is 1 or more.
 - Above the receipt: a sticker for each trophy earned by this completion, in the order of 19.1: "New trophy: " and the title, for example "New trophy: Speedy". With four new trophies or fewer, every name shows (the first puzzle ever earns four). With five or more, the first three show and a last line reads "And 2 more" ("And N more", N being the rest, at least 2).
 - Confetti is thrown once when the screen opens (20.4).
-- The receipt scrolls when it does not fit, as before. Play again, Menu and the small Buy me a coffee stay where they were.
+- The stickers, then the receipt and the lines under it, scroll together when they do not fit, as before. Play again, Menu and the small Buy me a coffee never move.
 - Example: a Hard daily puzzle for 2 Dec 2026, on its own date, with a streak of 4 and place 3, that earns Speedy: "Top 10 place 3 in Hard", "Daily puzzle 2 Dec 2026", "Daily streak 4 days", and the sticker "New trophy: Speedy".
 
 ### 21.5 The play screen

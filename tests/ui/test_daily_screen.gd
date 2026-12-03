@@ -466,6 +466,37 @@ func test_start_new_is_safe_when_the_date_moved_while_the_dialog_was_open() -> v
 	_teardown(parts)
 
 
+func test_the_dialog_closes_as_keep_playing_when_the_date_turns_wrong() -> void:
+	var parts: Array = _setup()
+	var app: AppService = parts[0]
+	app.start_new_puzzle(Levels.HARD)
+	var old: GameSession = app.session
+	var screen: Control = _open(app)
+	(screen.get(&"level_buttons") as Array[Button])[Levels.BEGINNER].pressed.emit()
+	var confirm: ConfirmDialog = screen.get(&"confirm")
+	assert_true(confirm.is_open())
+	_now = "2025-01-01"
+	app.app_resumed.emit()
+	assert_true(screen.call(&"shows_wrong_date"))
+	assert_false(confirm.is_open(), "the dialog closes with the wrong date message")
+	assert_eq(app.session, old, "the puzzle in progress is untouched")
+	assert_eq(app.current_screen(), AppService.PLAY, "as Keep playing")
+	_teardown(parts)
+
+
+func test_the_dialog_closes_when_its_date_is_no_longer_playable() -> void:
+	var parts: Array = _setup()
+	var app: AppService = parts[0]
+	app.start_new_puzzle(Levels.HARD)
+	var screen: Control = _open(app)
+	(screen.get(&"level_buttons") as Array[Button])[Levels.BEGINNER].pressed.emit()
+	var confirm: ConfirmDialog = screen.get(&"confirm")
+	_now = "2026-12-01"
+	app.app_resumed.emit()
+	assert_false(confirm.is_open(), "the chosen day is after the new today")
+	_teardown(parts)
+
+
 func test_taps_are_ignored_while_a_puzzle_is_being_made() -> void:
 	var parts: Array = _setup()
 	var app: AppService = parts[0]
