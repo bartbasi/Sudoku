@@ -185,3 +185,24 @@ func test_an_unknown_trophy_opens_nothing() -> void:
 	screen.call(&"show_trophy", &"not_a_trophy")
 	assert_false(detail.is_open())
 	_teardown(parts)
+
+
+func test_titles_wrap_at_68_dp_and_cells_are_tall_enough_for_two_lines() -> void:
+	var parts: Array = _setup()
+	var app: AppService = parts[0]
+	var screen: UiScreen = _open(app)
+	var body: TrophyBody = screen.get(&"trophy_body")
+	for i: int in body.titles.size():
+		var label: Label = body.titles[i]
+		assert_eq(label.custom_minimum_size.x, 68.0, "%s wraps at 68 dp" % Trophies.IDS[i])
+		assert_eq(label.size_flags_horizontal, Control.SIZE_SHRINK_CENTER, "%s is centered in its cell" % Trophies.IDS[i])
+		assert_true(body.cells[i].custom_minimum_size.y >= RecordsSizes.BADGE + 4.0 + 2.0 * 13.0, "%s has room for two lines" % Trophies.IDS[i])
+	# A narrower cell (the scroll bar takes some of the body) narrows the wrap.
+	body.grid.columns = 4
+	body.grid.size = Vector2(296.0, 400.0)
+	body.call(&"_fit_titles")
+	assert_eq(body.titles[0].custom_minimum_size.x, 66.0, "a 74 dp cell wraps at 66")
+	body.grid.size = Vector2(1000.0, 400.0)
+	body.call(&"_fit_titles")
+	assert_eq(body.titles[0].custom_minimum_size.x, 68.0, "never wider than 68")
+	_teardown(parts)

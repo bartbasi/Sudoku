@@ -190,9 +190,11 @@ func _skin_option(s: GameSkin, id: StringName, group: ButtonGroup) -> Button:
 	option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	option.name = String(id)
 	var own: GameSkin = app.builtin_skin(id) if app != null else load("res://src/skins/%s.tres" % id) as GameSkin
-	var inside: VBoxContainer = UiKit.vbox(s.space_s)
+	# The preview takes the card's height less the name, so it is as large as
+	# the 120 dp card allows, and sits in the middle of the card.
+	var inside: VBoxContainer = UiKit.vbox(s.space_xs)
 	inside.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var pad: float = s.space_m + s.outline_w
+	var pad: float = s.space_s + s.outline_w
 	inside.offset_left = pad
 	inside.offset_top = pad
 	inside.offset_right = -pad
@@ -200,6 +202,7 @@ func _skin_option(s: GameSkin, id: StringName, group: ButtonGroup) -> Button:
 	option.add_child(inside)
 	var preview: SkinPreview = SkinPreview.new()
 	preview.skin = own
+	preview.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	inside.add_child(preview)
 	inside.add_child(UiKit.label(ThemeFactory.HEADING, own.display_name if own != null else String(id)))
 	option.pressed.connect(func() -> void:

@@ -49,9 +49,8 @@ func build() -> void:
 	add_child(play_area)
 	play_area.resized.connect(_place_band_items)
 	# The digit keys show how many of each digit are missing (GDD 20.1). Lessons
-	# never call this. Guarded until PlayArea has the method (ARCHITECTURE 17.6).
-	if play_area.has_method(&"set_show_counts"):
-		play_area.call(&"set_show_counts", true)
+	# never call this (ARCHITECTURE 17.6).
+	play_area.set_show_counts(true)
 	_apply_show_candidates()
 	if app != null:
 		app.settings_changed.connect(_apply_show_candidates)
@@ -137,10 +136,8 @@ func _apply_show_candidates() -> void:
 	if app == null:
 		return
 	play_area.set_show_candidates(app.settings.show_candidates)
-	# Light candidates (GDD 4.6): only how the ring is drawn. Guarded until
-	# PlayArea has the method (ARCHITECTURE 17.10).
-	if play_area.has_method(&"set_faint_candidates"):
-		play_area.call(&"set_faint_candidates", app.settings.faint_candidates)
+	# Light candidates (GDD 4.6): only how the ring is drawn (ARCHITECTURE 17.10).
+	play_area.set_faint_candidates(app.settings.faint_candidates)
 
 
 func _process(delta: float) -> void:

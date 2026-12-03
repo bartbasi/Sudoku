@@ -68,7 +68,7 @@ Bart asked overnight for a better game with new features, new graphics and a sco
 
 - Scoreboard: every completed puzzle that counts for stats goes on it, never an abandoned one. Ten best per level, ten best overall, and a total score. The score formula of section 9 does not change. Reset stats clears it. [17]
 - Daily puzzles: five a day, one per level, the same for everyone because they come from the date. Any date from 1 January 2026 to today. A streak counts the days whose first solve happened on that very day. A daily is an ordinary puzzle in every other way. [18]
-- Trophies: twenty, earned once and kept for good. Reset stats keeps them. A new one is announced on the completion screen. [19]
+- Trophies: twenty, earned once and kept for good. Reset stats keeps them. A new one is announced on the completion screen when that completion earns it. A player who updates from 1.0 gets the trophies already earned quietly at the first start, with no announcement. [19]
 - Pad counts: each digit key shows how many of that digit are still missing from the board. Play screen only. [20.1]
 - Group flash: completing a row, column or box with nine different digits flashes it and plays a chime. It never reads the solution. [20.2]
 - Sounds and confetti: a group chime, a win fanfare and confetti on the completion screen. Sound off silences all of it. [20.3, 20.4]
@@ -855,12 +855,14 @@ Bart, 2026-10-14. These are his rules, not designer decisions.
 - New puzzle opens level select: five levels, all open.
 - Every new puzzle, from level select, Play again or PLAY, becomes the last level started (15.0) when it starts being made.
 - With no puzzle in progress, the chosen level starts at once, after generation.
-- With a puzzle in progress, a dialog asks: "You have a {level} puzzle in progress. Start a new {chosen level} puzzle? The current one will count as started, not completed." Buttons: Keep playing and Start new.
+- With a puzzle in progress, a dialog asks: "Your {level} puzzle is in progress. Start a new {chosen level} puzzle? The current one will count as started, not completed." Buttons: Keep playing and Start new.
+- Decision: the dialog opens with "Your {level} puzzle is in progress." instead of "You have a {level} puzzle in progress." Reason: "a" is wrong before Easy and Expert, and "Your" needs no article or rule. "Start a new {chosen level} puzzle" is fine for all five levels, because "new" sits between the article and the level. Example: with an Easy puzzle in progress and Expert chosen, the dialog reads "Your Easy puzzle is in progress. Start a new Expert puzzle? The current one will count as started, not completed."
+- The exact first sentences for the five levels, for the test (the rest of the dialog is as above): "Your Beginner puzzle is in progress." "Your Easy puzzle is in progress." "Your Medium puzzle is in progress." "Your Hard puzzle is in progress." "Your Expert puzzle is in progress." The second sentence is "Start a new Beginner puzzle?", "Start a new Easy puzzle?", "Start a new Medium puzzle?", "Start a new Hard puzzle?" or "Start a new Expert puzzle?". The daily dialog (below) is "Your {level} puzzle is in progress. Start the {chosen level} daily puzzle for {date}? The current one will count as started, not completed."
 - Keep playing returns to the puzzle in progress with nothing changed.
 - Start new abandons the old puzzle: it and its undo history are deleted and stats do not change. Then the new puzzle is generated, and when its board appears its level's Started goes up by 1.
 - Play again on the completion screen starts a new puzzle at the same level with no dialog. It is always an ordinary puzzle, also after a daily puzzle, so it is a different board and it becomes the last level started.
-- A daily puzzle (18) starts from the Daily screen and follows the same rules, with these differences. The new puzzle is the one the date and level give, not a random one. It does not change the last level started. The confirm dialog, when another puzzle is in progress, reads: "You have a {level} puzzle in progress. Start the {chosen level} daily puzzle for {date}? The current one will count as started, not completed." {date} is the date as "2 Dec 2026". The buttons are Keep playing and Start new, and Back or a tap outside means Keep playing, as before.
-- Example: Medium was the last level started, and a Hard puzzle is in progress. On the Daily screen the player taps Beginner for 2 Dec 2026. The dialog reads "You have a Hard puzzle in progress. Start the Beginner daily puzzle for 2 Dec 2026? The current one will count as started, not completed." Start new abandons the Hard puzzle and starts the daily Beginner puzzle. Later, with nothing in progress, PLAY starts a Medium puzzle, because the daily did not change the last level.
+- A daily puzzle (18) starts from the Daily screen and follows the same rules, with these differences. The new puzzle is the one the date and level give, not a random one. It does not change the last level started. The confirm dialog, when another puzzle is in progress, reads: "Your {level} puzzle is in progress. Start the {chosen level} daily puzzle for {date}? The current one will count as started, not completed." {date} is the date as "2 Dec 2026". The buttons are Keep playing and Start new, and Back or a tap outside means Keep playing, as before.
+- Example: Medium was the last level started, and a Hard puzzle is in progress. On the Daily screen the player taps Beginner for 2 Dec 2026. The dialog reads "Your Hard puzzle is in progress. Start the Beginner daily puzzle for 2 Dec 2026? The current one will count as started, not completed." Start new abandons the Hard puzzle and starts the daily Beginner puzzle. Later, with nothing in progress, PLAY starts a Medium puzzle, because the daily did not change the last level.
 
 ### 15.3 First launch
 
@@ -953,7 +955,7 @@ Undo takes back your last change: a digit placed, replaced or erased, or a candi
 
 **Counts, flash and sounds** [20]
 
-Each digit key shows a small number: how many of that digit are still missing from the board. A digit that is on the board nine times shows 0. The key then looks done, and it still works. The count only reads the digits on the board, right or wrong, so it never tells you whether a digit is right. Lessons show no numbers.
+Each digit key shows a small number: how many of that digit are still missing from the board. A digit that is on the board nine times shows a check mark instead of the number. The key then looks done, and it still works. The count only reads the digits on the board, right or wrong, so it never tells you whether a digit is right. Lessons show no numbers.
 
 When a row, column or box holds nine different digits for the first time, it flashes and a soft chime plays. The game only looks at that one row, column or box. It does not check the answer, so a flash does not mean the digits are right for the solution.
 
@@ -1029,7 +1031,7 @@ A level is set by the hardest technique the puzzle needs, not by how many digits
 
 A puzzle is finished the moment the board is full with no clash. The timer stops, and you see the level, your time, your points after hints, your time bonus, your score and the number of hints you used. If your score made the Top 10, it says which place. If you earned a trophy, a sticker says so. Then choose Play again for another puzzle at the same level, or Menu.
 
-Stats are in Scores, on the main menu, under the Stats tab. They show for each level: Started (puzzles whose board appeared, including ones you left unfinished), Completed, Best time, Average time (of completed puzzles) and Best score. They also show how many of the five lessons you have finished.
+Stats are under the Stats tab of the Scores screen, which you open from Scores on the main menu. They show for each level: Started (puzzles whose board appeared, including ones you left unfinished), Completed, Best time, Average time (of completed puzzles) and Best score. They also show how many of the five lessons you have finished.
 
 When a result beats your best at that level, the finish screen says New best time or New best score, or both. A tie is not a new best. The first puzzle you finish at a level shows neither, because there is nothing to beat yet.
 
@@ -1432,7 +1434,7 @@ How to read them:
 
 **AT-61 New puzzle while one is in progress** (App)
 - Steps: with a puzzle in progress, tap New puzzle and choose Hard. Tap Keep playing. Do it again and tap Start new. Then, with no puzzle in progress, tap New puzzle and choose Easy.
-- Expected: level select shows five levels, all open. The dialog names both levels. Keep playing returns to the old puzzle unchanged. Start new abandons it as AT-54 describes and starts a Hard puzzle. With nothing in progress, Easy starts with no dialog.
+- Expected: level select shows five levels, all open. The dialog reads "Your {old level} puzzle is in progress. Start a new Hard puzzle? The current one will count as started, not completed." (15.2 lists the strings for all five levels). Keep playing returns to the old puzzle unchanged. Start new abandons it as AT-54 describes and starts a Hard puzzle. With nothing in progress, Easy starts with no dialog.
 
 **AT-62 First launch** (App)
 - Steps: fresh install. Launch and tap PLAY. Kill the app before answering. Launch again, tap PLAY and tap Skip. Kill and launch again, and tap PLAY. Tap Pause, then Menu, and open the Lessons screen. Then fresh install again, launch, tap PLAY and tap Start lesson. Leave the lesson.
@@ -1635,7 +1637,7 @@ Unless a test says otherwise, these use the defaults of section 16 and a phone w
 
 **AT-96 The same puzzles for a date** (Core)
 - Steps: for the dates 2026-01-01, 2026-12-02 and 2027-03-15 and each level, ask for the puzzle id twice. Build the puzzle from each id on a second run of the program. Compare with the fixed copy of the ids in tests/puzzles. Check that each puzzle has exactly one solution and grades at its level (AT-49).
-- Expected: the same date and level always give the same id and the same givens, on every run. The five levels of a date give five different puzzles, and two different dates give different ones. The Expert id always comes from the bank (seed 1 to the bank size). The ids match the fixed copy. Every puzzle passes AT-49. An invalid date or level gives no puzzle.
+- Expected: the same date and level always give the same id and the same givens, on every run. The five levels of a date give five different puzzles, and neighboring dates (for example 2026-12-02 and 2026-12-03) give different puzzles at every level. Two dates exactly 1,000 days apart (2026-12-02 and 2029-08-28) give the same Expert puzzle, and that is allowed. The Expert id always comes from the bank (seed 1 to the bank size). The ids match the fixed copy. Every puzzle passes AT-49. An invalid date or level gives no puzzle.
 
 **AT-97 Playable dates** (Core)
 - Steps: with today 2026-12-02, ask whether these are playable: 2025-12-31, 2026-01-01, 2026-06-15, 2026-12-02, 2026-12-03, 2027-01-01, "2026-02-30", "2026-1-5", "" and the number 20260101. Repeat with today "".
@@ -1661,9 +1663,9 @@ Unless a test says otherwise, these use the defaults of section 16 and a phone w
 - Steps, part 1: with no puzzle in progress, tap the Hard row of today. Note the level sticker and the stats. Then, with that puzzle in progress, tap Pause, Menu, Daily, and tap the Hard row of today again.
 - Expected, part 1: the puzzle starts after the making a puzzle card, at 0:00, and its level's Started goes up by 1. The sticker reads "Daily Hard". The second tap resumes the same puzzle exactly as Continue does (the same cells, marks, time), with no dialog and Started unchanged, and the row read "In progress" before it was tapped.
 - Steps, part 2: with the daily Hard puzzle in progress, tap the Easy row of today. Read the dialog. Tap Keep playing, then Back. Do it again and tap Start new.
-- Expected, part 2: the dialog reads exactly "You have a Hard puzzle in progress. Start the Easy daily puzzle for 2 Dec 2026? The current one will count as started, not completed." with Keep playing and Start new. Keep playing returns to the Hard puzzle, unchanged. Back or a tap outside does the same. Start new abandons the Hard puzzle (its Started stays counted, nothing else changes) and starts the daily Easy puzzle.
+- Expected, part 2: the dialog reads exactly "Your Hard puzzle is in progress. Start the Easy daily puzzle for 2 Dec 2026? The current one will count as started, not completed." with Keep playing and Start new. Keep playing returns to the Hard puzzle, unchanged. Back or a tap outside does the same. Start new abandons the Hard puzzle (its Started stays counted, nothing else changes) and starts the daily Easy puzzle.
 - Steps, part 3: with the daily Easy puzzle in progress, go to New puzzle and choose Medium, and read the dialog.
-- Expected, part 3: the dialog is the old one of 15.2, naming Easy and Medium.
+- Expected, part 3: the dialog is the old one of 15.2, reading "Your Easy puzzle is in progress. Start a new Medium puzzle? The current one will count as started, not completed."
 - Steps, part 4: tap a daily row, and while the making a puzzle card shows, tap another row several times.
 - Expected, part 4: only one puzzle starts and its level's Started goes up by exactly 1.
 
@@ -1711,11 +1713,13 @@ Unless a test says otherwise, these use the defaults of section 16 and a phone w
 
 **AT-109 Earned once, kept, and announced** (App)
 - Steps: on a fresh install, complete a Beginner puzzle in under 4:00 with no hint. Read the completion screen. Complete a second puzzle in the same way. Open Scores, Trophies. Tap one earned and one locked trophy. Kill the app and reopen. Reset stats. Complete another puzzle.
-- Expected: the first completion screen shows one sticker per new trophy, in trophy order, each reading "New trophy: " and the title: "New trophy: First solve", "New trophy: Beginner", "New trophy: On my own", "New trophy: Speedy". The second shows no trophy sticker, because First solve, Beginner, On my own and Speedy are earned already. The Trophies tab shows the earned ones in color with their titles and the others in the locked look. Tapping a trophy shows its description under the grid, and for an earned one also "Earned " and the date, as "Earned 2 Dec 2026". With nothing tapped the line reads "Tap a trophy to see how to earn it." After the reopen and after Reset stats the earned trophies are still earned. After the reset the next completion announces no trophy that was earned before.
+- Expected: the first completion screen shows one sticker per new trophy, in trophy order, each reading "New trophy: " and the title: "New trophy: First solve", "New trophy: Beginner", "New trophy: On my own", "New trophy: Speedy". The second shows no trophy sticker, because First solve, Beginner, On my own and Speedy are earned already. The Trophies tab shows the earned ones in color with their titles and the others in the locked look. Tapping a trophy opens a dialog with its badge, title and description, and for an earned one also "Earned " and the date, as "Earned 2 Dec 2026", or "Not earned yet" for a locked one. Under the grid the count reads "7 of 20" (the number earned) and the line under it reads "Tap a trophy to see how to earn it." After the reopen and after Reset stats the earned trophies are still earned. After the reset the next completion announces no trophy that was earned before.
 
-**AT-110 Graduate** (App)
+**AT-110 Graduate, and trophies for a player from 1.0** (App)
 - Steps: finish lessons 1 to 4, check Trophies, finish lesson 5, check Trophies. Reset stats.
 - Expected: Graduate is locked after four lessons and earned after the fifth, with no message at that moment. It is still earned after Reset stats. Finishing a lesson again earns and announces nothing.
+- Steps, part 2 (a player from 1.0): prepare saved files as 1.0 left them (no trophies file): stats with 12 puzzles completed, 5 Beginner, 4 Easy and 3 Medium, including some very fast best times, and all five lessons finished. Start the game on 2 Dec 2026 and open Scores, Trophies before playing anything. Then kill the app, start it again on 3 Dec 2026, and open Trophies. Then complete a Beginner puzzle in 3:30 with no hint.
+- Expected, part 2: at the first start no sticker, sound or message appears, and the Trophies tab already shows exactly First solve, Beginner, Easy, Medium, Ten down and Graduate as earned, each "Earned 2 Dec 2026", and "6 of 20". Speedy, On my own, Full set and the rest show the locked look, since a stored best time does not earn Speedy. The second start on 3 Dec changes nothing and keeps the 2 Dec dates. The completion announces only "New trophy: On my own" and "New trophy: Speedy", and nothing already earned. On a fresh install the first start earns nothing.
 
 ### Version 1.1: pad counts, flash and sounds
 
@@ -1723,7 +1727,7 @@ Unless a test says otherwise, these use the defaults of section 16 and a phone w
 - Steps (Core): on an empty board, then with the digit 5 in four cells, then in ten cells (clashes allowed), ask for the digit counts.
 - Expected (Core): 9 on the empty board for every digit, 5 with four 5s (9 minus 4), and 0 (never negative) with ten.
 - Steps (App): in a puzzle where a digit d is among the givens k times, read d's key. Place d in an empty cell where it clashes with a given. Erase it. Place it again and tap Undo. Place d in cells until the key reads 0, and then tap d once more on another empty cell. Turn Show candidates off and look. Open a lesson. Start a puzzle again.
-- Expected (App): the key reads 9 minus k, goes down by 1 for each placed d (the clash included, because the game never checks the answer), goes back up by 1 for the erase and for the undo, and reads 0 and never below. At 0 the key looks done and still places d in Place mode and crosses it in Cross Out mode. With Show candidates off the counts still show. No lesson shows any number on its keys. Every key's touch area is at least 48 by 48 dp and nothing overlaps at 320 by 568 dp.
+- Expected (App): the key reads 9 minus k, goes down by 1 for each placed d (the clash included, because the game never checks the answer), goes back up by 1 for the erase and for the undo, and the count is 0 and never below. At 0 the key looks done, shows a check mark in place of the number, and still places d in Place mode and crosses it in Cross Out mode. With Show candidates off the counts still show. No lesson shows any number on its keys. Every key's touch area is at least 48 by 48 dp and nothing overlaps at 320 by 568 dp.
 
 **AT-112 Group flash** (Core)
 - Steps: on a board with row 1 holding 5 3 4 6 7 8 9 1 in columns 1 to 8 and r1c9 empty, place 2 in r1c9. Then replace it with 4. Then erase it. Then place 2 again, and undo. Then build a board where one placement completes a row and a box at once, and place it. Then build a row with nine cells filled and one repeated digit, and place its last cell. Then place the last digit of a full valid board.
@@ -1752,8 +1756,8 @@ Unless a test says otherwise, these use the defaults of section 16 and a phone w
 - Expected: the title is "Scores", with the tabs "Top 10", "Stats" and "Trophies" in that order, and the screen opens on Top 10. The Stats tab shows exactly the stats of 13.1, with "-" where there is no result. The Trophies tab shows twenty badges in four rows of five, each with its title. Everything fits or scrolls and nothing overlaps.
 
 **AT-118 The completion screen for 1.1** (App)
-- Steps: complete (1) an ordinary Hard puzzle that makes the Top 10 as place 3, (2) a puzzle that does not make it, (3) a daily puzzle on its own date with a streak of 4, (4) a puzzle that earns two trophies. Read each screen at 320 by 568 dp.
-- Expected: (1) shows "Top 10 place" with "3 in Hard" after the New best lines. (2) shows no Top 10 place line. (3) shows "Daily puzzle" with the date (for example "2 Dec 2026") and "Daily streak" with "4 days". (4) shows two stickers, "New trophy: " and each title. The order is the receipt, the Top 10 place, the daily lines, the stickers, then Play again, Menu and Buy me a coffee. The buttons never move and the receipt scrolls when it does not fit.
+- Steps: complete (1) an ordinary Hard puzzle that makes the Top 10 as place 3, (2) a puzzle that does not make it, (3) a daily puzzle on its own date with a streak of 4, (4) a puzzle that earns two trophies, (5) a puzzle that earns five trophies at once, (6) a puzzle that earns four. Read each screen at 320 by 568 dp.
+- Expected: (1) shows "Top 10 place" with "3 in Hard" after the New best lines, with a medal drawn beside it (places 1 to 3 have a medal, place 3 here). (2) shows no Top 10 place line. (3) shows "Daily puzzle" with the date (for example "2 Dec 2026") and "Daily streak" with "4 days". (4) shows two stickers, "New trophy: " and each title. (5) shows three stickers for the first three trophies, then the line "And 2 more". (6) shows four stickers, every name, and no "And N more" line. The order is the stickers (and any "And N more" line), the receipt, the Top 10 place, the daily lines, then Play again, Menu and Buy me a coffee. The stickers are visible without scrolling. The buttons never move and the receipt scrolls when it does not fit.
 
 **AT-119 The level sticker of a daily puzzle** (App)
 - Steps: start an ordinary Expert puzzle and look at the sticker, then start the Expert daily and look at the play screen and the pause menu at 320 by 568 dp.
@@ -1861,9 +1865,9 @@ Version 1.1. The Development Manager's choice under Bart's go ahead of 2026-12-0
 
 ### 18.1 What a daily puzzle is
 
-Decision: every date has five daily puzzles, one for each level. They come from the date alone, so every phone gets the same five puzzles on the same date, now and in every later version, with no network and nothing to download. Expert's daily puzzle comes from the Expert bank, like every Expert puzzle.
+Decision: every date has five daily puzzles, one for each level. They come from the date alone, so every phone gets the same five puzzles on the same date, now and in every later version, with no network and nothing to download. For Beginner, Easy, Medium and Hard the puzzle is made from the date. Expert's daily puzzle is the bank puzzle the date picks, like every Expert puzzle comes from the bank. The bank holds about 1,000 puzzles, so two dates about 1,000 days apart (a little under three years) share one Expert puzzle. Neighboring dates always differ.
 - Reason: a shared daily puzzle gives players something to compare and a reason to come back, with nothing online.
-- Example: on 2 Dec 2026 two players who pick the Hard daily get the same givens. On 3 Dec both get a different Hard puzzle. Each of the five levels of one date is a different puzzle.
+- Example: on 2 Dec 2026 two players who pick the Hard daily get the same givens. On 3 Dec both get a different Hard puzzle. Each of the five levels of one date is a different puzzle. The Expert daily of 2 Dec 2026 comes round again on 28 Aug 2029, 1,000 days later.
 
 ### 18.2 Which dates can be played
 
@@ -1967,11 +1971,13 @@ Decision: a trophy is earned once, with the date it was earned. After that it is
 
 ### 19.3 When they are checked
 
-Decision: trophies are checked at two moments: at the completion of a puzzle (12), after the stats, the scoreboard and the daily log have been updated, and after a lesson is finished (15.4).
-- Reason: nothing else can change a condition.
+Decision: trophies are checked at three moments: at the completion of a puzzle (12), after the stats, the scoreboard and the daily log have been updated, after a lesson is finished (15.4), and once when the game starts (the quiet award below).
+- Reason: nothing else can change a condition, and the start check makes a player who updates from 1.0 see what they already earned.
+- The quiet award at start: when the game starts, every trophy that is not yet earned and whose condition the saved stats, daily log and lesson progress already meet is earned, with that day's date (the phone's date, or no date when the phone gives none) as its earned date. Nothing is announced: no sticker, no sound, no message. The player finds them on the Trophies tab. Trophies that depend on the details of one completion (On my own, Sharp mind, Speedy and Four digits) cannot be earned this way, only at a completion. Every other trophy can.
+- Example: a player of 1.0 has solved 12 puzzles, 5 Beginner, 4 Easy and 3 Medium, and has finished all five lessons. On the first start of 1.1 the Trophies tab already shows First solve, Beginner, Easy, Medium, Ten down and Graduate as earned, all dated that day, and the count reads "6 of 20". Full set is still locked (three levels). No sticker or sound came with them. The first puzzle they complete announces only what that completion newly earns, for example "New trophy: Speedy" if it was fast enough.
 - Every trophy whose condition holds and that is not yet earned is earned at that moment. Several can be earned at once. The trophies about the puzzle just solved (On my own, Sharp mind, Speedy, Four digits) can only be earned at that completion.
 - After a lesson: only Graduate can be earned. It is not announced on a lesson screen. The player finds it on the Trophies tab.
-- Decision: the completion screen announces each new trophy with a sticker, "New trophy: " and the title, one per trophy, in the order of the table, after the receipt lines (21.4).
+- Decision: the completion screen announces each new trophy with a sticker, "New trophy: " and the title, one per trophy, in the order of the table, above the receipt (21.4).
 
 Examples:
 - The very first puzzle: Beginner, 3:30 (210 s), no hints: points 100, bonus floor(100 times 270 / 480) = 56, score 156. It earns First solve, Beginner, On my own and Speedy (210 is at most 240). The completion screen shows "New trophy: First solve", "New trophy: Beginner", "New trophy: On my own" and "New trophy: Speedy", in that order.
@@ -1987,7 +1993,7 @@ Version 1.1. The Development Manager's choice under Bart's go ahead of 2026-12-0
 Decision: on the play screen each digit key shows how many of that digit are still missing from the board: 9 minus the number of cells that hold the digit, givens and placed digits both, and never below 0.
 - Reason: it saves the player from counting, as Bart's candidate ring saves them from remembering. It is not a hint, because it reads only the board.
 - Wrong digits count too. The game never checks the answer (section 6), so a count cannot tell the player that a digit is wrong. A wrong 5 lowers the count for 5 as a right one does.
-- A key at 0 looks done, for example dimmed with a check, as the designer decides, and it still works. It places the digit in Place mode and crosses it in Cross Out mode.
+- A key at 0 looks done: it is dimmed and shows a check mark in place of the number 0 (as built in 1.1), and it still works. It places the digit in Place mode and crosses it in Cross Out mode.
 - Reason for "still works": the player may need to replace a wrong digit, and a locked key would trap them. Counts below 0 are never shown: with ten 5s on a clashing board, the key reads 0.
 - The counts update after every change of the board: place, replace, erase, undo.
 - The counts show on the play screen with the pad, whether Show candidates is on or off, whether Auto Cross is on or off and whatever the skin. No setting turns them off. They are not shown in lessons (15.4).
@@ -2045,7 +2051,7 @@ The title is "Scores". Under it three tabs: "Top 10", "Stats" and "Trophies". Th
 
 Top 10 tab:
 - A stepper: a left arrow, the current value and a right arrow. The values are "All levels", then "Beginner", "Easy", "Medium", "Hard", "Expert". It opens on "All levels". The arrows do not wrap: the left arrow is off on "All levels" and the right arrow is off on "Expert".
-- Under it the list, up to ten rows, best first (17.2). Each row has its place, its score and a second line with the level, the time as m:ss (or h:mm:ss), the hints as "0 hints", "1 hint", "2 hints" and so on, and the date as "2 Dec 2026". The date is left out when the entry has none. A daily puzzle's row also has the tag "Daily".
+- Under it the list, up to ten rows, best first (17.2). Each row has its place, its score and a second line with the level, the time as m:ss (or h:mm:ss), the hints as "0 hints", "1 hint", "2 hints" and so on, and the date as "2 Dec 2026". The date is left out, with its comma, when the entry has none. A score and the total are plain digits with no thousands separator ("1237", not "1,237"). A daily puzzle's row also has the tag "Daily".
 - Example row: "1" and "595", and under it "Hard, 22:30, 2 hints, 2 Dec 2026".
 - Empty list, whether the whole list or one level's: "No scores yet. Solve a puzzle to get on the board."
 - Under the list a line "Total score" with the total (17.3). It shows in every view and reads 0 when there is nothing.
@@ -2054,8 +2060,9 @@ Stats tab: exactly the stats of 13.1 as they were on the old stats screen, with 
 
 Trophies tab:
 - Twenty badges in four rows of five, in the order of 19.1, each with its title. An earned trophy is shown in color. A trophy not earned has the locked look. Its title and description are never secret.
-- Under the grid a detail line. With nothing tapped it reads "Tap a trophy to see how to earn it." Tapping a trophy shows its description. For an earned trophy it also shows "Earned " and its date, as "Earned 2 Dec 2026". An earned trophy without a date shows no date line.
-- Example: the player taps Speedy, which is earned on 2 Dec 2026: "Solve a puzzle in half its par time or less." and "Earned 2 Dec 2026".
+- Under the grid a count line, "7 of 20" (the number earned, then "of 20"), and under it the hint line "Tap a trophy to see how to earn it."
+- Tapping a trophy opens a dialog with its badge, its title, its description and one status line: "Earned " and its date, as "Earned 2 Dec 2026", or "Not earned yet" for a trophy not earned. An earned trophy with no known date shows no date line. The dialog closes with its button or Back. (Built this way in 1.1, replacing the earlier plan of a detail line under the grid.)
+- Example: the player taps Speedy, which is earned on 2 Dec 2026: the dialog shows the Speedy badge, "Speedy", "Solve a puzzle in half its par time or less." and "Earned 2 Dec 2026".
 
 ### 21.3 The Daily screen
 
@@ -2064,7 +2071,7 @@ The title is "Daily puzzles". One scrolling column.
 - The streak card: two values, "Streak" (the current streak) and "Best streak". A value reads "0 days", "1 day", "4 days": "day" only for exactly 1.
 - The month calendar:
   - Its title is the month and year, for example "December 2026", with a button for the previous month and one for the next. Weeks start on Monday, with the short day names "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun".
-  - The previous button is off in January 2026. The next button is off in the month of today. Months outside that range cannot be shown.
+  - The previous button is off in January 2026. The next button is off in the month of today. Months outside that range cannot be shown. Changing the month does not change the selected date: the day card keeps showing it, even when it is in another month.
   - It opens on today's month with today selected. A done date shows a done mark. Today is marked. The selected date is marked. A date after today is dimmed and cannot be selected: tapping it does nothing.
   - Example: December 2026 starts on a Tuesday, so the 1st is under "Tue" and the 2nd under "Wed". January 2026 starts under "Thu".
 - The day card for the selected date. Its heading is the date, as "2 Dec 2026", and "Today" when it is today. Under it five rows, Beginner to Expert. Each row shows the level and one caption:
@@ -2076,17 +2083,17 @@ The title is "Daily puzzles". One scrolling column.
   - Not solved yet: starts that daily puzzle. With another puzzle in progress, the dialog of 15.2 asks first.
   - Solved: starts it again as a fresh puzzle (18.6), with the same dialog.
   - In progress: resumes it exactly as Continue does. No dialog. Stats do not change.
-  - Another puzzle in progress (any other puzzle, daily or not): the dialog of 15.2, "You have a {level} puzzle in progress. Start the {chosen level} daily puzzle for {date}? The current one will count as started, not completed." with Keep playing and Start new.
+  - Another puzzle in progress (any other puzzle, daily or not): the dialog of 15.2, "Your {level} puzzle is in progress. Start the {chosen level} daily puzzle for {date}? The current one will count as started, not completed." with Keep playing and Start new.
   - Nothing happens while a puzzle is being made.
 - When the phone's date is before 1 Jan 2026 or cannot be read, the screen shows only its title and this message, and no streak card, calendar or rows: "The phone's date looks wrong. Daily puzzles need a date from 1 Jan 2026 or later."
 - The streak card, the calendar and the day card are up to date when the player returns from a puzzle.
 
 ### 21.4 The completion screen
 
-The receipt of 12 keeps its order: the level, the time, the score with its parts, the hints, the New best labels. In version 1.1 these follow, in this order:
-- "Top 10 place" with the place and the level, as "3 in Hard". Only when the entry made the ten of its level's list (17.4).
+The stickers for new trophies come before the receipt, so the player sees them without scrolling (DESIGN_SYSTEM 11.6). The receipt of 12 keeps its order: the level, the time, the score with its parts, the hints, the New best labels. In version 1.1 these follow, in this order:
+- "Top 10 place" with the place and the level, as "3 in Hard". Only when the entry made the ten of its level's list (17.4). The line reads the same for every place from 1 to 10, with a medal drawn beside it for places 1 to 3.
 - For a daily puzzle: "Daily puzzle" with its date, as "2 Dec 2026". Then "Daily streak" with the current streak, as "4 days" or "1 day". The streak line shows only when the streak is 1 or more.
-- A sticker for each trophy earned by this completion, in the order of 19.1: "New trophy: " and the title, for example "New trophy: Speedy".
+- Above the receipt: a sticker for each trophy earned by this completion, in the order of 19.1: "New trophy: " and the title, for example "New trophy: Speedy". With four new trophies or fewer, every name shows (the first puzzle ever earns four). With five or more, the first three show and a last line reads "And 2 more" ("And N more", N being the rest, at least 2).
 - Confetti is thrown once when the screen opens (20.4).
 - The receipt scrolls when it does not fit, as before. Play again, Menu and the small Buy me a coffee stay where they were.
 - Example: a Hard daily puzzle for 2 Dec 2026, on its own date, with a streak of 4 and place 3, that earns Speedy: "Top 10 place 3 in Hard", "Daily puzzle 2 Dec 2026", "Daily streak 4 days", and the sticker "New trophy: Speedy".
@@ -2116,13 +2123,13 @@ Every piece of text the player sees that 1.1 adds, exactly:
 | Top 10 empty list | "No scores yet. Solve a puzzle to get on the board." |
 | Top 10 total line | "Total score" |
 | Top 10 row | "{level}, {time}, {n} hints, {date}" ("1 hint" for one); the tag "Daily" |
-| Trophies detail line | "Tap a trophy to see how to earn it."; "Earned {date}" |
+| Trophies tab | "7 of 20" (the number earned); "Tap a trophy to see how to earn it."; in the trophy dialog "Earned {date}" or "Not earned yet" |
 | Daily screen title | "Daily puzzles" |
 | Streak card | "Streak", "Best streak"; "0 days", "1 day", "4 days" |
 | Calendar | "December 2026" (month and year); "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" |
 | Day card heading | "Today", or the date, as "2 Dec 2026" |
 | Level row captions | "Not solved yet", "In progress", "Solved: 595 points, 22:30" ("1 point" for one) |
-| Daily dialog | "You have a {level} puzzle in progress. Start the {chosen level} daily puzzle for {date}? The current one will count as started, not completed." Buttons: "Keep playing", "Start new" |
+| Daily dialog | "Your {level} puzzle is in progress. Start the {chosen level} daily puzzle for {date}? The current one will count as started, not completed." Buttons: "Keep playing", "Start new" |
 | Daily date message | "The phone's date looks wrong. Daily puzzles need a date from 1 Jan 2026 or later." |
 | Completion lines | "Top 10 place" with "3 in Hard"; "Daily puzzle" with "2 Dec 2026"; "Daily streak" with "4 days" |
 | Trophy sticker | "New trophy: Speedy" (the title of the trophy) |

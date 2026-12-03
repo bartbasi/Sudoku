@@ -497,7 +497,7 @@ static func _day_button(theme: Theme, type: StringName, skin: GameSkin, face: Co
 	disabled.outline_w = DAY_LINE_W
 	disabled.hatch = skin.button_disabled_hatch
 	disabled.hatch_w = skin.hatch_w
-	disabled.hatch_gap = skin.hatch_gap
+	disabled.hatch_gap = skin.hatch_gap * 2.0
 	disabled.set_padding(DAY_PAD, DAY_PAD, DAY_PAD, DAY_PAD)
 	disabled.refresh()
 	_install_button(theme, type, normal, pressed, disabled, text, skin.mode_toggle_active_text, ROLE_HEADING, skin)

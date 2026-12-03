@@ -4,13 +4,13 @@ extends SceneTree
 ##
 ##   timeout 300 godot --path . --script res://tests/ui/daily_capture.gd
 ##
-## Writes build/ui/daily/<w>x<h>-<name>.png at 360 by 800, 320 by 568 and
-## 690 by 400, and the confirm dialog at 360 by 800. Saves go to
+## Writes build/ui/daily/<w>x<h>-<name>.png at 360 by 800, 320 by 568,
+## 690 by 400 and 690 by 829 (the two column layout), and the confirm dialog at 360 by 800. Saves go to
 ## user://daily_capture/, which is wiped first.
 
 const OUT_DIR: String = "res://build/ui/daily/"
 const SAVE_DIR: String = "user://daily_capture"
-const SIZES: Array[Vector2i] = [Vector2i(360, 800), Vector2i(320, 568), Vector2i(690, 400)]
+const SIZES: Array[Vector2i] = [Vector2i(360, 800), Vector2i(320, 568), Vector2i(690, 400), Vector2i(690, 829)]
 const TODAY: String = "2026-12-09"
 
 var _app: AppService = null
@@ -63,8 +63,8 @@ func _run() -> void:
 		_app.goto(AppService.DAILY)
 		await _shot("daily")
 		var screen: Control = _app.current_screen_node()
-		var scroll: ScrollContainer = screen.find_children("*", "ScrollContainer", true, false)[0] as ScrollContainer
-		scroll.scroll_vertical = 100000
+		for scroll: Node in screen.find_children("*", "ScrollContainer", true, false):
+			(scroll as ScrollContainer).scroll_vertical = 100000
 		await _shot("daily-scrolled")
 	_resize(SIZES[0])
 	_app.goto(AppService.DAILY)

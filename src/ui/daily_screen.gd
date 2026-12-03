@@ -8,10 +8,15 @@ extends UiScreen
 ## as New puzzle does (GDD 15.2). When the phone's date is before 1 Jan 2026
 ## or unreadable, the screen shows only its message. Today is always read
 ## again from App, so a date that moves while the screen is open is followed.
+##
+## From a content box of DailySizes.WIDE_FROM the screen has two columns (the
+## streak card and the month at the left, the day card at the right), each
+## scrolling on its own; narrower it is one column. The switch follows the
+## window live and keeps the selected day, the month shown and an open dialog.
 ## Owner: ui-systems-dev.
 
 const TouchTarget := preload("res://src/ui/touch_target.gd")
-const CONFIRM_TEXT: String = "You have a %s puzzle in progress. Start the %s daily puzzle for %s? The current one will count as started, not completed."
+const CONFIRM_TEXT: String = "Your %s puzzle is in progress. Start the %s daily puzzle for %s? The current one will count as started, not completed."
 const WRONG_DATE_TEXT: String = "The phone's date looks wrong. Daily puzzles need a date from 1 Jan 2026 or later."
 const NOT_SOLVED: String = "Not solved yet"
 const IN_PROGRESS: String = "In progress"
@@ -27,9 +32,16 @@ var day_heading: Label = null
 var level_buttons: Array[Button] = []
 var captions: Array[Label] = []
 var caption_icons: Array[IconView] = []
-## What shows when the date is wrong, and what hides then.
+## What shows when the date is wrong.
 var message: Label = null
-var content: VBoxContainer = null
+## The parts of the screen and where they sit (one column, or two when wide).
+var layout: DailyLayout = null
+var one_scroll: ScrollContainer = null
+var left_scroll: ScrollContainer = null
+var right_scroll: ScrollContainer = null
+var streak_card: PanelContainer = null
+var month_card: PanelContainer = null
+var day_block: VBoxContainer = null
 var confirm: ConfirmDialog = null
 
 var _selected: String = ""
@@ -37,36 +49,37 @@ var _year: int = 0
 var _month: int = 0
 var _chosen_level: int = -1
 var _chosen_date: String = ""
+## The boxes inside the three scrolls, each ending with room for the shadow.
+var _one_box: VBoxContainer = null
+var _left_box: VBoxContainer = null
+var _right_box: VBoxContainer = null
 
 
 func build() -> void:
 	var s: GameSkin = skin()
-	var stack: VBoxContainer = UiKit.vbox(s.space_s)
-	column.add_child(stack)
-	stack.add_child(UiKit.title_row("Daily puzzles", s.space_s, _on_back_pressed))
-	var scroll: ScrollContainer = ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	stack.add_child(scroll)
-	var rows: VBoxContainer = UiKit.vbox(s.space_m)
-	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(rows)
-
+	layout = DailyLayout.new()
+	layout.name = "Layout"
+	layout.skin = s
+	layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layout.arranged.connect(_arrange)
+	add_child(layout)
+	layout.add_child(UiKit.title_row("Daily puzzles", s.space_s, _on_back_pressed))
+	one_scroll = _scroll("OneColumn")
+	left_scroll = _scroll("LeftColumn")
+	right_scroll = _scroll("RightColumn")
+	_one_box = _box(one_scroll, s)
+	_left_box = _box(left_scroll, s)
+	_right_box = _box(right_scroll, s)
 	message = UiKit.label(ThemeFactory.BODY, WRONG_DATE_TEXT, true)
 	message.name = "DateMessage"
 	message.visible = false
-	rows.add_child(message)
+	layout.add_child(message)
+	layout.message = message
 
-	content = UiKit.vbox(s.space_m)
-	content.name = "Content"
-	rows.add_child(content)
-	content.add_child(_streak_card(s))
-	content.add_child(_month_card(s))
-	content.add_child(_day_block(s))
-
-	var shadow_room: Control = Control.new()
-	shadow_room.custom_minimum_size.y = s.shadow_offset
-	rows.add_child(shadow_room)
+	streak_card = _streak_card(s)
+	month_card = _month_card(s)
+	day_block = _day_block(s)
+	_arrange(false)
 
 	confirm = ConfirmDialog.new()
 	confirm.name = "Confirm"
@@ -79,6 +92,57 @@ func build() -> void:
 	if app != null:
 		app.records_changed.connect(refresh)
 		app.session_changed.connect(_on_session_changed)
+		# The app came back to the front, maybe after midnight (QA L2).
+		app.app_resumed.connect(refresh)
+
+
+## One scrolling column: the shadow room under its last card is part of it.
+func _scroll(scroll_name: String) -> ScrollContainer:
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.name = scroll_name
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	layout.add_child(scroll)
+	return scroll
+
+
+func _box(scroll: ScrollContainer, s: GameSkin) -> VBoxContainer:
+	var box: VBoxContainer = UiKit.vbox(s.space_m)
+	box.name = "Rows"
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var shadow_room: Control = Control.new()
+	shadow_room.name = "ShadowRoom"
+	shadow_room.custom_minimum_size.y = s.shadow_offset
+	shadow_room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(shadow_room)
+	scroll.add_child(box)
+	return box
+
+
+## Puts the three parts in one column, or the streak and the month in the left
+## column and the day block in the right one. Only the parts move, so the
+## selected day, the month shown, the dialog and each column's scroll stay.
+func _arrange(wide: bool) -> void:
+	var homes: Array[VBoxContainer] = [_one_box, _one_box, _one_box]
+	if wide:
+		homes = [_left_box, _left_box, _right_box]
+	var parts: Array[Control] = [streak_card, month_card, day_block]
+	for i: int in parts.size():
+		var part: Control = parts[i]
+		var from: Node = part.get_parent()
+		if from == homes[i]:
+			continue
+		if from != null:
+			from.remove_child(part)
+		homes[i].add_child(part)
+	for box: VBoxContainer in [_one_box, _left_box, _right_box]:
+		var room: Node = box.get_node(^"ShadowRoom")
+		box.move_child(room, box.get_child_count() - 1)
+		# The cards keep their order: streak, month, then the day block.
+		var at: int = 0
+		for part: Control in parts:
+			if part.get_parent() == box:
+				box.move_child(part, at)
+				at += 1
 
 
 func handle_back() -> bool:
@@ -104,16 +168,21 @@ func shows_wrong_date() -> bool:
 	return message.visible
 
 
+## True while the calendar and the day card show (the date is readable).
+func shows_content() -> bool:
+	return not message.visible
+
+
 ## Reads today again and repaints everything: the streak, the month, the day
 ## card. A selected date that is now after today, or a month out of range,
 ## falls back to today.
 func refresh() -> void:
-	if app == null or content == null:
+	if app == null or layout == null:
 		return
 	var today: String = app.today()
 	var usable: bool = DailyPuzzle.is_playable(today, today)
-	content.visible = usable
 	message.visible = not usable
+	layout.queue_sort()
 	if not usable:
 		_selected = ""
 		_year = 0

@@ -370,6 +370,8 @@ Sizes in dp. Line height is a multiple of the font size. ThemeFactory turns each
 | hud_value | 20 | Heavy | No | 0 | 0.86 | 1.0 | Time and score in the header: the value role with its line box trimmed by 4 dp at the top and the bottom (3.6) |
 | pad_digit | 26 | Heavy | No | 0 | 1.0 | 1.0 | Digits on the pad keys; line box trimmed by 6 dp at the top and the bottom (3.5) |
 
+**Role `pad_count`** (ruling 2026-12-03, version 1.1): 11 dp, Heavy, no capitals, tracking 0, width 1.0, line height 1.0, for the count of a digit still missing at a pad key's top left (11.7). It is the candidate size floor (3.4). It is `ThemeFactory.ROLE_PAD_COUNT`, read through `role_font`, and has no variation. It is kept out of the table above on purpose: the test `test_roles_match_section_3_2` counts that table's 15 rows (the Development Manager can add the row and change the 15 to 16 if the table should list it).
+
 Text that can be long steps down instead of overflowing: body to 13 and then 12 dp in the lesson card (section 4.8), body_small to 12 and then 11 dp in the hint panel (7.6). A step down is a change of `theme_type_variation`, never a font or size override: body (`BODY`) steps to `BODY_SMALL` (13 dp, the same 1.3 line height) and then `BODY_SMALL_12`; body_small (`BODY_SMALL`) steps to `BODY_SMALL_12` and then `BODY_SMALL_11`. Each variation carries its own line spacing, so a stepped text keeps its 1.3 line height. Nothing is ever cut off.
 
 ### 3.3 Board type
@@ -1663,14 +1665,14 @@ Opens from the main menu's SCORES (on the Top 10 tab), from the old STATS entry 
 │ [ TOP 10 ] [ STATS ] [ TROPHIES ]    │ tab row 48 (faces 40), TOP 10 sunk
 │ [<]  [     ALL LEVELS      ]  [>]    │ stepper row 48
 │ ┌──────────────────────────────────┐ │ CARD
-│ │ (1)  595       Hard              │ │ medal 28, score VALUE, level
-│ │      22:30     2 Dec 2026  [cal] │ │ time and date BODY_SMALL, daily mark
+│ │ (1)  595                         │ │ medal 28, score VALUE
+│ │      Hard, 22:30, 2 hints, 2 Dec │ │ detail line BODY_SMALL
 │ │ ──────────────────────────────── │ │ RULE
-│ │ (2)  580       Medium            │ │
-│ │      11:05     30 Nov 2026       │ │
+│ │ (2)  580               [cal] DAILY│ │ Daily mark at the right of the score line
+│ │      Medium, 11:05, 0 hints, 30 N│ │
 │ │ ──────────────────────────────── │ │
-│ │  4   410       Easy              │ │ plain number from place 4
-│ │      09:12     28 Nov 2026       │ │
+│ │  4   410                         │ │ plain number from place 4
+│ │      Easy, 9:12, 1 hint, 28 Nov  │ │
 │ │ ...                              │ │ the list scrolls inside the card
 │ │ ──────────────────────────────── │ │
 │ │ TOTAL SCORE             12,345   │ │ caption, VALUE; fixed under the list
@@ -1682,14 +1684,15 @@ Opens from the main menu's SCORES (on the Top 10 tab), from the old STATS entry 
 
 **Top 10 tab.**
 
-- **Stepper row** (48 tall): previous and next `ICON_BUTTON`s (40 dp faces with the `BACK` and `NEXT` icons, 48 dp touch areas) at the two ends, and between them, filling the rest, a `CARD` face 40 dp tall holding the value centered in `HEADING`: ALL LEVELS (89 dp), BEGINNER (83), EASY, MEDIUM, HARD, EXPERT. At 304 the value face is 304 - 2 x 48 - 2 x 8 = 192 dp wide; the longest value needs 89 + 28 = 117. The two buttons cycle through six values (All levels, then the five levels), wrapping at the ends, so neither is ever disabled. Tapping the value does nothing. The value is the only label of the stepper, so it also says which list shows.
+- **Stepper row** (48 tall): previous and next `ICON_BUTTON`s (40 dp faces with the `BACK` and `NEXT` icons, 48 dp touch areas) at the two ends, and between them, filling the rest, a `CARD` face 40 dp tall holding the value centered in `HEADING`: ALL LEVELS (89 dp), BEGINNER (83), EASY, MEDIUM, HARD, EXPERT. At 304 the value face is 304 - 2 x 48 - 2 x 8 = 192 dp wide; the longest value needs 89 + 28 = 117. The two buttons step through six values (All levels, then the five levels) and **stop at both ends** (decided, GDD 17): Previous is disabled, hatched (4.2), on All levels, and Next on Expert. Tapping the value does nothing. The value is the only label of the stepper, so it also says which list shows.
 - **The list card** (`CARD`, padding `space_m`): 10 rows at most, each a two line row, 40 dp tall, with a `RULE` of 2 dp between rows (row pitch 42 dp). Left to right inside a row:
   1. **Place**, a 28 dp box. Places 1 to 3: a medal drawn in code, a 28 dp circle in `medal_gold`, `medal_silver` or `medal_bronze` with a 2 dp `outline` ring and the digit 1, 2 or 3 on it in `medal_ink` (button role, no capitals, 14 dp), so a medal is told by its number and its shape, never by its color. Places 4 to 10: the number alone in `VALUE`, right aligned in the same box, no medal.
-  2. **Score** in `VALUE` on the top line (1000 is 41 dp wide), and under it the **time** in `BODY_SMALL`, `text`.
-  3. At the right, right aligned: on the top line the **level** name in `BODY_SMALL` when the stepper shows All levels (the row has no level line under a single level), and on the second line the **date** in `BODY_SMALL`. A daily puzzle's entry has a 12 dp `CALENDAR` icon in `text_muted` at the left of the date, 4 dp from it: the small daily mark. An entry with no date (the clock gave none) shows a dash "-".
-  - Row width at the smallest column: the card is 304 - 4 = 300 wide, 272 inside its outline and padding. Place 28 + 8 + score and time 45 (22:30 is 38, 1000 is 41) + 8 + the right block: date 68 (2 Dec 2026), plus the calendar icon 16 = 84, or the level, Beginner, 60. 28 + 8 + 45 + 8 + 84 = 173 of 272: 99 dp spare.
+  2. **Score** in `VALUE` on the top line (1000 is 41 dp wide), and under it the **detail line** in `BODY_SMALL`, `text`: "Hard, 22:30, 2 hints, 2 Dec 2026" (level, time, hints, date, commas, GDD 17). The level is always in the line, for All levels and for a single level alike. An entry with no date (the clock gave none) leaves the date and its comma out, "Expert, 1:01:40, 3 hints". A line that is too long for the row wraps to a second line and the row grows by one 17 dp line; it is never cut off and never steps down.
+  3. **Daily mark**, only for an entry made by a daily puzzle: at the right of the top (score) line, right aligned, the 12 dp `CALENDAR` icon in `text_muted`, 4 dp, then "Daily" in `CAPTION`, `text_muted` (about 42 dp wide in all). The detail line has the full row width under it, so the mark never meets it.
+  - **Row height.** Two lines, 54 dp, plus the 2 dp `RULE`: **row pitch 56 dp** (as built; the first draft's 42 was for one line). At 360 by 800 the list view is 494 dp, so 8 rows show whole and the 9th and 10th scroll: the list is a scroll, the scroll bar shows, and a row cut by the fold is normal. At the smallest window (view 253) four rows show.
+  - Row width at the smallest column: the card is 304 - 4 = 300 wide, 272 inside its outline and padding. Place 28 + 8 leaves 236 for the detail line. The longest ordinary line, "Beginner, 30:00, 4 hints, 20 Nov 2026", is 214 dp: it fits.
 - **Total score.** Fixed at the bottom of the card, under a `RULE` with `space_s` above and below: `TOTAL SCORE` in `CAPTION` at the left and the sum in `VALUE` at the right (28 dp row, 38 with the rule and gaps). It is always visible; the list scrolls above it.
-- **Empty state.** When the list has no entries the list area shows, centered, a 32 dp `MEDAL` icon in `text_muted` and under it the GDD text in `BODY_MUTED` ("No scores yet. Solve a puzzle to put one here.", 305 dp, so two lines at 272), inside the card. Total score still shows "0".
+- **Empty state.** When the list has no entries the list area shows, centered, a 32 dp `MEDAL` icon in `text_muted` and under it the GDD text in `BODY_MUTED` ("No scores yet. Solve a puzzle to get on the board.", about 310 dp, so two lines at 272), inside the card. Total score still shows "0".
 - **Scrolling.** The list scrolls in the card between the stepper and the total, with the scroll bar the other lists use and `horizontal_scroll_mode` disabled. The stepper and the total never scroll.
 
 **Stats tab.** The current Stats content, unchanged (7.10), in a `ScrollContainer` under the tab row. Its own title row is gone: Scores' title row serves. The old stats screen's back button is the Scores back button.
@@ -1699,7 +1702,7 @@ Opens from the main menu's SCORES (on the Top 10 tab), from the old STATS entry 
 ```
 │ [ TOP 10 ] [ STATS ] [ TROPHIES ]    │ tab row 48, TROPHIES sunk
 │ (cup) 7 OF 20  [██████░░░░░░░░░░░░]  │ count row 48: icon 24, HEADING, STAT_BAR
-│                                      │ 8
+│ Tap a trophy to see how to earn it.  │ hint line, BODY_SMALL, `text_muted`, 17
 │  ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐ │ 4 columns of 76 at 304; 5 from 380 wide
 │  │ star │ │shield│ │shield│ │ lock │ │ badges 56, 4 gap, title CAPTION
 │  └──────┘ └──────┘ └──────┘ └──────┘ │ up to two lines
@@ -1709,7 +1712,8 @@ Opens from the main menu's SCORES (on the Top 10 tab), from the old STATS entry 
 ```
 
 - **Count row**, 48 tall: the 24 dp `TROPHY` icon in `text`, "7 of 20" in `HEADING` (59 dp), and a `STAT_BAR` (16 dp tall, `chart_bar` on `surface_alt_bg`) filling the rest, 7 over 20 full. 24 + 8 + 59 + 8 = 99, the bar gets 205 of 304.
-- **Grid.** Twenty cells in the order of `Trophies.IDS`, left to right then down. Columns: 4 when the body is under 380 dp wide, else 5 (a cell is at least 76 dp: the widest single word title, GRADUATE, is 61 dp in `CAPTION` and the cell leaves 72). A cell is a `BADGE_BUTTON` (11.12), flat, 76 dp wide at 304: the 56 dp badge centered at the top, 4 dp, then the title in `CAPTION` (10 dp Heavy capitals, `text_muted`), centered, wrapped, two lines at most (THREE IN A ROW is 95 dp: two lines). Cell height 56 + 4 + 24 = 84, rows 8 apart. The whole cell is the touch target: 76 by 84 at the smallest, at least 48 both ways. Pressing a cell sinks its badge's face by `shadow_offset` as a key does and puts a `surface_alt_bg` face behind the cell.
+- **Hint line.** Under the count row, 4 dp below it: "Tap a trophy to see how to earn it." in `BODY_SMALL`, `text_muted`, one line (GDD 17). It stays whole; the detail of a tapped trophy is the dialog below, not a line here (decided). The grid starts 8 dp under it.
+- **Grid.** Twenty cells in the order of `Trophies.IDS`, left to right then down. Columns: 4 when the body is under 380 dp wide, else 5 (a cell is at least 76 dp: the widest single word title, GRADUATE, is 61 dp in `CAPTION` and the cell leaves 72). A cell is a `BADGE_BUTTON` (11.12), flat, 76 dp wide at 304: the 56 dp badge centered at the top, 4 dp, then the title in `CAPTION` (10 dp Heavy capitals, `text_muted`), centered, wrapped, two lines at most (THREE IN A ROW is 95 dp: two lines). Cell height 56 + 4 + 26 = **86** (two caption lines are 26 dp, not 24), rows 8 apart. At 320 wide the scroll bar leaves cells about 74 dp wide, so the title wraps at the cell width less 8, never more than 68 dp. The whole cell is the touch target: 74 by 86 at the smallest, at least 48 both ways. Pressing a cell sinks its badge's face by `shadow_offset` as a key does and puts a `surface_alt_bg` face behind the cell.
 - **Earned and locked.** Earned badges are in color with outline, hard shadow and their glyph. A locked badge keeps its silhouette but is drawn flat: face `button_disabled_bg`, outline `button_disabled_outline`, no shadow, the disabled hatch across it (`hatch_w`, `hatch_gap`, `button_disabled_hatch`, clipped to the shape) and, instead of the glyph, the 24 dp `LOCK` icon in `button_disabled_text` at the center. So locked differs from earned by shape (hatch, lock, no shadow, no glyph), as a disabled button differs from a button (4.2), not by color. It stays tappable: its detail says how to earn it.
 - **Detail** (a tap on a badge). A `DIALOG` over the `SCRIM` (7.4: `Motion.appear`, Back and a tap on the scrim close it), card at most 328 wide:
 
@@ -1761,7 +1765,7 @@ All coordinates below are shares of the silhouette box, origin top left. Outline
 | `CIRCLE` | radius 0.50 around (0.50, 0.50) | `no_hints`, `expert_no_hints`, `speedy`, `graduate` |
 | `OCTAGON` | a square with its corners cut by 0.22, edges from 0.04 to 0.96 | `high_score` |
 | `ROSETTE` | a disc of radius 0.38 around (0.50, 0.40) and two ribbon tails: polygons (0.30, 0.70), (0.44, 0.70), (0.38, 0.98), (0.24, 0.90) and the mirror about x = 0.5 (one silhouette) | `solved_10`, `solved_50`, `solved_100` |
-| `FLAME` | (0.50, 0.02), (0.60, 0.20), (0.76, 0.36), (0.88, 0.58), (0.84, 0.82), (0.50, 0.98), (0.16, 0.82), (0.12, 0.58), (0.24, 0.42), (0.36, 0.52), (0.40, 0.28), back to the tip | `streak_3`, `streak_7`, `streak_30` |
+| `FLAME` | (0.50, 0.02), (0.60, 0.20), (0.76, 0.36), (0.88, 0.58), (0.84, 0.82), (0.50, 0.98), (0.16, 0.82), (0.12, 0.58), (0.24, 0.42), (0.36, 0.52), (0.40, 0.28), back to the tip. **As built: 17 points with rounded flanks** (the list is the 11 point first draft; the built points are the shipped shape) | `streak_3`, `streak_7`, `streak_30` |
 | `CALENDAR` | rounded rectangle from (0.06, 0.12) to (0.94, 0.96), corner radius 0.10, with two ring tabs, rectangles (0.26, 0.02) to (0.34, 0.20) and (0.66, 0.02) to (0.74, 0.20), and a header band across the top 0.30 of the face in the outline color | `daily_first`, `full_month` |
 
 **The twenty badges.**
@@ -1778,7 +1782,7 @@ All coordinates below are shares of the silhouette box, origin top left. Outline
 | `no_hints` | `CIRCLE` | `celebrate_bg` | the `HINT` icon with a falling slash across it in the glyph color, 0.07 of the box thick | skill |
 | `expert_no_hints` | `CIRCLE` with a second ring at radius 0.40 | `medal_gold` | the `HINT` icon with the slash | skill |
 | `speedy` | `CIRCLE` | `sticker_bg` | a lightning bolt polygon: (0.56, 0.18), (0.34, 0.54), (0.48, 0.54), (0.42, 0.82), (0.66, 0.44), (0.52, 0.44) | skill |
-| `high_score` | `OCTAGON` | `button_primary_bg` | the text "1000", 4 digits at 0.11 of the box | skill |
+| `high_score` | `OCTAGON` | `button_primary_bg` | the text "1000" at the two or three digit size of the table above (13 dp at 56, 22 dp at 96) | skill |
 | `solved_10` | `ROSETTE` | `medal_bronze` | the number 10 on the disc | counts |
 | `solved_50` | `ROSETTE` | `medal_silver` | 50 | counts |
 | `solved_100` | `ROSETTE` | `medal_gold` | 100 | counts |
@@ -1792,6 +1796,7 @@ All coordinates below are shares of the silhouette box, origin top left. Outline
 - **Families read at a glance.** The five level badges share the shield and show the level as a digit and as pips, so the order from Beginner to Expert reads without color. The three streaks share the flame and differ only by the number, 3, 7, 30. The three solved counts share the rosette, rising in metal (bronze, silver, gold) and in the number, 10, 50, 100. The two daily calendars share their silhouette. The four skill badges are circles or an octagon with a glyph each. The five level colors are the sticker, hint tag, primary, celebrate and danger tokens, each in its own skin's hue, with their own text tokens.
 - **Pips** (level shield): five squares in a row centered at 0.74 of the box height; the first n are filled in the glyph color, the rest are outlined squares of 1 dp in the glyph color (as `LevelPips`). The digit sits at 0.40 of the box height.
 - **Not earned** (any badge): the locked look of 11.3: the same silhouette in `button_disabled_bg` with `button_disabled_outline`, no shadow, hatch clipped to the silhouette (`Geometry2D.intersect_polyline_with_polygon` or a polygon clip), and the `LOCK` icon centered in `button_disabled_text`; no digit, pips or glyph. Pair held: `button_disabled_text` on `button_disabled_bg` and on `button_disabled_hatch`, 3:1.
+- **Rulings of 2026-12-03 on the built badges.** (1) `high_score` shows "1000" at the two or three digit size, 13 dp at 56 and 22 dp at 96. The first draft's 0.11 of the box was 6 dp, under the 11 dp floor of 3.4; "1000" at 13 dp is about 31 dp wide in the 53 dp box and reads (badge sheet). Any text of four or more digits uses that size. (2) The `FLAME` and `MEDAL` icon points of 11.11 may move by up to 1.6 units to keep the mitered stroke inside the 24 unit grid; the shape and the number of points stay as drawn. The built flame has a blunted tip, two points at y 3.6. (3) The `full_month` grid squares are 0.055 of the box (3 dp at 56, 5 dp at 96, at least 2 dp), not a fixed 3 dp, so the grid keeps its share at 96. All three are accepted and are the shipped values.
 - **Unknown id:** draws nothing.
 - **Medal on the Top 10 list** (`Badges.draw_medal(canvas, place, rect, skin)`, place 1 to 3, a new function of the contract, 11.15): a circle in the medal color with a 2 dp `outline` ring and the place digit, no shadow, 28 dp square on the list and 24 dp on the completion receipt.
 - **Why every badge reads:** the silhouette is delimited by the `outline` ring (held at 3:1 on every card), the fill by the medal or sticker colors, and the glyph by its own text token at 4.5:1. The checker also holds that each medal's edge, by ink or by its own fill, is 3:1 on the card (11.14).
@@ -1809,14 +1814,14 @@ Title row `UiKit.title_row("Daily puzzles", space_s, back)` (TITLE, 155 dp wide)
 │ └──────────────────────────────────┘ │
 │ ┌──────────────────────────────────┐ │ month CALENDAR_CARD
 │ │ [<]    DECEMBER 2026         [>] │ │ header 48: ICON_BUTTONs, VALUE
-│ │  M    T    W    T    F    S    S │ │ weekday letters, CAPTION, 14
+│ │ MON  TUE  WED  THU  FRI  SAT  SUN │ │ weekday names, CAPTION, 14
 │ │┌────┬────┬────┬────┬────┬────┬────┐│ day cells, 7 columns, 48 tall,
 │ ││    │  1 │  2 │  3 │  4 │  5 │  6 ││ 1 dp lines between them
 │ ││  7 │  8 │  9 │ 10 │ 11 │ 12 │ 13 ││ past, done (check), all five (star),
 │ ││ 14 │ ...                         ││ today (inner ring), selected (inverted),
 │ │└────┴────┴────┴────┴────┴────┴────┘│ future (hatched)
 │ └──────────────────────────────────┘ │
-│  2 DEC 2026               (TODAY)    │ day block header: VALUE, STICKER
+│  Today                               │ day block header: VALUE
 │ [ BEGINNER                  ■□□□□  ] │ LIST_BUTTON, 64, gaps 12
 │ [ (v) Solved: 595 points, 22:30    ] │ caption with a check icon
 │ [ EASY                      ■■□□□  ] │
@@ -1832,14 +1837,14 @@ Title row `UiKit.title_row("Daily puzzles", space_s, back)` (TITLE, 155 dp wide)
 **Month card** (`CALENDAR_CARD`, 11.12: a `CARD` with 2 dp side padding and `space_m` above and below):
 
 - **Header row**, 48 tall: previous and next month `ICON_BUTTON`s (48 dp touch areas, `BACK` and `NEXT` icons), the month title in `VALUE` ("December 2026", 130 dp) centered. Previous is disabled (hatched, 4.2) at January 2026, next at the current month.
-- **Weekday row**, 14 dp: M T W T F S S in `CAPTION`, `text_muted`, one per column, centered (Monday first, as `CalDate.weekday`).
+- **Weekday row**, 14 dp: Mon Tue Wed Thu Fri Sat Sun in `CAPTION` (the GDD words, shown in capitals by the role; decided), `text_muted`, one per column, centered (Monday first, as `CalDate.weekday`).
 - **Day grid**: seven columns, up to six rows of 48 dp, no gaps. The cells share 1 dp lines in `line_cell` (the weight and color of the board's cell lines) and the grid has the card's outline around it, so it reads as a small board. Day numbers in `HEADING` (19 dp wide for two digits), centered. Cells before the first and after the last day of the month are empty and take no taps.
 - **Size, and the exception to 4.4.** Seven columns across the card's inner width: 304 - 4 (shadow) - 4 (outline) - 4 (padding) = 292, so a cell is **41.7 dp wide and 48 dp tall** at the smallest window, 47.4 wide at 360 by 800 (content 344) and 48 or more from a content box of 352 dp. Seven touch areas of 48 would need 336 dp, more than a 320 dp phone has. **Decision: the day cells are 48 dp tall and as wide as the column gives, never under 41.7 dp, and this is a named exception to 4.4, as the 81 board cells are** (4.4 lists it). Why it is safe: neighbors are the same kind of control, selecting a day costs nothing and a tap on another day undoes it, and starting a puzzle needs a second tap on a level row below. The alternatives, 48 by 48 cells, would need a sideways scroll or a two column month, both worse for a calendar everyone knows.
 - **Cell states, all distinct without color alone.** Each state has a face, a number color and at least one shape:
 
 | State | Face | Number | Shape cue |
 | --- | --- | --- | --- |
-| Future (cannot be selected) | `button_disabled_bg` | `button_disabled_text` | the disabled hatch across the cell; taps do nothing |
+| Future (cannot be selected) | `button_disabled_bg` | `button_disabled_text` | the disabled hatch across the cell, drawn with **twice `hatch_gap`** so 47 dp cells do not look dense; taps do nothing |
 | Past, nothing solved | `surface_bg` | `text` | none (plain) |
 | Done (at least one level) | `sticker_bg` | `sticker_text` | a 12 dp `CHECK` icon at the bottom right, in the number color |
 | Done all five | `celebrate_bg` | `celebrate_text` | a 12 dp `STAR` icon at the bottom right |
@@ -1850,7 +1855,7 @@ Title row `UiKit.title_row("Daily puzzles", space_s, back)` (TITLE, 155 dp wide)
 - Tapping a selectable cell selects it at once (no animation) and the day block below follows. The screen opens with today selected.
 - Height at 304: card padding (2 + 12) x 2 = 28, header 48, gap 8, weekday row 14, gap 4, grid 5 rows 240 (6 rows 288): 342 for a five week month, 390 for six.
 
-**Day block**: not a card, so no outline sits inside an outline. A header row: the date in `VALUE` ("2 Dec 2026", 89 dp) and, when it is today, a `STICKER` reading TODAY (52 dp) at the right. Then five `LIST_BUTTON` rows, 64 dp tall, 12 dp apart (the level select rows, 7.3). Each row has the level name in `HEADING` and the five pips (`LevelPips`, 10 dp squares, as on level select) at the right, and under the name the caption in `BODY_SMALL`:
+**Day block**: not a card, so no outline sits inside an outline. A header row in `VALUE`: "Today" when the selected day is today, else the date ("2 Dec 2026"). **No sticker** (decided): the word is enough and the selected cell shows today's ring. Then five `LIST_BUTTON` rows, 64 dp tall, 12 dp apart (the level select rows, 7.3). Each row has the level name in `HEADING` and the five pips (`LevelPips`, 10 dp squares, as on level select) at the right, and under the name the caption in `BODY_SMALL`:
 
 - "Not solved yet", no icon;
 - "In progress", with a 14 dp `PLAY` icon before it;
@@ -1860,43 +1865,56 @@ So the three states differ by an icon and by words, not by color; a solved row's
 
 **Height.** At 304 by 491 the scroll area is 491 - 48 - 8 = 435: the streak card 80 + 12, the month card 346 + 12 (394 with a sixth row), the day block header 28 + 8 and five rows of 64 with four gaps of 12 (368): about 880 dp, so the column scrolls, and the player scrolls to the day block. At 360 by 800 (content 344 by 728, area 672) the streak card and the month card show whole with the first rows of the day block. Scrolling is the design of this screen (4.9).
 
-**Side by side** (567 by 264): the same one column, `min(W, 600)` = 567 wide, the title row fixed and the column scrolling in 208 dp. Day cells are (567 - 12) / 7 = 79 wide by 48 tall. No second column: the column is about 880 dp tall at most and a two column layout would need a second arrangement for little gain (a suggestion in the report).
+**Side by side** (567 by 264): the same one column, `min(W, 600)` = 567 wide, the title row fixed and the column scrolling in 208 dp. Day cells are (567 - 12) / 7 = 79 wide by 48 tall. This is as built and passes.
+
+**Wide windows: two columns (nice to have, not needed for the 1.1 release).** The Galaxy Z Fold5's inner screen (about 690 dp wide) and a wide split screen give a 600 dp column with day cells 85 wide by 48 tall, a stretched calendar and the day block two screens down. When the content box is **652 dp wide or more** (any height; 336 + 16 + 300 = 652, and at 640 the right column's longest caption does not fit), the screen below the title row becomes two columns, `space_m` (16, `SIDE_GAP`) apart, centered as a group in the content box:
+- **Left column, 336 to 360 wide** (`min(360, W - 16 - 300)`, never under 336, the width seven 48 dp cells need): the streak card, `space_m`, the month card. Cells are 47 to 50 wide by 48 tall. The column scrolls on its own when the window is shorter than 438 + 8 dp.
+- **Right column, the rest (at least 300, at most 600 so the group stays centered on tablets)**: the day block, its header and the five level rows at 64 dp, 12 apart. It scrolls on its own when the window is shorter than 36 + 8 + 5 x 64 + 4 x 12 + 4 = 416 dp. Selecting a day updates it in place and does not scroll the left column.
+- Each column has its own scroll bar and `horizontal_scroll_mode` disabled; the title row stays put; nothing else changes (states, text, sizes of the rows). Below 652 dp it is the one column of this section. At 690 by 829 both columns show whole, with no scrolling at all.
 
 ### 11.6 Completion screen
 
 New receipt lines, the new trophy stickers and the confetti, on the screen of 7.9.
 
 ```
-│              ✶ starburst ✶             │ unchanged
+│              ✶ starburst ✶             │ unchanged (hidden when the window is short, 7.9)
 │            ╔═══════════════╗           │
 │            ║   SOLVED!     ║           │
 │                 (HARD)                 │
-│ ┌────────────────────────────────────┐ │ receipt CARD (scrolls when short)
-│ │ TIME                         22:30 │ │
+│  ╔═[bolt] New trophy: Speedy ═╗        │ trophy STICKERs FIRST in the scroll, up to 4,
+│  ╔═[1] New trophy: First solve ═╗      │ 30 dp each, all leaning the same way
+│ ┌────────────────────────────────────┐ │ receipt CARD (the rest of the scroll)
+│ │ TIME                         22:30 │ │ rows 32 dp apart (4 dp gaps)
 │ │ POINTS AFTER HINTS             420 │ │
 │ │ TIME BONUS                     175 │ │
 │ │ ────────────────────────────────── │ │
 │ │ SCORE                          595 │ │
 │ │ HINTS USED                       2 │ │
-│ │ ────────────────────────────────── │ │ new: RULE, 8 above and below
-│ │ TOP 10 PLACE                   (3) │ │ medal 24, or the place number
+│ │ ────────────────────────────────── │ │ RULE, 4 above and below
+│ │ TOP 10 PLACE              (3) 3 in Hard │ medal 24 before the text, places 1 to 3
 │ │ DAILY PUZZLE            2 Dec 2026 │ │ only for a daily puzzle
 │ │ DAILY STREAK            (f) 4 days │ │ flame 16, only for a daily puzzle
 │ └────────────────────────────────────┘ │
-│  ╔═[star] NEW TROPHY: SPEEDY ═╗        │ trophy STICKERs, tilted, up to 3
-│  ╔═[star] NEW TROPHY: TEN DOWN ═╗      │
-│  ╔═ AND 2 MORE ═╗                      │ CELEBRATE_STICKER after three
-│ [ PLAY AGAIN        ] [ MENU         ] │ unchanged
-│          [ BUY ME A COFFEE ]           │
+│ [ PLAY AGAIN        ] [ MENU         ] │ pinned
+│          [ BUY ME A COFFEE ]           │ pinned
 ```
 
-- **Receipt lines.** A `RULE` closes the old rows, then the new rows, each like the old ones: the caption (`CAPTION`) at the left and the value at the right, 28 dp per row (the `VALUE` line 20 and a gap of 8), sliding in with `RECEIPT_STAGGER` like the others. They show only when they apply (GDD 12.1):
-  - **Top 10 place**, when `rank` is 1 to 10: places 1 to 3 show a 24 dp medal (11.4) with its digit; places 4 to 10 show the number in `VALUE`.
+**Ruling of 2026-12-03 (the trophy stickers were cut by the fold).** At 360 by 800 the first build put the receipt (394 dp) before the stickers in a 516 dp scroll area, so the second sticker was cut: the player's proudest screen lost its news. The fix has three parts, all small:
+1. **Order: the trophy stickers come first in the scroll, above the receipt.** The news is the first thing under SOLVED! and the level sticker, at every window height; what the fold cuts is the end of the receipt (the Top 10 place and daily lines), which is the least urgent part. (GDD 21.4 and AT-96 say "after the receipt lines"; the lead game designer changes the order word there. The stickers' words do not change.)
+2. **Compact stickers.** The earned badge is `UiSizes.TROPHY_BADGE` **24 dp** (was 32). A one line sticker is **30 dp** tall (`UiSizes.TROPHY_STICKER_H`) with **3 dp vertical padding**, as built: the sticker style's own padding would make 30 dp stickers about 40 dp each, and alternating leans need tilt room between rows, which together would make four stickers about 212 dp, not 132. So **all stickers lean the same way** (`sticker_tilt`, counterclockwise), which lets rows sit **4 dp apart** (`space_xs`, was `space_s` 8) without touching, with a little room at the two ends of the block for the swing. A two line sticker ("New trophy: Three in a row" at 304 only) is taller by one line. **At most four stickers show:** with four trophies or fewer every trophy has its own sticker; with five or more, three stickers and one `CELEBRATE_STICKER` "And N more" (N is 2 or more). So the first puzzle ever (First solve, Beginner, On my own and Speedy) shows four names, never "And 1 more". The block is 4 x 30 + 3 x 4 = **132 dp** at most plus the swing room at its ends, 8 dp below it before the receipt.
+3. **A tighter receipt.** The gap between receipt rows is `space_xs` **4 dp** instead of `space_s` 8: the row pitch is 32, not 36. The receipt with one New best tag and every other line (rank, daily puzzle, streak) is **about 354 dp** as built (the first estimate of 346 left out the tag's height), instead of 394. The `RULE` keeps 4 dp above and below.
+
+Budget at 360 by 800 (scroll area 516): 132 + swing room + 8 + 354 = about 500 dp, so **everything shows** (checked in the screenshot with four trophies and every line, `360x800-light-completion_4trophies.png`). At 320 by 568 (area about 284) the stickers show first and the receipt scrolls under them; with one or two trophies (30 to 64 dp) Time, Points, Bonus and Score are still in the first view, with four trophies the score is one short scroll away and the scroll bar shows. At 583 by 280 the right half scrolls as before and the trophy stickers are its first items. The buttons and Buy me a coffee stay pinned at the bottom of the column and never move or scroll, at every size.
+
+**Timing change.** The stickers now sit above the receipt, so they slam in first, not after it: sticker i (from 0) starts at `TROPHY_STAGGER x (i + 1)` after the screen opens, so four are in by 600 ms, while the receipt counts. Their space is reserved from the first frame, so nothing jumps.
+
+- **Receipt lines.** A `RULE` closes the old rows, then the new rows, each like the old ones: the caption (`CAPTION`) at the left and the value at the right, 28 dp per row (the `VALUE` line 20 and a gap of 4 since the ruling below), sliding in with `RECEIPT_STAGGER` like the others. They show only when they apply (GDD 12.1):
+  - **Top 10 place**, when `rank` is 1 to 10, reads "3 in Hard" in `VALUE` (place, then the level; decided, GDD 21.4). Places 1 to 3 put the 24 dp medal (11.4) with its digit before the text, 4 dp from it; places 4 to 10 have the text alone.
   - **Daily puzzle**: the date in `VALUE`, for a daily puzzle.
   - **Daily streak**: a 16 dp `FLAME` icon in `text` and "4 days" in `VALUE`, for a daily puzzle.
   - If none applies the rule and the section do not show, and the receipt is exactly as in 1.0.
-  - Height added: 2 + 2 x 8 + 3 x 28 = 102 dp at most, so the receipt with both NEW BEST labels and all three rows is 311 + 102 = 413 dp. It already scrolls when the window is short (7.9) and keeps doing so; the buttons and Buy me a coffee never move.
-- **New trophy stickers.** Under the receipt, in the same scrolling area, `space_s` apart: one `STICKER` per trophy in `new_trophies`, `sticker_bg`, outline, hard shadow, tilted `sticker_tilt` counterclockwise, alternate ones the other way (4.1). Inside, a 32 dp earned `BadgeView` at the left, 8 dp, then "New trophy: Speedy" in `STICKER_LABEL`, wrapped, two lines at most. The longest, "New trophy: Three in a row", is 241 dp: it wraps to two lines (the label is 272 - 36 - 32 - 8 = 196 dp wide), and that sticker is 46 dp tall, one with a single line 34. **Up to three stickers show, in `Trophies.IDS` order. Beyond three, a fourth `CELEBRATE_STICKER` reads "And 2 more" (the number of the rest, `CELEBRATE_STICKER_LABEL`)**, so the screen stays short; every trophy is in Scores under Trophies. Three stickers and the "more" one take 3 x 46 + 34 + 3 x 8 = 196 dp at most. They appear after the score count ends, one after another (`TROPHY_IN`, `TROPHY_STAGGER`). They are not tappable.
+  - Height added: 2 + 2 x 4 + 3 x 32 = 106 dp at most. With the 4 dp row gap the whole receipt, one NEW BEST tag and all three rows, is about **354 dp** (measured 394 with 8 dp gaps). It scrolls when the window is short (7.9) and keeps doing so; the buttons and Buy me a coffee never move.
+- **New trophy stickers.** First in the scrolling column (ruling above): one `STICKER` per trophy in `new_trophies`, in `Trophies.IDS` order, `sticker_bg`, outline, hard shadow, all tilted `sticker_tilt` counterclockwise (ruling above; the alternating lean of 4.1 does not apply to this stack). Inside, a 24 dp earned `BadgeView` at the left, 8 dp, then "New trophy: Speedy" in `STICKER_LABEL`, one line. The label takes its full one line width in the wide columns and wraps only at `UiSizes.TROPHY_LABEL_W` (204 dp, 272 - 36 - 24 - 8) in the 272 dp column, where only "New trophy: Three in a row" (241 dp) wraps. They are not tappable. Colors: `sticker_text` on `sticker_bg`, held. Each sticker is fully opaque once in; the screenshots of a sticker mid fade are not the look.
 - **Confetti.** `Confetti` (ui-motion-artist) is a Control that fills the completion screen's whole rect and is added as its last child, so it draws above the page, the starburst and the receipt. Its `mouse_filter` is IGNORE and it takes no focus, so it never takes a tap and the buttons work from the first frame. `burst()` runs when the screen opens, once.
   - **Pieces:** 60, in three shapes in equal numbers: a rectangle 6 by 10 dp (it flutters: its short side scales with the cosine of its spin), a circle 5 dp across, and a triangle 9 dp on a side. Each has a 1.5 dp `outline` ring, so a piece shows on any page, including the lemon one. Fills are tokens of the current skin, in turn: `celebrate_bg`, `sticker_bg`, `button_primary_bg`, `medal_gold`.
   - **Flight:** all start at the top center of the screen (x in the middle, y at 22 percent of the height, near the starburst) with a random speed of 380 to 760 dp per second in a random direction inside the upward half circle (10 to 170 degrees above horizontal), a random spin of up to 720 degrees per second either way and a random delay of 0 to 120 ms. Then gravity 1100 dp per second squared and drag 0.6 per second pull them down and slow them, and each sways sideways by up to 12 dp on a sine of 1.5 Hz with a random phase.
@@ -1924,11 +1942,12 @@ Place look, count 6         Cross Out look, count 6     Done key (count 0)
   - The count's ink is 6.4 dp wide (11 x 0.58) from 6 dp: it ends at 12.4 dp. **That leaves 4.8 dp of clear space to the digit's ink**, above a 4 dp minimum. Vertically the two overlap (count 5 to 12.8, digit 10.7 to 29.3) but are 4.8 dp apart sideways.
   - The Cross Out stripe runs from 10 to 20 dp from the top right corner, 29.3 to 39.3 dp along the top: 17 dp from the count.
   - Faces, touch areas and the rules of 3.5 and 4.7 do not change. On the wider keys of every other window the clearances are larger.
-- **Done key** (count 0). It stays raised with its outline and hard shadow and **fully tappable**; it is not hatched and not shadowless, because the hatch means disabled (4.2) and this key still works (ARCHITECTURE 17.1). It changes in ways that do not depend on color alone: (1) the face becomes `pad_done_bg`, a quiet fill, and the digit `pad_done_text`; (2) the count is replaced by a 10 dp `CHECK` icon in `pad_done_text` at the same spot, so the key shows a mark where the others show a number; (3) in Cross Out mode the stripe stays, so the mode still reads. The digit keeps its size and weight, so it stays easy to read: `pad_done_text` on `pad_done_bg` is held at 4.5:1 in every skin. The looks are `PAD_KEY_PLACE_DONE` and `PAD_KEY_CROSS_DONE` (11.12). The change is instant.
+- **Done key** (count 0). It stays raised with its outline and hard shadow and **fully tappable**; it is not hatched and not shadowless, because the hatch means disabled (4.2) and this key still works (ARCHITECTURE 17.1). It changes in ways that do not depend on color alone: (1) the face becomes `pad_done_bg`, a quiet fill, and the digit `pad_done_text`; (2) the count is replaced by an **8 dp** `CHECK` icon in `pad_done_text`, its left edge 5 dp in from the face (ruling of 2026-12-03: the 10 dp check from 6 dp came within 1.2 dp of the digit's ink at the smallest key, under the 4 dp minimum the count keeps; 8 dp from 5 dp ends at 13 dp and leaves 4.2 dp), vertically centered on the count's ink, so the key shows a mark where the others show a number; (3) in Cross Out mode the stripe stays, so the mode still reads. The digit keeps its size and weight, so it stays easy to read: `pad_done_text` on `pad_done_bg` is held at 4.5:1 in every skin. The looks are `PAD_KEY_PLACE_DONE` and `PAD_KEY_CROSS_DONE` (11.12). The change is instant.
+- **Count and check clearance, one rule.** At every window the nearest ink of the count or the check is at least 4 dp from the digit's ink box. `NumberPad.CHECK_SIDE` is 8 and its left edge `COUNT_LEFT` 5 for the check.
 - **Counts hidden** (lessons, `set_remaining` with an empty array): the keys are exactly as today. No count, no check, no done look.
 - **Pairs held:** `pad_count_place` on `pad_key_place_bg`, `pad_count_cross` on `pad_key_cross_bg` and `pad_done_text` on `pad_done_bg`, all 4.5:1, and `outline` on `pad_done_bg` 3:1.
 
-**The level sticker of a daily puzzle** (the band, 7.5). A daily puzzle's sticker is a `CELEBRATE_STICKER` (pink in Light, so it differs from the green level sticker by color, and also by its icon and its words), tilted `sticker_tilt`, holding a 14 dp `CALENDAR` icon in `celebrate_text`, 4 dp, then "Daily: Medium" in `CELEBRATE_STICKER_LABEL` (the button role in `celebrate_text`). The longest, "Daily: Beginner", is 135 dp: 135 + 14 + 4 + the padding (2 + 8) x 2 = 173 dp, about 178 with the tilt. The band at the smallest window is 304 wide: the sticker sits `space_s` in from one end and the coffee cup's 48 dp touch area is at the other: 8 + 178 + 48 = 234 of 304, 70 dp to spare. Side by side the side column is the same 304 or more. It is not tappable. Ordinary puzzles keep the green `STICKER` with the level alone.
+**The level sticker of a daily puzzle** (the band, 7.5). A daily puzzle's sticker is a `CELEBRATE_STICKER` (pink in Light, so it differs from the green level sticker by color, and also by its icon and its words), tilted `sticker_tilt`, holding a 14 dp `CALENDAR` icon in `celebrate_text`, 4 dp, then "Daily Medium" in `CELEBRATE_STICKER_LABEL` (the button role in `celebrate_text`; no colon, decided, GDD 21.5). The longest, "Daily Beginner", is about 132 dp: 135 + 14 + 4 + the padding (2 + 8) x 2 = 173 dp, about 178 with the tilt. The band at the smallest window is 304 wide: the sticker sits `space_s` in from one end and the coffee cup's 48 dp touch area is at the other: 8 + 178 + 48 = 234 of 304, 70 dp to spare. Side by side the side column is the same 304 or more. It is not tappable. Ordinary puzzles keep the green `STICKER` with the level alone.
 
 ### 11.8 Group flash
 
@@ -1978,7 +1997,7 @@ Bart, 2026-12-02: a Settings switch, off by default, that draws the candidate ri
 ```
 
 - **Light candidates row.** Exactly the Show candidates row of 7.11: a `CARD` row, the name in `HEADING` ("Light candidates", 154 dp), the `SWITCH` with its ON or OFF caption at the right, one line of `BODY_MUTED` under it (the lead game designer's words; suggested "Draws the candidate ring in light grey, so the big digits stand out. Your marks stay.", 516 dp, so two lines at 272). It sits between Show candidates and Auto Cross. Off by default. The switch stays usable when Show candidates is off. Width at the smallest column: 154 + 12 + the switch and its caption (44 + 8 + 30 = 82) = 248 of 272, 24 dp to spare. Pairs held: `text` and `text_muted` on `surface_bg`, and the switch pairs of 7.11.
-- **The skin picker, five previews.** The skin cards are `SKIN_OPTION`s in the order of `Skins.all()`, in a grid of **two columns** at every width: Light and Dark, Mint and Grape, then Ocean alone at the left. Each card is (300 - 8) / 2 = 146 dp wide (the column 304 less the 4 dp shadow room, one `space_s` gap) and 120 dp tall, rows `space_m` (12) apart: 3 x 120 + 2 x 12 = 384 dp for the picker, against 120 before. The touch area is the whole card, 146 by 120. The preview inside is the existing 3 by 3 corner of a board drawn in that skin's own colors (`SkinPreview`) on its page color, with the display name in `HEADING`. **The selected card** sinks into its shadow and shows the 24 dp `CHECK` badge on a `sticker_bg` face at its top right, in that skin's own colors; the others stay raised, as in 7.11. The name and the check say which is selected, so it does not depend on color. Tapping a card applies the skin at once (`Skins.apply`).
+- **The skin picker, five previews.** The skin cards are `SKIN_OPTION`s in the order of `Skins.all()`, in a grid of **two columns** at every width: Light and Dark, Mint and Grape, then Ocean alone at the left. Each card is (300 - 8) / 2 = 146 dp wide (the column 304 less the 4 dp shadow room, one `space_s` gap) and 120 dp tall, rows `space_m` (12) apart: 3 x 120 + 2 x 12 = 384 dp for the picker, against 120 before. The touch area is the whole card, 146 by 120. The preview inside is the existing 3 by 3 corner of a board drawn in that skin's own colors (`SkinPreview`) on its page color, **centered and about 74 dp square** (84 does not fit above the name in the 120 dp card), with the display name in `HEADING`. **The selected card** sinks into its shadow and shows the 24 dp `CHECK` badge on a `sticker_bg` face at its top right, in that skin's own colors; the others stay raised, as in 7.11. The name and the check say which is selected, so it does not depend on color. Tapping a card applies the skin at once (`Skins.apply`).
 - **Height.** The list was about 748 dp (7.11); the new row adds 92 + 12 and the two extra skin rows 2 x (120 + 12): about 1,116 dp. It scrolls (4.9) with the title row fixed, as at 7.11.
 - **Side by side:** unchanged, one column `min(W, 600)`; the picker's two columns are at least (567 - 4 - 8) / 2 = 277 dp wide.
 
@@ -2016,6 +2035,8 @@ Role `pad_count` (`ROLE_PAD_COUNT`): 11 dp, Heavy (0.9), no capitals, tracking 0
 | `BADGE_BUTTON` | "BadgeButton" | Button | a flat trophy cell: no face, outline or shadow when normal; pressed a `surface_alt_bg` face with `radius_control`, no outline; its content (the badge and its CAPTION title) is the screen's; no focus box |
 | `PAD_KEY_PLACE_DONE` | "PadKeyPlaceDone" | Button | as `PAD_KEY_PLACE` with face `pad_done_bg` and label `pad_done_text` |
 | `PAD_KEY_CROSS_DONE` | "PadKeyCrossDone" | Button | as `PAD_KEY_CROSS` (the corner stripe in `pad_key_cross_mark` included) with face `pad_done_bg` and label `pad_done_text` |
+
+**Ruling on flat cells (2026-12-03).** `DAY_BUTTON`, `DAY_BUTTON_DONE`, `DAY_BUTTON_ALL` and `BADGE_BUTTON` have **no hard shadow**, as the table says, and that is accepted: they are cells of a grid (as the 81 board cells are, and the calendar reads as one small board with 1 dp lines), not free standing buttons, and a 4 dp shadow on 47 dp cells would eat the gap and blur the lines. The rule of 4.1, every button has a hard shadow, is for buttons that stand alone. What they share with the rest: the outline, the pressed look and the disabled hatch. The badge inside a `BADGE_BUTTON` draws its own hard shadow (11.4), so a trophy still stands up.
 
 Reused as they are: `CARD` for the stepper value and the list card, `DIALOG` for the trophy detail, `STICKER` and `CELEBRATE_STICKER` with `STICKER_LABEL`, `LIST_BUTTON` for the daily level rows, `ICON_BUTTON` for the steppers and month buttons, `STAT_BAR`, `RULE`, `HEADING`, `VALUE`, `BODY`, `BODY_SMALL`, `BODY_MUTED`, `CAPTION`, `TITLE`, `SWITCH`, `SKIN_OPTION`.
 

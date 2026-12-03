@@ -103,9 +103,12 @@ func days_done() -> int:
 
 
 func days_done_in_month(year: int, month: int) -> int:
+	if year < 0 or year > 9999 or month < 1 or month > 12:
+		return 0
+	var prefix: String = "%04d-%02d-" % [year, month]
 	var count: int = 0
 	for date: String in _days:
-		if CalDate.year_of(date) == year and CalDate.month_of(date) == month:
+		if date.begins_with(prefix):
 			count += 1
 	return count
 
@@ -135,13 +138,15 @@ func has_full_month() -> bool:
 func current_streak(today: String) -> int:
 	if not CalDate.is_valid(today):
 		return 0
-	var day: String = today
-	if not is_on_time(day):
-		day = CalDate.add_days(today, -1)
+	var number: int = CalDate.day_number(today)
+	if not is_on_time(today):
+		number -= 1
 	var count: int = 0
-	while day != "" and is_on_time(day):
+	# One string per step and no date parsing: from_day_number is constant time
+	# and gives "" below the range, which ends the loop.
+	while number >= 0 and is_on_time(CalDate.from_day_number(number)):
 		count += 1
-		day = CalDate.add_days(day, -1)
+		number -= 1
 	return count
 
 

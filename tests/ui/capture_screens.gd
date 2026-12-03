@@ -416,7 +416,7 @@ func _run_coffee() -> void:
 ## each of TITLE_SIZES in Pop light, the main menu (with Continue), the play
 ## screen of a Medium daily puzzle with the pad counts and one digit done, once
 ## with Light candidates off and once on, the completion screen with a Top 10
-## place, a daily streak and two new trophies, and Settings scrolled to the
+## place, a daily streak and two new trophies (then four), and Settings scrolled to the
 ## skins; plus, at 360 by 800, the main menu with no puzzle (New puzzle
 ## primary) and the play screen with Light candidates on in the other four
 ## skins.
@@ -469,6 +469,12 @@ func _run_v11() -> void:
 		_app.set_faint_candidates(false)
 		_app.goto(AppService.COMPLETION, result)
 		await _shot("light", "completion")
+		# Every line and four new trophies, the tallest it gets (11.6).
+		var four: Array[StringName] = [&"first_solve", &"solve_beginner", &"no_hints", &"speedy"]
+		result.new_trophies = four
+		_app.goto(AppService.COMPLETION, result)
+		await _shot("light", "completion_4trophies")
+		result.new_trophies = [&"speedy", &"streak_3"]
 		_app.goto(AppService.SETTINGS)
 		await _settle()
 		var screen: Control = _app.current_screen_node()
@@ -515,7 +521,8 @@ func _settle() -> void:
 
 
 func _shot(skin_name: String, screen: String) -> void:
-	if not _only.is_empty() and not _only.has(screen):
+	# "completion" also takes "completion_4trophies" and the like.
+	if not _only.is_empty() and not _only.has(screen) and not _only.has(screen.get_slice("_", 0)):
 		return
 	await _settle()
 	await RenderingServer.frame_post_draw

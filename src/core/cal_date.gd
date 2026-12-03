@@ -6,6 +6,8 @@ extends RefCounted
 
 const MIN_YEAR := 2000
 const MAX_YEAR := 2199
+## The day number of MAX_YEAR-12-31.
+const LAST_DAY_NUMBER := 73048
 
 const _MONTH_NAMES: Array[String] = [
 	"January", "February", "March", "April", "May", "June",
@@ -50,30 +52,43 @@ static func day_number(date: String) -> int:
 	if parts.size() != 3:
 		return -1
 	var year: int = parts[0]
-	var before: int = year - MIN_YEAR
-	# Leap days in the years from 2000 up to the year before this one.
-	var days: int = before * 365 + _leap_years_before(year)
-	days += _CUMULATIVE_DAYS[parts[1] - 1]
-	if parts[1] > 2 and _is_leap(year):
-		days += 1
-	return days + parts[2] - 1
+	return _year_start(year) + _cumulative(parts[1], 1 if _is_leap(year) else 0) + parts[2] - 1
 
 
-## "" when out of range.
+## "" when out of range. Constant time. 2000 is a leap year and 2100 is not,
+## so the range splits into 2000 to 2099 (4 year cycles of 1461 days, leap year
+## first), the lone year 2100, and 2101 to 2199 (cycles with the leap year last).
 static func from_day_number(number: int) -> String:
-	if number < 0 or number > day_number_of_last_day():
+	if number < 0 or number > LAST_DAY_NUMBER:
 		return ""
-	var year: int = MIN_YEAR + number / 366
-	# The estimate never overshoots; step forward to the right year.
-	while year < MAX_YEAR and day_number(make(year + 1, 1, 1)) <= number:
-		year += 1
-	var left: int = number - day_number(make(year, 1, 1))
-	for month: int in range(1, 13):
-		var length: int = days_in_month(year, month)
-		if left < length:
-			return make(year, month, left + 1)
-		left -= length
-	return ""
+	var year: int
+	var left: int
+	if number < 36525:
+		var cycle: int = number % 1461
+		year = MIN_YEAR + number / 1461 * 4
+		if cycle < 366:
+			left = cycle
+		else:
+			year += 1 + (cycle - 366) / 365
+			left = (cycle - 366) % 365
+	elif number < 36890:
+		year = 2100
+		left = number - 36525
+	else:
+		var since: int = number - 36890
+		var cycle: int = since % 1461
+		year = 2101 + since / 1461 * 4
+		if cycle < 1095:
+			year += cycle / 365
+			left = cycle % 365
+		else:
+			year += 3
+			left = cycle - 1095
+	var leap: int = 1 if _is_leap(year) else 0
+	var month: int = 12
+	while month > 1 and _cumulative(month, leap) > left:
+		month -= 1
+	return "%04d-%02d-%02d" % [year, month, left - _cumulative(month, leap) + 1]
 
 
 ## "" when the input is invalid or the result leaves the range.
@@ -101,7 +116,7 @@ static func days_in_month(year: int, month: int) -> int:
 		return 0
 	if month == 2:
 		return 29 if _is_leap(year) else 28
-	return 30 if month in [4, 6, 9, 11] else 31
+	return 30 if (month == 4 or month == 6 or month == 9 or month == 11) else 31
 
 
 static func month_name(month: int) -> String:
@@ -126,7 +141,17 @@ static func label(date: String) -> String:
 
 ## The day number of MAX_YEAR-12-31.
 static func day_number_of_last_day() -> int:
-	return (MAX_YEAR - MIN_YEAR + 1) * 365 + _leap_years_before(MAX_YEAR + 1) - 1
+	return LAST_DAY_NUMBER
+
+
+## Day number of January 1 of the year.
+static func _year_start(year: int) -> int:
+	return (year - MIN_YEAR) * 365 + _leap_years_before(year)
+
+
+## Days from January 1 to the first of the month (1 to 12).
+static func _cumulative(month: int, leap: int) -> int:
+	return _CUMULATIVE_DAYS[month - 1] + (leap if month > 2 else 0)
 
 
 static func _is_leap(year: int) -> bool:

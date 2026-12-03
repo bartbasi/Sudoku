@@ -4,7 +4,7 @@ extends UiScreen
 ## hints, time bonus, final score, hints used, and NEW BEST TIME or NEW BEST
 ## SCORE when the result says so. Version 1.1 adds, when they apply, the Top 10
 ## place (with a medal for 1 to 3), the daily puzzle date and streak, a sticker
-## for each new trophy (three, then "And N more") and confetti thrown once
+## for each new trophy (at most four in all, above the receipt) and confetti thrown once
 ## (GDD 12 and 21.4, DESIGN_SYSTEM.md 11.6). Play again starts a new ordinary
 ## puzzle at the same level with no dialog; Menu and Back go to the main menu. Under them the
 ## smaller Buy me a coffee button hands the support page to the phone's web
@@ -14,8 +14,11 @@ extends UiScreen
 ## and the receipt, the buttons and Buy me a coffee the right half.
 ## Owner: ui-systems-dev.
 
-## Up to this many trophy stickers show; the rest are one "And N more".
-const MAX_TROPHY_STICKERS: int = 3
+## At most this many stickers show in all (11.6). With this many trophies or
+## fewer, each has its own sticker; with more, MORE_AFTER stickers and one
+## "And N more" (N is 2 or more).
+const MAX_STICKERS: int = 4
+const MORE_AFTER: int = 3
 ## A new trophy sticker slams in from this scale (DESIGN_SYSTEM.md 11.13).
 const TROPHY_FROM_SCALE: float = 1.5
 
@@ -30,7 +33,7 @@ var rank_value: Label = null
 var rank_medal: Control = null
 var daily_value: Label = null
 var streak_value: Label = null
-## The new trophy stickers shown (at most MAX_TROPHY_STICKERS) and the
+## The new trophy stickers shown (at most MAX_STICKERS) and the
 ## "And N more" sticker, null when there is no more.
 var trophy_stickers: Array[Control] = []
 var more_sticker: Control = null
@@ -52,6 +55,9 @@ var receipt_scroll: ScrollContainer = null
 var _receipt_room: MarginContainer = null
 var _receipt: Control = null
 var _side: bool = false
+var _trophy_room: MarginContainer = null
+var _sticker_labels: Array[Label] = []
+var _sticker_full_width: Array[float] = []
 
 
 func open(new_payload: Variant) -> void:
@@ -109,16 +115,17 @@ func build() -> void:
 	_receipt_room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	receipt_scroll.add_child(_receipt_room)
 
-	# The receipt card and, under it, the new trophy stickers share the
+	# The new trophy stickers and, under them, the receipt card share the
 	# scrolling area (DESIGN_SYSTEM.md 11.6).
 	var body: VBoxContainer = UiKit.vbox(s.space_s)
 	body.name = "ReceiptBody"
 	_receipt_room.add_child(body)
 	_receipt = body
+	_add_trophy_stickers(body, s)
 	var receipt: PanelContainer = UiKit.panel(ThemeFactory.CARD)
 	receipt.name = "Receipt"
 	body.add_child(receipt)
-	var rows: VBoxContainer = UiKit.vbox(s.space_s)
+	var rows: VBoxContainer = UiKit.vbox(s.space_xs)
 	receipt.add_child(rows)
 	time_value = _line(rows, ThemeFactory.CAPTION, "Time", ThemeFactory.VALUE, UiKit.format_time(result.seconds))
 	new_best_time = _new_best(rows, s, "New best time", Stats.NEW_BEST_TIME)
@@ -131,7 +138,6 @@ func build() -> void:
 	new_best_score = _new_best(rows, s, "New best score", Stats.NEW_BEST_SCORE)
 	hints_value = _line(rows, ThemeFactory.CAPTION, "Hints used", ThemeFactory.VALUE, str(result.hints_used))
 	_add_v11_lines(rows)
-	_add_trophy_stickers(body, s)
 
 	var buttons: HBoxContainer = UiKit.hbox(s.space_m)
 	buttons.name = "Buttons"
@@ -158,6 +164,7 @@ func build() -> void:
 	bottom.add_child(coffee)
 	halves.resized.connect(_fit_receipt)
 	body.minimum_size_changed.connect(_fit_receipt)
+	body.resized.connect(_fit_receipt)
 	stack.minimum_size_changed.connect(_fit_receipt)
 	_fit_receipt()
 	_animate(solved)
@@ -169,14 +176,24 @@ func build() -> void:
 	_throw_confetti()
 
 
-## The confetti is thrown once, when the screen is built inside the tree. The
-## screen is built once, so coming back from the browser or a change of
-## window shape never throws it again (GDD 20.4).
+## The confetti is thrown once, as soon as the layout has given it its size (it
+## fills the screen by its anchors, so its size is never set here). The screen
+## is built once, so coming back from the browser or a change of window shape
+## never throws it again (GDD 20.4).
 func _throw_confetti() -> void:
 	if not is_inside_tree():
 		return
-	confetti.size = size
-	confetti.burst()
+	if confetti.size.x > 0.0 and confetti.size.y > 0.0:
+		confetti.burst()
+	else:
+		confetti.resized.connect(_burst_when_sized, CONNECT_ONE_SHOT)
+
+
+func _burst_when_sized() -> void:
+	if confetti.size.x > 0.0 and confetti.size.y > 0.0:
+		confetti.burst()
+	else:
+		confetti.resized.connect(_burst_when_sized, CONNECT_ONE_SHOT)
 
 
 ## The rows 1.1 adds under the old receipt (GDD 21.4, DESIGN_SYSTEM.md 11.6),
@@ -213,50 +230,66 @@ func _add_v11_lines(rows: VBoxContainer) -> void:
 		streak_value = _line(rows, ThemeFactory.CAPTION, "Daily streak", ThemeFactory.VALUE, text, flame, "Streak")
 
 
-## A sticker for each new trophy, up to three, then one "And N more" (11.6).
-## They appear after the score count, one after another.
+## A sticker for each new trophy: all of them with four or fewer, else three
+## and one "And N more" (11.6). They sit above the receipt and slam in one
+## after another from the first moment, their room kept from the first frame.
 func _add_trophy_stickers(body: VBoxContainer, s: GameSkin) -> void:
 	if result.new_trophies.is_empty():
 		return
-	var holder: VBoxContainer = UiKit.vbox(s.space_s)
-	holder.name = "Trophies"
-	body.add_child(holder)
-	var shown: int = mini(result.new_trophies.size(), MAX_TROPHY_STICKERS)
+	# The stickers all lean the same way, so rows only one gap apart never touch
+	# (alternate leans would need the tilt room of 13 dp between rows, and four
+	# stickers would not fit above the receipt at 360 by 800). The block keeps
+	# room for the ends of the first and last sticker to swing out.
+	_trophy_room = MarginContainer.new()
+	_trophy_room.name = "Trophies"
+	_trophy_room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	body.add_child(_trophy_room)
+	var holder: VBoxContainer = UiKit.vbox(s.space_xs)
+	holder.name = "TrophyRows"
+	_trophy_room.add_child(holder)
+	var shown: int = result.new_trophies.size() if result.new_trophies.size() <= MAX_STICKERS else MORE_AFTER
 	for i: int in shown:
 		var id: StringName = result.new_trophies[i]
-		var sticker: Control = _trophy_sticker(s, id, i % 2 == 1)
+		var sticker: Control = _trophy_sticker(s, id)
 		sticker.name = "Trophy_%s" % id
 		trophy_stickers.append(sticker)
-		holder.add_child(_centered(sticker))
+		holder.add_child(_centered(sticker, false))
 	var rest: int = result.new_trophies.size() - shown
 	if rest > 0:
 		more_sticker = UiKit.sticker(ThemeFactory.CELEBRATE_STICKER, ThemeFactory.CELEBRATE_STICKER_LABEL, "And %d more" % rest, s.celebrate_tilt)
 		more_sticker.name = "MoreTrophies"
-		holder.add_child(_centered(more_sticker))
+		holder.add_child(_centered(more_sticker, true))
 
 
-## A sticker centered in a row as tall as the sticker is when tilted, so two
-## tilted stickers one above the other never overlap.
-func _centered(item: Control) -> CenterContainer:
+## A sticker centered in a row. With tilt_room the row is as tall as the sticker
+## is when tilted; without it the row is as tall as the face, which is right for
+## stickers that lean the same way.
+func _centered(item: Control, tilt_room: bool) -> CenterContainer:
 	var center: CenterContainer = CenterContainer.new()
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	center.add_child(item)
 	var face: Control = item.get_node(^"Face") as Control
 	var keep_room: Callable = func() -> void:
-		center.custom_minimum_size.y = ceilf(tilted_height(item.custom_minimum_size, rad_to_deg(face.rotation)))
+		center.custom_minimum_size.y = ceilf(tilted_height(item.custom_minimum_size, rad_to_deg(face.rotation))) if tilt_room else ceilf(item.custom_minimum_size.y)
 	item.minimum_size_changed.connect(keep_room)
 	keep_room.call()
 	return center
 
 
 ## One trophy sticker: the earned badge at the left, then "New trophy: Speedy"
-## wrapped to two lines at most. flipped tilts it clockwise instead of
-## counterclockwise, so neighbours alternate (DESIGN_SYSTEM.md 4.1).
-func _trophy_sticker(s: GameSkin, id: StringName, flipped: bool) -> Control:
+## wrapped to two lines at most, leaning counterclockwise like its neighbours.
+func _trophy_sticker(s: GameSkin, id: StringName) -> Control:
 	var text: String = "New trophy: %s" % Trophies.title_of(id)
 	var sticker: Control = UiKit.sticker(ThemeFactory.STICKER, ThemeFactory.STICKER_LABEL, text, s.sticker_tilt)
 	var face: PanelContainer = sticker.get_node(^"Face") as PanelContainer
-	face.rotation = deg_to_rad(s.sticker_tilt) if flipped else -deg_to_rad(s.sticker_tilt)
+	# A one line sticker is TROPHY_STICKER_H tall (11.6): the badge fits inside
+	# the outline with less padding above and below than a text sticker has.
+	face.ready.connect(func() -> void:
+		var box: StyleBox = face.get_theme_stylebox(&"panel").duplicate() as StyleBox
+		var margin: float = (UiSizes.TROPHY_STICKER_H - UiSizes.TROPHY_BADGE) * 0.5
+		box.content_margin_top = margin
+		box.content_margin_bottom = margin
+		face.add_theme_stylebox_override(&"panel", box))
 	var label: Label = face.get_child(0) as Label
 	face.remove_child(label)
 	var inside: HBoxContainer = UiKit.hbox(s.space_s)
@@ -269,7 +302,11 @@ func _trophy_sticker(s: GameSkin, id: StringName, flipped: bool) -> Control:
 	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	inside.add_child(badge)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.custom_minimum_size.x = minf(_text_width(ThemeFactory.STICKER_LABEL, label.text) + 1.0, UiSizes.TROPHY_LABEL_W)
+	# One line when the column allows it; _fit_receipt caps the width to the
+	# room the column has (204 dp at the smallest window).
+	label.custom_minimum_size.x = _text_width(ThemeFactory.STICKER_LABEL, label.text) + 1.0
+	_sticker_labels.append(label)
+	_sticker_full_width.append(label.custom_minimum_size.x)
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	inside.add_child(label)
 	return sticker
@@ -308,6 +345,7 @@ func _receipt_room_left() -> float:
 ## Scrolls the receipt side by side, or stacked when it does not fit whole.
 func _fit_receipt() -> void:
 	var s: GameSkin = skin()
+	_cap_sticker_labels(s)
 	var left: float = INF if _side else _receipt_room_left()
 	var need: float = _receipt.get_combined_minimum_size().y if _receipt != null else 0.0
 	var scrolls: bool = _side or need > left
@@ -322,6 +360,27 @@ func _fit_receipt() -> void:
 	_receipt_room.add_theme_constant_override(&"margin_bottom", room)
 	_receipt_room.add_theme_constant_override(&"margin_left", 0)
 	_receipt_room.add_theme_constant_override(&"margin_top", 0)
+
+
+## A trophy label is as wide as its text, but at most the room the column
+## leaves beside the badge (the sticker's own chrome is 36 dp, tilt included).
+func _cap_sticker_labels(s: GameSkin) -> void:
+	if _trophy_room != null:
+		# The first and last sticker's ends swing out by half the widest face
+		# times the sine of the lean.
+		var widest: float = 0.0
+		for sticker: Control in trophy_stickers:
+			widest = maxf(widest, sticker.custom_minimum_size.x)
+		var swing: int = ceili(widest * sin(deg_to_rad(s.sticker_tilt)) * 0.5)
+		_trophy_room.add_theme_constant_override(&"margin_top", swing)
+		_trophy_room.add_theme_constant_override(&"margin_bottom", swing if more_sticker == null else 0)
+	if _receipt == null or _receipt.size.x <= 0.0:
+		return
+	var room: float = _receipt.size.x - 36.0 - UiSizes.TROPHY_BADGE - s.space_s
+	for i: int in _sticker_labels.size():
+		var width: float = minf(_sticker_full_width[i], maxf(room, 1.0))
+		if not is_equal_approx(_sticker_labels[i].custom_minimum_size.x, width):
+			_sticker_labels[i].custom_minimum_size.x = width
 
 
 ## The height a sticker face of size takes when tilted by tilt degrees.
@@ -399,14 +458,13 @@ func _animate(solved: Control) -> void:
 			var pop: Tween = best.create_tween()
 			pop.tween_interval(Motion.SCORE_COUNT)
 			pop.tween_property(best, ^"modulate:a", 1.0, Motion.NEW_BEST_IN).set_trans(Motion.trans(&"NEW_BEST_IN")).set_ease(Motion.ease_of(&"NEW_BEST_IN"))
-	# The trophy stickers slam in after the score count and the New best
-	# labels, one after another (11.6).
+	# Sticker i slams in at TROPHY_STAGGER x (i + 1) after the screen opens (11.6).
 	var stickers: Array[Control] = trophy_stickers.duplicate()
 	if more_sticker != null:
 		stickers.append(more_sticker)
 	for i: int in stickers.size():
 		var item: Control = stickers[i]
-		var delay: float = Motion.SCORE_COUNT + Motion.NEW_BEST_IN + Motion.TROPHY_STAGGER * float(i)
+		var delay: float = Motion.TROPHY_STAGGER * float(i + 1)
 		item.modulate.a = 0.0
 		item.scale = Vector2(TROPHY_FROM_SCALE, TROPHY_FROM_SCALE)
 		var slam_in: Tween = item.create_tween().set_parallel(true)

@@ -871,7 +871,7 @@ static func from_dict(data: Variant) -> Trophies       # never null; unknown ids
 class_name TrophyRules extends RefCounted
 static func earned_now(stats: Stats, daily: DailyLog, lessons_finished: int, lesson_count: int, last: CompletionResult) -> Array[StringName]
         # Every trophy whose condition (17.4) holds right now, in IDS order. last is the puzzle just completed, or null
-        # (after a lesson is finished). The caller awards the ones not yet earned. Checked at completion and after a lesson, nowhere else.
+        # (after a lesson is finished). The caller awards the ones not yet earned. Checked at completion, after a lesson, and once when the saves are loaded at startup (`last` null: the quiet award of GDD 19.3, with nothing announced).
 ```
 
 Added to existing core classes:
@@ -1084,3 +1084,15 @@ func set_faint_candidates(on: bool) -> void # saves settings, emits settings_cha
 ```
 
 The Settings rows are, top to bottom: Sound, Show candidates, Light candidates, Auto Cross, Skin, Reset stats.
+
+### 17.11 Added after the QA and design reviews
+
+- `SaveTransaction` (src/save/save_transaction.gd, ui-systems-dev): `static func run(dir: String, files: Dictionary, max_bytes: int, stop_after: int = -1) -> int` and `static func recover(dir: String) -> void`. A completion writes the stats and every changed records file under `pending_` names, commits them with one marker file (`completion.json`) and renames them over the real files. `recover` runs at startup before any save file is read: with a valid marker it finishes the renames, without one it deletes the staged files. So a kill at any moment leaves a completion recorded in all four files or in none. Only stats.json, scores.json, daily.json and trophies.json may be in a transaction; the marker is checked against that list. The files are read by the normal loaders afterwards, with every check they always had.
+- `App`: `signal app_resumed()`, emitted when the app returns to the front or regains focus. The Daily screen refreshes on it, so the date and the streak are right after midnight.
+- `App.load_all()` awards quietly the trophies the saved data already meets (`TrophyRules.earned_now` with `last` null), dated today, with nothing announced (GDD 19.3). The trophies that need one completion's details (`no_hints`, `expert_no_hints`, `speedy`, `high_score`) are never earned this way.
+- scores.json, daily.json and trophies.json are written only when their content changed since they were last written or loaded.
+- The Daily screen has two arrangements of its own (`DailyLayout`, src/ui/daily_layout.gd): one column, and from a content box 652 dp wide two columns, the streak card and the month at the left and the day's five puzzles at the right (DESIGN_SYSTEM.md 11.5). It switches live with the window.
+- The completion screen shows the new trophy stickers before the receipt (DESIGN_SYSTEM.md 11.6): every name for four trophies or fewer, three names and "And N more" for five or more.
+- `CalDate.from_day_number` is constant time. `CalDate.LAST_DAY_NUMBER` is the last valid day number.
+- tests/ui/window_check_v11.gd checks the Scores and Daily screens in every supported window and runs from tests/ui/test_window_layout_v11.gd. It takes about three minutes, so the whole suite needs `timeout 1500`.
+

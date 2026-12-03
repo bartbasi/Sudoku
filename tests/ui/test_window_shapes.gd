@@ -76,6 +76,8 @@ func _teardown(parts: Array) -> void:
 ## Gives the screen on top its window and lays it out.
 func _fit(app: AppService, window: Shape) -> Control:
 	var screen: UiScreen = app.current_screen_node() as UiScreen
+	# Equal anchors, so setting the size by hand raises no engine warning.
+	screen.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	screen.position = Vector2.ZERO
 	screen.size = window.size
 	screen.safe_rect_override = window.safe
@@ -306,6 +308,7 @@ func test_the_layer_takes_every_tap_and_shows_the_message() -> void:
 	assert_eq(layer.message.theme_type_variation, ThemeFactory.BODY)
 	assert_eq(layer.page.theme_type_variation, ThemeFactory.PAGE)
 	_assert_nothing_tappable(layer)
+	layer.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	layer.size = COVER_HALF_SIZE
 	_lay_out(layer)
 	assert_true(layer.hero.visible, "the hero shows when the content box is 160 tall or more")

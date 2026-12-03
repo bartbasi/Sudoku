@@ -264,23 +264,45 @@ func _sticker_texts(screen: Control) -> PackedStringArray:
 func test_completion_trophy_stickers_and_their_limit() -> void:
 	var parts: Array = _setup()
 	var app: AppService = parts[0]
-	for count: int in [1, 2, 3, 4, 7]:
+	# 4 trophies or fewer: every name shows. 5 or more: three names and "And N
+	# more", N at least 2 (DESIGN_SYSTEM.md 11.6).
+	for count: int in [0, 1, 2, 3, 4, 5, 7, 9]:
 		var result: CompletionResult = _result()
 		result.new_trophies = _trophies(count)
 		app.goto(AppService.COMPLETION, result)
 		var screen: Control = _top(app)
-		var shown: int = mini(count, 3)
+		var shown: int = count if count <= 4 else 3
 		assert_eq((screen.get(&"trophy_stickers") as Array).size(), shown, "%d earned, %d stickers" % [count, shown])
 		var texts: PackedStringArray = _sticker_texts(screen)
 		for i: int in shown:
 			var expected: String = ThemeFactory.display_text(ThemeFactory.STICKER_LABEL, "New trophy: %s" % Trophies.title_of(Trophies.IDS[i]))
 			assert_eq(texts[i], expected, "sticker %d in Trophies order" % i)
 		var more: Control = screen.get(&"more_sticker") as Control
-		if count > 3:
+		if count > 4:
 			assert_true(more != null, "an And N more sticker")
+			assert_true(count - 3 >= 2, "N is at least 2")
 			assert_eq(_labels(more)[0].text, ThemeFactory.display_text(ThemeFactory.CELEBRATE_STICKER_LABEL, "And %d more" % (count - 3)))
 		else:
-			assert_eq(more, null, "no more sticker up to three")
+			assert_eq(more, null, "no more sticker with four trophies or fewer")
+	_teardown(parts)
+
+
+func test_completion_trophy_stickers_come_before_the_receipt() -> void:
+	var parts: Array = _setup()
+	var app: AppService = parts[0]
+	var result: CompletionResult = _result()
+	result.new_trophies = _trophies(4)
+	app.goto(AppService.COMPLETION, result)
+	var screen: Control = _top(app)
+	var body: Node = screen.find_child("ReceiptBody", true, false)
+	assert_eq(body.get_child(0).name, &"Trophies", "the stickers are the first thing in the scroll")
+	assert_eq(body.get_child(1).name, &"Receipt", "the receipt follows")
+	var holder: VBoxContainer = body.get_child(0).get_child(0) as VBoxContainer
+	assert_eq(holder.get_theme_constant(&"separation"), roundi((screen as UiScreen).skin().space_xs), "4 dp between stickers")
+	assert_eq(UiSizes.TROPHY_BADGE, 24.0)
+	# Sticker i slams in at TROPHY_STAGGER x (i + 1); its room is there from the first frame.
+	for sticker: Control in screen.get(&"trophy_stickers"):
+		assert_true(sticker.get_parent().custom_minimum_size.y > 0.0, "its room is kept from the first frame")
 	_teardown(parts)
 
 
@@ -298,7 +320,11 @@ func test_completion_trophy_sticker_holds_an_earned_badge_and_wraps() -> void:
 	assert_eq((badges[0] as BadgeView).trophy_id, &"streak_3")
 	var label: Label = _labels(sticker)[0]
 	assert_eq(label.autowrap_mode, TextServer.AUTOWRAP_WORD_SMART, "the longest title wraps")
-	assert_true(label.custom_minimum_size.x <= UiSizes.TROPHY_LABEL_W, "the label is at most 196 dp wide")
+	# At the smallest window the column is 272 dp wide: the label gets 204.
+	var body: Control = screen.find_child("ReceiptBody", true, false) as Control
+	body.size = Vector2(272.0, body.size.y)
+	screen.call(&"_fit_receipt")
+	assert_true(label.custom_minimum_size.x <= UiSizes.TROPHY_LABEL_W, "the label is at most 204 dp wide")
 	_teardown(parts)
 
 

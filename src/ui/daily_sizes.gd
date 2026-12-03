@@ -29,3 +29,13 @@ const UNDERLINE_GAP: float = 1.0
 const CAPTION_ICON: float = 14.0
 ## Day cells overlap by one line so a line between two cells is 1 dp.
 const CELL_OVERLAP: float = -1.0
+
+## The two column arrangement of wide windows (DESIGN_SYSTEM.md 11.5). The
+## left column (streak card and month) is LEFT_MIN to LEFT_MAX wide, the right
+## column (the day block) at least RIGHT_MIN, so the two columns need
+## LEFT_MIN + Layout.SIDE_GAP + RIGHT_MIN of content width. The right column
+## stops growing at Layout.COLUMN_MAX, like every list.
+const LEFT_MIN: float = 336.0
+const LEFT_MAX: float = 360.0
+const RIGHT_MIN: float = 300.0
+const WIDE_FROM: float = LEFT_MIN + Layout.SIDE_GAP + RIGHT_MIN

@@ -111,3 +111,38 @@ func test_days_in_month_and_names() -> void:
 	assert_eq(CalDate.short_month_name(13), "")
 	assert_eq(CalDate.label("2026-12-02"), "2 Dec 2026")
 	assert_eq(CalDate.label("2026-01-15"), "15 Jan 2026")
+
+
+## Slow reference: step day by day from 2000-01-01 with the leap year rule.
+func test_matches_slow_reference_for_every_day() -> void:
+	var year: int = 2000
+	var month: int = 1
+	var day: int = 1
+	var last: int = CalDate.day_number_of_last_day()
+	var bad: int = 0
+	for number: int in last + 1:
+		var text: String = "%04d-%02d-%02d" % [year, month, day]
+		if CalDate.from_day_number(number) != text or CalDate.day_number(text) != number:
+			bad += 1
+			if bad < 3:
+				fail("day %d should be %s, got %s and %d" % [number, text, CalDate.from_day_number(number), CalDate.day_number(text)])
+		day += 1
+		var leap: bool = (year % 4 == 0 and year % 100 != 0) or year % 400 == 0
+		var length: int = 28 + (1 if leap else 0) if month == 2 else (30 if month in [4, 6, 9, 11] else 31)
+		if day > length:
+			day = 1
+			month += 1
+			if month > 12:
+				month = 1
+				year += 1
+	assert_eq(bad, 0)
+	assert_eq(year, 2200)
+	assert_eq(month, 1)
+	assert_eq(day, 1)
+	assert_eq(CalDate.from_day_number(last + 1), "")
+	assert_eq(CalDate.from_day_number(-1), "")
+
+
+func test_last_day_constant() -> void:
+	assert_eq(CalDate.day_number("2199-12-31"), CalDate.day_number_of_last_day())
+	assert_eq(CalDate.from_day_number(CalDate.day_number_of_last_day()), "2199-12-31")

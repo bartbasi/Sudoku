@@ -134,7 +134,7 @@ Run Godot from Bash with `godot` (the 4.7.2 binary on PATH, works headless). Wra
 ```
 timeout 120 godot --headless --path . --import        # once after a fresh clone
 timeout 120 godot --headless --path . --quit          # project opens and runs
-timeout 600 godot --headless --path . --script res://tests/run_tests.gd           # all tests
+timeout 1500 godot --headless --path . --script res://tests/run_tests.gd          # all tests (about ten minutes since 1.1)
 timeout 600 godot --headless --path . --script res://tests/run_tests.gd -- core   # paths containing "core"
 ```
 

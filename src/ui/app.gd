@@ -18,6 +18,9 @@ signal generation_started(level: int)
 signal generation_finished(session: GameSession)
 ## The scoreboard, the daily log or the trophies changed.
 signal records_changed()
+## The app came back to the front (resumed or regained focus). Screens that
+## show the date refresh on it, because midnight may have passed.
+signal app_resumed()
 
 const SETTINGS_FILE: String = "settings.json"
 const STATS_FILE: String = "stats.json"
@@ -115,6 +118,13 @@ var _too_small: bool = false
 var _layer: TooSmallLayer = null
 ## The date of the daily puzzle being made, "" for any other puzzle.
 var _making_daily: String = ""
+## The JSON text each records file last had on disk (written or loaded), so
+## save_all writes only what changed (QA 1.1 L5). A file that was missing or
+## damaged at load has no entry and is written at the next save.
+var _on_disk: Dictionary[String, String] = {}
+## Test hook for the completion transaction: end it after this many steps, as
+## a kill would (SaveTransaction.run). -1 runs it whole.
+var _kill_completion_after: int = -1
 
 
 func _init() -> void:
@@ -170,6 +180,8 @@ func _notification(what: int) -> void:
 			_pause_play_screen()
 			if is_generating():
 				_pause_on_arrival = true
+		NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN:
+			app_resumed.emit()
 		NOTIFICATION_WM_GO_BACK_REQUEST:
 			go_back()
 		NOTIFICATION_PREDELETE:
@@ -182,12 +194,25 @@ func _notification(what: int) -> void:
 ## Reads all four files. Each part that is missing or fails validation takes
 ## its default (for the puzzle: none in progress); the others load as saved.
 func load_all() -> void:
+	# A completion that was cut short is finished first (SaveTransaction).
+	SaveTransaction.recover(save_dir)
+	_on_disk.clear()
 	settings = Settings.from_dict(SaveStore.read(path_of(SETTINGS_FILE), SaveStore.MAX_BYTES_OTHER))
 	stats = Stats.from_dict(SaveStore.read(path_of(STATS_FILE), SaveStore.MAX_BYTES_OTHER))
 	lessons = LessonProgress.from_dict(SaveStore.read(path_of(LESSONS_FILE), SaveStore.MAX_BYTES_OTHER))
-	scoreboard = Scoreboard.from_dict(SaveStore.read(path_of(SCORES_FILE), SaveStore.MAX_BYTES_OTHER))
-	daily = DailyLog.from_dict(SaveStore.read(path_of(DAILY_FILE), SaveStore.MAX_BYTES_OTHER))
-	trophies = Trophies.from_dict(SaveStore.read(path_of(TROPHIES_FILE), SaveStore.MAX_BYTES_OTHER))
+	var scores_data: Variant = SaveStore.read(path_of(SCORES_FILE), SaveStore.MAX_BYTES_OTHER)
+	var daily_data: Variant = SaveStore.read(path_of(DAILY_FILE), SaveStore.MAX_BYTES_OTHER)
+	var trophies_data: Variant = SaveStore.read(path_of(TROPHIES_FILE), SaveStore.MAX_BYTES_OTHER)
+	scoreboard = Scoreboard.from_dict(scores_data)
+	daily = DailyLog.from_dict(daily_data)
+	trophies = Trophies.from_dict(trophies_data)
+	if scores_data != null:
+		_on_disk[SCORES_FILE] = _text_of(scoreboard.to_dict())
+	if daily_data != null:
+		_on_disk[DAILY_FILE] = _text_of(daily.to_dict())
+	if trophies_data != null:
+		_on_disk[TROPHIES_FILE] = _text_of(trophies.to_dict())
+	_award_met_trophies()
 	var loaded: GameSession = load_session_file()
 	_set_session(loaded)
 	if loaded != null:
@@ -288,15 +313,45 @@ func _save_stats() -> void:
 
 
 func _save_scores() -> void:
-	SaveStore.write(path_of(SCORES_FILE), scoreboard.to_dict(), SaveStore.MAX_BYTES_OTHER)
+	_write_if_changed(SCORES_FILE, scoreboard.to_dict())
 
 
 func _save_daily() -> void:
-	SaveStore.write(path_of(DAILY_FILE), daily.to_dict(), SaveStore.MAX_BYTES_OTHER)
+	_write_if_changed(DAILY_FILE, daily.to_dict())
 
 
 func _save_trophies() -> void:
-	SaveStore.write(path_of(TROPHIES_FILE), trophies.to_dict(), SaveStore.MAX_BYTES_OTHER)
+	_write_if_changed(TROPHIES_FILE, trophies.to_dict())
+
+
+static func _text_of(data: Dictionary) -> String:
+	return JSON.stringify(data, "", true, true)
+
+
+## Writes a records file (durable, size capped) unless its content is what
+## is on disk already.
+func _write_if_changed(file_name: String, data: Dictionary) -> void:
+	var text: String = _text_of(data)
+	if _on_disk.has(file_name) and _on_disk[file_name] == text:
+		return
+	if SaveStore.write(path_of(file_name), data, SaveStore.MAX_BYTES_OTHER):
+		_on_disk[file_name] = text
+
+
+## Startup rule (Development Manager, QA 1.1 L7): a player who updates from
+## 1.0 gets every trophy the saved stats, daily log and lesson progress
+## already earn, quietly, with today's date. Nothing announces them: only
+## trophies that award() adds during a completion go into the completion
+## result. Trophies that need one completion's details (no_hints,
+## expert_no_hints, speedy, high_score) cannot be earned here. Repeating it
+## adds nothing.
+func _award_met_trophies() -> void:
+	var added: bool = false
+	for id: StringName in TrophyRules.earned_now(stats, daily, lessons.finished_count(), LESSON_COUNT, null):
+		if trophies.award(id, today()):
+			added = true
+	if added:
+		_save_trophies()
 
 
 func _save_records() -> void:
@@ -401,9 +456,12 @@ func abandon_puzzle() -> void:
 ## session, and returns what the completion screen shows. Null if there is
 ## no completed session.
 ##
-## Stats remember the last puzzle id they counted, so the stats can go
-## first: if the app dies before the delete, the puzzle comes back one digit
-## short, and finishing it again counts nothing (security review Low 5).
+## All or nothing (QA 1.1 L1): the stats and every records file that changed
+## are committed together by SaveTransaction, then the saved puzzle is
+## deleted. Killed before the commit, nothing was counted and the puzzle comes
+## back to be completed once. Killed after it, the next start finishes the
+## commit, and the stats' last completed id makes the returning puzzle a
+## repeat that adds nothing, so every store counts it exactly once.
 func on_puzzle_completed() -> CompletionResult:
 	if session == null or not session.is_completed:
 		return null
@@ -439,9 +497,8 @@ func on_puzzle_completed() -> CompletionResult:
 		result.daily_date = session.daily_date
 		result.streak = daily.current_streak(day)
 	result.total_score = scoreboard.total_score()
-	# Stats first, then the records, then the delete (see above).
-	_save_stats()
-	_save_records()
+	if _commit_completion(repeat):
+		return result
 	_save_queued = false
 	_writer.remove(path_of(PUZZLE_FILE))
 	_set_session(null)
@@ -449,6 +506,39 @@ func on_puzzle_completed() -> CompletionResult:
 	records_changed.emit()
 	session_changed.emit(null)
 	return result
+
+
+## Saves the result of a completion. A repeat changes nothing in the records,
+## so the stats alone are written. Otherwise the stats and each records file
+## whose content changed go in one SaveTransaction; if it cannot be staged, the
+## files are written one by one as before. Returns true only when the test
+## hook ended the transaction early, as a kill would.
+func _commit_completion(repeat: bool) -> bool:
+	var files: Dictionary = {STATS_FILE: stats.to_dict()}
+	var texts: Dictionary = {}
+	if not repeat:
+		var records: Dictionary = {
+			SCORES_FILE: scoreboard.to_dict(),
+			DAILY_FILE: daily.to_dict(),
+			TROPHIES_FILE: trophies.to_dict(),
+		}
+		for file_name: String in records:
+			var text: String = _text_of(records[file_name] as Dictionary)
+			if not _on_disk.has(file_name) or _on_disk[file_name] != text:
+				files[file_name] = records[file_name]
+				texts[file_name] = text
+	if files.size() == 1:
+		_save_stats()
+		return false
+	var outcome: int = SaveTransaction.run(save_dir, files, SaveStore.MAX_BYTES_OTHER, _kill_completion_after)
+	match outcome:
+		SaveTransaction.DONE:
+			for file_name: String in texts:
+				_on_disk[file_name] = texts[file_name]
+		SaveTransaction.FAILED:
+			_save_stats()
+			_save_records()
+	return outcome == SaveTransaction.STOPPED
 
 
 func _finish_generation(puzzle: Puzzle) -> void:

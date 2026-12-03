@@ -49,7 +49,7 @@ const SECTIONS: Array[Array] = [
 		"Undo takes back your last change: a digit placed, replaced or erased, or a candidate crossed out or brought back. Tap it again to go further back, all the way to the start of the puzzle. Undo selects the cell it changed. Your undo history is kept when you close the game. Undo never gives back the cost of a hint.",
 	]],
 	["Counts, flash and sounds", [
-		"Each digit key shows a small number: how many of that digit are still missing from the board. A digit that is on the board nine times shows 0. The key then looks done, and it still works. The count only reads the digits on the board, right or wrong, so it never tells you whether a digit is right. Lessons show no numbers.",
+		"Each digit key shows a small number: how many of that digit are still missing from the board. A digit that is on the board nine times shows a check mark instead of the number. The key then looks done, and it still works. The count only reads the digits on the board, right or wrong, so it never tells you whether a digit is right. Lessons show no numbers.",
 		"When a row, column or box holds nine different digits for the first time, it flashes and a soft chime plays. The game only looks at that one row, column or box. It does not check the answer, so a flash does not mean the digits are right for the solution.",
 		"Sounds, with Sound on: a click when you place a digit, cross a candidate out or bring it back, a chime when a row, column or box flashes, and a short fanfare when you finish a puzzle. The finish screen throws confetti once. With Sound off, nothing plays.",
 	]],
@@ -97,7 +97,7 @@ const SECTIONS: Array[Array] = [
 	]],
 	["Finishing and stats", [
 		"A puzzle is finished the moment the board is full with no clash. The timer stops, and you see the level, your time, your points after hints, your time bonus, your score and the number of hints you used. If your score made the Top 10, it says which place. If you earned a trophy, a sticker says so. Then choose Play again for another puzzle at the same level, or Menu.",
-		"Stats are in Scores, on the main menu, under the Stats tab. They show for each level: Started (puzzles whose board appeared, including ones you left unfinished), Completed, Best time, Average time (of completed puzzles) and Best score. They also show how many of the five lessons you have finished.",
+		"Stats are under the Stats tab of the Scores screen, which you open from Scores on the main menu. They show for each level: Started (puzzles whose board appeared, including ones you left unfinished), Completed, Best time, Average time (of completed puzzles) and Best score. They also show how many of the five lessons you have finished.",
 		"When a result beats your best at that level, the finish screen says New best time or New best score, or both. A tie is not a new best. The first puzzle you finish at a level shows neither, because there is nothing to beat yet.",
 	]],
 	["Daily puzzles", [

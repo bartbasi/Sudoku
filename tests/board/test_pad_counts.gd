@@ -143,8 +143,9 @@ func test_the_overlay_draws_nothing_and_asks_for_nothing_while_hidden() -> void:
 
 # The fit of 11.7 -----------------------------------------------------------------
 
-## Every count inside its key face and clear of the digit's ink; the check
-## mark inside its face and not touching the digit's ink.
+## Every count and every check inside its key face, at least CLEAR from the
+## digit's ink, with its left edge in from the face by 6 dp (a count) or 5 dp
+## (a check, 8 dp square, centered on the count's ink band).
 func _check_fit(on: NumberPad, label: String) -> void:
 	for counts: PackedInt32Array in [_some(), _counts([5, 5, 5, 5, 5, 5, 5, 5, 5]), _counts([0, 0, 0, 0, 0, 0, 0, 0, 0])]:
 		on.set_remaining(counts)
@@ -153,10 +154,12 @@ func _check_fit(on: NumberPad, label: String) -> void:
 			var count: Rect2 = on.count_rect_global(d)
 			assert_true(face.encloses(count), "%s: the count of %d sits inside its face (%s in %s)" % [label, d, count, face])
 			var digit: Rect2 = Rect2(face.get_center() - DIGIT_INK * 0.5, DIGIT_INK)
+			assert_false(count.grow(CLEAR - 0.001).intersects(digit), "%s: the count or check on %d keeps %.0f dp from the digit (%s, %s)" % [label, d, CLEAR, count, digit])
 			if on.remaining(d) == 0:
-				assert_false(count.intersects(digit), "%s: the check on %d does not touch the digit" % [label, d])
+				assert_true(absf(count.size.x - 8.0) < 0.01 and absf(count.size.y - 8.0) < 0.01, "%s: the check is 8 dp" % label)
+				assert_true(absf(count.position.x - face.position.x - 5.0) < 0.01, "%s: the check starts 5 dp in" % label)
+				assert_true(absf(count.get_center().y - face.position.y - 8.9) < 0.01, "%s: the check is centered on the count's ink band" % label)
 			else:
-				assert_false(count.grow(CLEAR).intersects(digit), "%s: the count on %d keeps %.0f dp from the digit (%s, %s)" % [label, d, CLEAR, count, digit])
 				assert_true(count.position.x - face.position.x >= 6.0 - 0.01, "%s: the count starts 6 dp in" % label)
 				# The Cross Out stripe is at the top right: the count stays left of it.
 				assert_true(count.end.x < face.end.x - 20.0, "%s: the count is clear of the stripe corner" % label)
@@ -196,3 +199,58 @@ func test_the_count_fits_with_the_mode_buttons_hidden() -> void:
 	_check_fit(pad, "320 by 568, no mode buttons")
 	pad.set_mode(GameSession.Mode.CROSS_OUT)
 	_check_fit(pad, "320 by 568, no mode buttons, Cross Out")
+
+
+# Undo and the celebrations (GDD 20.2, 20.3) -----------------------------------------
+
+## GDD 20.2: erase and undo never flash; 20.3: the chime and the fanfare belong
+## to the placement. The core agrees: an undo returns no completed groups and
+## cannot finish the puzzle, so the board plays neither a flash, a chime, a
+## wave nor a fanfare for it.
+func test_undo_that_puts_a_digit_back_celebrates_nothing() -> void:
+	var givens: PackedInt32Array = Fx.grid(Fx.SOLUTION_B)
+	for cell: int in [0, 9, 80]:
+		givens[cell] = 0
+	var session: GameSession = GameSession.create("1.0.3", 0, givens, Fx.grid(Fx.SOLUTION_B), false)
+	session.select(0)
+	var placed: ActionResult = session.press_digit(Fx.solution_digit(0))
+	assert_false(placed.completed_groups.is_empty(), "the placement completes row 0")
+	session.erase()
+	var undone: ActionResult = session.undo()
+	assert_true(undone.applied)
+	assert_eq(session.board.digit(0), Fx.solution_digit(0), "the digit is back")
+	assert_true(undone.completed_groups.is_empty(), "an undo returns no completed groups")
+	assert_false(undone.completed, "and does not complete the puzzle")
+	assert_false(session.is_completed)
+
+
+func test_the_board_plays_no_chime_or_fanfare_for_an_undo() -> void:
+	var givens: PackedInt32Array = Fx.grid(Fx.SOLUTION_B)
+	givens[0] = 0
+	givens[80] = 0
+	var session: GameSession = GameSession.create("1.0.3", 0, givens, Fx.grid(Fx.SOLUTION_B), false)
+	var view: BoardView = BoardView.new()
+	view.skin = Fx.light()
+	view.size = Vector2(344, 344)
+	var npad: NumberPad = NumberPad.new()
+	npad.skin = Fx.light()
+	var controller: BoardController = BoardController.new()
+	var audio: Fx.FakeAudio = Fx.FakeAudio.new()
+	controller.audio = audio
+	for node: Node in [view, npad, controller, audio]:
+		Fx.root().add_child(node)
+	controller.setup(session, view, npad)
+	controller.handle(BoardAction.create(BoardAction.Kind.CELL, 0))
+	controller.handle(BoardAction.create(BoardAction.Kind.PAD, -1, Fx.solution_digit(0)))
+	for effect: CellEffect in view.running_effects():
+		view._end_effect(effect, null)
+	controller.handle(BoardAction.create(BoardAction.Kind.ERASE))
+	controller.handle(BoardAction.create(BoardAction.Kind.UNDO))
+	assert_eq(session.board.digit(0), Fx.solution_digit(0), "the digit is back")
+	assert_eq(audio.log, ["click", "group"] as Array[String], "only the placement sounded")
+	assert_eq(audio.wins, 0)
+	for effect: CellEffect in view.running_effects():
+		assert_ne(effect.kind, CellEffect.Kind.COMPLETE, "no completion wave")
+		assert_ne(effect.kind, CellEffect.Kind.GROUP, "no group flash")
+	for node: Node in [view, npad, controller, audio]:
+		node.free()

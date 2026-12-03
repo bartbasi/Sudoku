@@ -47,13 +47,14 @@ const UNDO: StringName = &"undo"
 const PAD: StringName = &"pad"
 
 ## The count's place on a key face (DESIGN_SYSTEM.md 11.7): its left edge 6 dp
-## in, its ink from 5 to 12.8 dp below the top edge. The check mark is a 10 dp
-## icon centered on the same band.
+## in, its ink from 5 to 12.8 dp below the top edge. The check mark is an 8 dp
+## icon, its left edge 5 dp in, centered on the same band.
 const COUNT_LEFT: float = 6.0
 const COUNT_INK_TOP: float = 5.0
 const COUNT_BASELINE: float = 12.8
 const COUNT_INK_HEIGHT: float = 7.8
-const CHECK_SIDE: float = 10.0
+const CHECK_SIDE: float = 8.0
+const CHECK_LEFT: float = 5.0
 
 ## The skin whose spacing the pad lays out with. Null means the Skins
 ## autoload's current skin; tests and captures set one directly.
@@ -409,7 +410,7 @@ func _count_rect(digit: int, face: Rect2) -> Rect2:
 	var origin: Vector2 = face.position + Vector2(shift, shift)
 	if _remaining[digit - 1] == 0:
 		var centre: float = COUNT_INK_TOP + COUNT_INK_HEIGHT * 0.5
-		return Rect2(origin + Vector2(COUNT_LEFT, centre - CHECK_SIDE * 0.5), Vector2(CHECK_SIDE, CHECK_SIDE))
+		return Rect2(origin + Vector2(CHECK_LEFT, centre - CHECK_SIDE * 0.5), Vector2(CHECK_SIDE, CHECK_SIDE))
 	var font: Font = ThemeFactory.role_font(ThemeFactory.ROLE_PAD_COUNT)
 	var width: float = font.get_string_size(str(_remaining[digit - 1]), HORIZONTAL_ALIGNMENT_LEFT, -1, ThemeFactory.role_size(ThemeFactory.ROLE_PAD_COUNT)).x
 	return Rect2(origin + Vector2(COUNT_LEFT, COUNT_INK_TOP), Vector2(width, COUNT_INK_HEIGHT))

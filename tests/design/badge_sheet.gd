@@ -14,7 +14,7 @@ const SKIN_PATHS: Array[String] = [
 	"res://src/skins/pop_grape.tres", "res://src/skins/pop_ocean.tres",
 ]
 const WIDTH: float = 360.0
-const HEIGHT: float = 1500.0
+const HEIGHT: float = 1620.0
 const DENSITY: float = 2.0
 const OUT_DIR: String = "res://build/design/"
 const FRAMES_BEFORE_CAPTURE: int = 8
@@ -134,9 +134,14 @@ func _big(skin: GameSkin) -> Control:
 	for id: StringName in [&"solve_medium", &"streak_7"]:
 		row.add_child(_view(skin, id, true, 96.0))
 	row.add_child(_view(skin, &"solved_50", false, 96.0))
+	var flames: HBoxContainer = HBoxContainer.new()
+	flames.add_theme_constant_override(&"separation", 8)
+	for id: StringName in [&"streak_3", &"streak_7", &"streak_30"]:
+		flames.add_child(_view(skin, id, false, 96.0))
 	var box: VBoxContainer = VBoxContainer.new()
 	box.add_theme_constant_override(&"separation", 6)
 	box.add_child(row)
+	box.add_child(flames)
 	var medals: HBoxContainer = HBoxContainer.new()
 	medals.add_theme_constant_override(&"separation", 10)
 	for place: int in [1, 2, 3]:

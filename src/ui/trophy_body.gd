@@ -49,6 +49,7 @@ func setup(new_app: AppService, skin: GameSkin) -> void:
 	grid.add_theme_constant_override(&"v_separation", roundi(skin.space_s))
 	grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	scroll.add_child(grid)
+	grid.resized.connect(_fit_titles)
 	for id: StringName in Trophies.IDS:
 		grid.add_child(_cell(skin, id))
 	refresh()
@@ -65,9 +66,23 @@ func refresh() -> void:
 		badges[i].earned = app.trophies.is_earned(Trophies.IDS[i])
 
 
+## A title wraps at 68 dp in its cell, or 8 dp less than a cell that is
+## narrower than 76 dp (the scroll bar takes some of the body), so two titles
+## side by side keep a gap.
+func _fit_titles() -> void:
+	if grid == null or grid.columns <= 0 or grid.size.x <= 0.0:
+		return
+	var cell_w: float = grid.size.x / float(grid.columns)
+	var wrap: float = clampf(cell_w - RecordsSizes.TITLE_SIDE, RecordsSizes.TITLE_WRAP_MIN, RecordsSizes.TITLE_WRAP)
+	for title: Label in titles:
+		if not is_equal_approx(title.custom_minimum_size.x, wrap):
+			title.custom_minimum_size.x = wrap
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED and grid != null:
 		grid.columns = columns_for(size.x)
+		_fit_titles()
 
 
 func _count_row(s: GameSkin) -> HBoxContainer:
@@ -109,6 +124,9 @@ func _cell(s: GameSkin, id: StringName) -> Button:
 	inside.add_child(badge)
 	var title: Label = UiKit.label(ThemeFactory.CAPTION, Trophies.title_of(id), true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# Wraps at 68 dp in the cell, centered, so neighbors keep 8 dp apart.
+	title.custom_minimum_size.x = RecordsSizes.TITLE_WRAP
+	title.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	inside.add_child(title)
 	cell.pressed.connect(func() -> void: trophy_pressed.emit(id))
 	cells.append(cell)

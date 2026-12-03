@@ -240,3 +240,24 @@ func test_from_dict_drops_bad_days_keeps_good() -> void:
 	assert_true(daily.is_done(CalDate.add_days("2026-12-01", 4)), "201 is fine for Easy")
 	assert_false(daily.is_done(CalDate.add_days("2026-12-01", 5)))
 	assert_eq(daily.days_done(), 2)
+
+
+func test_load_4000_day_log() -> void:
+	var source: DailyLog = DailyLog.new()
+	var last: int = 4099
+	for i: int in DailyLog.MAX_DAYS:
+		var date: String = CalDate.from_day_number(last - i)
+		assert_true(source.record(date, i % Levels.COUNT, 100 + i, 50, date))
+	var loaded: DailyLog = DailyLog.from_dict(_json(source.to_dict()))
+	assert_eq(loaded.days_done(), DailyLog.MAX_DAYS)
+	var today: String = CalDate.from_day_number(last)
+	assert_eq(loaded.current_streak(today), DailyLog.MAX_DAYS)
+	assert_eq(loaded.best_streak(), DailyLog.MAX_DAYS)
+	assert_true(loaded.has_full_month())
+	assert_eq(loaded.to_dict(), source.to_dict())
+	for i: int in [0, 1, 1234, 3999]:
+		var date: String = CalDate.from_day_number(last - i)
+		assert_true(loaded.is_on_time(date))
+		assert_true(loaded.is_level_done(date, i % Levels.COUNT))
+		assert_eq(loaded.best_seconds(date, i % Levels.COUNT), 100 + i)
+	assert_false(loaded.is_done(CalDate.from_day_number(last + 1)))

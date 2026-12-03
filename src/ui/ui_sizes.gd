@@ -28,7 +28,9 @@ const HERO_LAYER: float = 108.0 / 66.0## The completion screen's new lines and t
 ## width of its wrapped label.
 const MEDAL: float = 24.0
 const FLAME: float = 16.0
-const TROPHY_BADGE: float = 32.0
-const TROPHY_LABEL_W: float = 196.0
+const TROPHY_BADGE: float = 24.0
+const TROPHY_LABEL_W: float = 204.0
+## A one line trophy sticker's height.
+const TROPHY_STICKER_H: float = 30.0
 ## The calendar icon on a daily puzzle's level sticker (11.7).
 const DAILY_ICON: float = 14.0

@@ -5,7 +5,7 @@ extends UiScreen
 ## nothing and returns to the puzzle.
 ## Owner: ui-systems-dev.
 
-const CONFIRM_TEXT: String = "You have a %s puzzle in progress. Start a new %s puzzle? The current one will count as started, not completed."
+const CONFIRM_TEXT: String = "Your %s puzzle is in progress. Start a new %s puzzle? The current one will count as started, not completed."
 
 var level_buttons: Array[Button] = []
 var confirm: ConfirmDialog = null

@@ -176,7 +176,7 @@ func test_level_select_confirms_before_abandoning() -> void:
 	var buttons: Array[Button] = select.get(&"level_buttons")
 	buttons[Levels.HARD].pressed.emit()
 	assert_true(confirm.is_open(), "the dialog asks")
-	assert_eq(confirm.body.text, "You have a Medium puzzle in progress. Start a new Hard puzzle? The current one will count as started, not completed.")
+	assert_eq(confirm.body.text, "Your Medium puzzle is in progress. Start a new Hard puzzle? The current one will count as started, not completed.")
 	assert_eq(app.session, old, "nothing changed yet")
 	app.go_back()
 	assert_false(confirm.is_open(), "Back means Keep playing")

@@ -301,7 +301,7 @@ func test_silhouettes_fill_the_square_without_leaving_the_box() -> void:
 	assert_eq(Badges.silhouette(Badges.HEXAGON, box, 100.0).size(), 6, "a hexagon has six")
 	assert_eq(Badges.silhouette(Badges.OCTAGON, box, 100.0).size(), 8, "an octagon has eight")
 	assert_eq(Badges.silhouette(Badges.SHIELD, box, 100.0).size(), 9, "the shield has nine points")
-	assert_eq(Badges.silhouette(Badges.FLAME, box, 100.0).size(), 11, "the flame has eleven points")
+	assert_eq(Badges.silhouette(Badges.FLAME, box, 100.0).size(), 17, "the flame has seventeen points")
 
 
 func test_medals_for_places_one_to_three() -> void:

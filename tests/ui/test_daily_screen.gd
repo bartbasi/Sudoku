@@ -371,7 +371,7 @@ func test_tap_with_another_puzzle_asks_with_the_daily_wording() -> void:
 	var confirm: ConfirmDialog = screen.get(&"confirm")
 	(screen.get(&"level_buttons") as Array[Button])[Levels.BEGINNER].pressed.emit()
 	assert_true(confirm.is_open())
-	assert_eq(confirm.body.text, "You have a Hard puzzle in progress. Start the Beginner daily puzzle for 2 Dec 2026? The current one will count as started, not completed.")
+	assert_eq(confirm.body.text, "Your Hard puzzle is in progress. Start the Beginner daily puzzle for 2 Dec 2026? The current one will count as started, not completed.")
 	assert_eq(confirm.cancel_button.text, _text(ThemeFactory.BUTTON_SECONDARY, "Keep playing"))
 	assert_eq(confirm.confirm_button.text, _text(ThemeFactory.BUTTON_DANGER, "Start new"))
 	assert_eq(app.session, old, "nothing changed yet")
@@ -386,7 +386,7 @@ func test_the_dialog_names_the_chosen_date() -> void:
 	screen.call(&"select_date", "2026-11-09")
 	(screen.get(&"level_buttons") as Array[Button])[Levels.EASY].pressed.emit()
 	var confirm: ConfirmDialog = screen.get(&"confirm")
-	assert_eq(confirm.body.text, "You have a Expert puzzle in progress. Start the Easy daily puzzle for 9 Nov 2026? The current one will count as started, not completed.")
+	assert_eq(confirm.body.text, "Your Expert puzzle is in progress. Start the Easy daily puzzle for 9 Nov 2026? The current one will count as started, not completed.")
 	_teardown(parts)
 
 
@@ -505,7 +505,7 @@ func test_wrong_date_shows_only_the_message() -> void:
 		var message: Label = screen.get(&"message")
 		assert_true(message.visible, "message for '%s'" % bad)
 		assert_eq(message.text, "The phone's date looks wrong. Daily puzzles need a date from 1 Jan 2026 or later.")
-		assert_false((screen.get(&"content") as Control).visible, "no streak card, calendar or rows for '%s'" % bad)
+		assert_false(screen.call(&"shows_content"), "no streak card, calendar or rows for '%s'" % bad)
 		assert_true(screen.call(&"shows_wrong_date"))
 		assert_eq(screen.call(&"selected_date"), "")
 		# Nothing can start from a hidden row, and the screen still works.
@@ -524,7 +524,7 @@ func test_the_message_leaves_when_the_date_becomes_readable() -> void:
 	_now = TODAY
 	screen.call(&"on_shown")
 	assert_false(screen.call(&"shows_wrong_date"))
-	assert_true((screen.get(&"content") as Control).visible)
+	assert_true(screen.call(&"shows_content"))
 	assert_eq(screen.call(&"selected_date"), TODAY)
 	_teardown(parts)
 
@@ -632,3 +632,139 @@ func _check_no_look_overrides(node: Node) -> void:
 					fail("%s sets %s" % [control.name, prop_name])
 	for child: Node in node.get_children():
 		_check_no_look_overrides(child)
+
+
+# Two columns in wide windows (DESIGN_SYSTEM.md 11.5) ---------------------------------------
+
+func test_the_plan_for_a_narrow_content_box_is_one_centered_column() -> void:
+	var plan: DailyLayout.Plan = DailyLayout.plan(Rect2(8.0, 40.0, 344.0, 700.0), 48.0, 8.0)
+	assert_false(plan.wide)
+	assert_eq(plan.one, Rect2(8.0, 96.0, 344.0, 644.0))
+	assert_eq(plan.title, Rect2(8.0, 40.0, 344.0, 48.0))
+	var broad: DailyLayout.Plan = DailyLayout.plan(Rect2(0.0, 0.0, 640.0, 400.0), 48.0, 8.0)
+	assert_false(broad.wide, "640 is still one column: the two columns need 652")
+	assert_eq(broad.one.size.x, 600.0, "one column at most 600 wide")
+	assert_eq(broad.one.position.x, 20.0, "centered")
+
+
+func test_the_plan_for_a_wide_content_box_is_two_columns_centered_as_a_group() -> void:
+	assert_false(DailyLayout.wide_for(651.9))
+	assert_true(DailyLayout.wide_for(652.0))
+	var fold: DailyLayout.Plan = DailyLayout.plan(Rect2(8.0, 40.0, 674.0, 700.0), 48.0, 8.0)
+	assert_true(fold.wide)
+	assert_eq(fold.left, Rect2(8.0, 96.0, 358.0, 644.0), "674 wide: the left column is 358")
+	assert_eq(fold.right, Rect2(382.0, 96.0, 300.0, 644.0), "the right column gets the rest, 300")
+	assert_eq(fold.title, Rect2(8.0, 40.0, 674.0, 48.0), "the title row spans the group")
+	var least: DailyLayout.Plan = DailyLayout.plan(Rect2(0.0, 0.0, 652.0, 400.0), 48.0, 8.0)
+	assert_eq(least.left.size.x, 336.0)
+	assert_eq(least.right.size.x, 300.0)
+	var tablet: DailyLayout.Plan = DailyLayout.plan(Rect2(8.0, 0.0, 1008.0, 1000.0), 48.0, 8.0)
+	assert_eq(tablet.left.size.x, 360.0, "the left column stops at 360")
+	assert_eq(tablet.right.size.x, 600.0, "the right column stops at 600")
+	assert_eq(tablet.left.position.x, 8.0 + (1008.0 - 976.0) / 2.0, "the group is centered")
+	assert_eq(tablet.right.position.x - tablet.left.end.x, 16.0, "16 dp between the columns")
+
+
+## Sizes the screen and sorts its layout at once, as a frame would.
+func _resize_screen(screen: Control, size: Vector2) -> void:
+	(screen as UiScreen).safe_rect_override = Rect2(Vector2.ZERO, size)
+	var layout: DailyLayout = screen.get(&"layout")
+	# No frame runs here: give the layout its size by hand.
+	layout.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	layout.position = Vector2.ZERO
+	layout.size = size
+	layout.notification(Container.NOTIFICATION_SORT_CHILDREN)
+
+
+func test_a_wide_window_moves_the_parts_into_two_columns_and_back() -> void:
+	var parts: Array = _setup()
+	var app: AppService = parts[0]
+	var screen: Control = _open(app)
+	var one: Control = screen.get(&"one_scroll")
+	var left: Control = screen.get(&"left_scroll")
+	var right: Control = screen.get(&"right_scroll")
+	var streak: Control = screen.get(&"streak_card")
+	var month: Control = screen.get(&"month_card")
+	var day: Control = screen.get(&"day_block")
+	_resize_screen(screen, Vector2(360, 800))
+	assert_false((screen.get(&"layout") as DailyLayout).is_wide())
+	assert_eq(streak.get_parent().get_parent(), one)
+	assert_eq(day.get_parent().get_parent(), one)
+	assert_true(one.visible and not left.visible and not right.visible)
+	_resize_screen(screen, Vector2(690, 829))
+	assert_true((screen.get(&"layout") as DailyLayout).is_wide())
+	assert_eq(streak.get_parent().get_parent(), left)
+	assert_eq(month.get_parent().get_parent(), left)
+	assert_eq(day.get_parent().get_parent(), right)
+	assert_true(left.visible and right.visible and not one.visible)
+	assert_eq(streak.get_index(), 0, "streak first in the left column")
+	assert_eq(month.get_index(), 1, "then the month")
+	_resize_screen(screen, Vector2(360, 800))
+	assert_eq(streak.get_parent().get_parent(), one)
+	assert_eq(streak.get_index(), 0)
+	assert_eq(month.get_index(), 1)
+	assert_eq(day.get_index(), 2)
+	assert_eq(one.get_child(0).get_child(3).name, &"ShadowRoom", "the shadow room stays last")
+	_teardown(parts)
+
+
+func test_the_switch_keeps_the_selected_day_the_month_the_dialog_and_the_scroll() -> void:
+	var parts: Array = _setup()
+	var app: AppService = parts[0]
+	app.start_new_puzzle(Levels.HARD)
+	var screen: Control = _open(app)
+	_resize_screen(screen, Vector2(700, 420))
+	assert_true((screen.get(&"layout") as DailyLayout).is_wide())
+	screen.call(&"show_previous_month")
+	screen.call(&"select_date", "2026-11-09")
+	var confirm: ConfirmDialog = screen.get(&"confirm")
+	(screen.get(&"level_buttons") as Array[Button])[Levels.EASY].pressed.emit()
+	assert_true(confirm.is_open())
+	var title: String = (screen.get(&"month_title") as Label).text
+	for width: float in [640.0, 700.0, 360.0, 1000.0]:
+		_resize_screen(screen, Vector2(width, 420))
+		assert_eq(screen.call(&"selected_date"), "2026-11-09", "selected day kept at %.0f" % width)
+		assert_eq((screen.get(&"month_title") as Label).text, title, "month kept at %.0f" % width)
+		assert_true(confirm.is_open(), "dialog kept at %.0f" % width)
+		assert_true(_grid(screen).cell_of("2026-11-09").is_selected(), "selected look kept at %.0f" % width)
+		assert_eq((screen.get(&"day_heading") as Label).text, _text(ThemeFactory.VALUE, "9 Nov 2026"))
+	assert_eq((screen.get(&"layout") as DailyLayout).is_wide(), true)
+	# The dialog still works after the switch: Start new starts the Easy daily.
+	confirm.confirm_button.pressed.emit()
+	assert_eq(app.session.daily_date, "2026-11-09")
+	assert_eq(app.session.level, Levels.EASY)
+	_teardown(parts)
+
+
+func test_a_wrong_date_message_shows_in_both_layouts() -> void:
+	var parts: Array = _setup("2025-12-31")
+	var app: AppService = parts[0]
+	var screen: Control = _open(app)
+	for width: float in [360.0, 800.0]:
+		_resize_screen(screen, Vector2(width, 600))
+		assert_true(screen.call(&"shows_wrong_date"))
+		assert_false((screen.get(&"one_scroll") as Control).visible)
+		assert_false((screen.get(&"left_scroll") as Control).visible)
+		assert_false((screen.get(&"right_scroll") as Control).visible)
+	_teardown(parts)
+
+
+func test_refresh_when_the_app_comes_back_to_the_front() -> void:
+	var parts: Array = _setup()
+	var app: AppService = parts[0]
+	var screen: Control = _open(app)
+	# Out of range selection is the case that must move; Today is selected.
+	_now = "2026-12-03"
+	app.app_resumed.emit()
+	var grid: MonthGrid = _grid(screen)
+	assert_true(grid.cell_of("2026-12-03").is_today, "the new day is today after the app resumes")
+	assert_false(grid.cell_of("2026-12-03").disabled)
+	assert_eq(screen.call(&"selected_date"), TODAY, "the selected date is kept")
+	# The real notifications end in the same signal.
+	_now = "2026-12-04"
+	app.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	assert_true(grid.cell_of("2026-12-04").is_today)
+	_now = "2026-12-05"
+	app.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	assert_true(grid.cell_of("2026-12-05").is_today)
+	_teardown(parts)

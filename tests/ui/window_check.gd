@@ -492,11 +492,26 @@ func _check_completion(window: Shape) -> void:
 		_ok(not _overlap(pair[1] as Rect2, shown), "%s: the %s %s stays off the receipt %s" % [where, pair[0], pair[1], shown])
 		_ok(_inside(pair[1] as Rect2, window.safe), "%s: the %s %s inside the safe rect" % [where, pair[0], pair[1]])
 	_check_completion_v11(screen, window, where, shown)
+	await _check_completion_many(window, where)
+
+
+## Five or more new trophies: three stickers and one "And N more", N at least 2.
+func _check_completion_many(window: Shape, where: String) -> void:
+	for count: int in [5, 9]:
+		var result: CompletionResult = _completion_result()
+		var ids: Array[StringName] = []
+		for i: int in count:
+			ids.append(Trophies.IDS[i])
+		result.new_trophies = ids
+		_app.goto(AppService.COMPLETION, result)
+		var screen: Control = await _fit(window)
+		_ok((screen.get(&"trophy_stickers") as Array).size() == 3, "%s: %d trophies show three stickers" % [where, count])
+		_ok(screen.get(&"more_sticker") != null, "%s: %d trophies show the And %d more sticker" % [where, count, count - 3])
 
 
 ## The 1.1 completion screen (11.6) with every new line and four new trophies,
-## the tallest it gets: three stickers and "And 1 more". The lines and the
-## stickers are in the scrolling receipt; stickers that show sit inside the
+## the tallest it gets: four stickers, one each. The stickers and the lines are
+## in the scrolling area, the stickers first; stickers that show sit inside the
 ## safe rect and never overlap each other or the buttons; the confetti runs,
 ## takes no tap and does not start again when the window changes.
 func _check_completion_v11(screen: Control, window: Shape, where: String, shown: Rect2) -> void:
@@ -505,20 +520,29 @@ func _check_completion_v11(screen: Control, window: Shape, where: String, shown:
 	var medal: Control = screen.get(&"rank_medal") as Control
 	_ok(medal != null and absf(medal.size.x - UiSizes.MEDAL) <= SLACK and absf(medal.size.y - UiSizes.MEDAL) <= SLACK, "%s: the medal is 24 by 24" % where)
 	var stickers: Array = screen.get(&"trophy_stickers")
-	_ok(stickers.size() == 3 and screen.get(&"more_sticker") != null, "%s: three trophy stickers and the more sticker" % where)
+	_ok(stickers.size() == 4 and screen.get(&"more_sticker") == null, "%s: four trophies, four stickers with their own names and no more sticker" % where)
+	var receipt_card: Control = screen.find_child("Receipt", true, false) as Control
+	for item: Variant in stickers:
+		_ok(_rect(item as Control).end.y <= _rect(receipt_card).position.y + SLACK, "%s: the trophy stickers come before the receipt" % where)
+	_ok(_rect(receipt_card).position.y - _rect(stickers[3] as Control).end.y <= 8.0 + 8.0, "%s: the receipt follows the stickers closely" % where)
+	_ok(absf(UiSizes.TROPHY_BADGE - 24.0) < 0.01, "%s: the sticker badge is 24 dp" % where)
 	var scroll: ScrollContainer = screen.get(&"receipt_scroll") as ScrollContainer
 	var scrolls: bool = scroll.vertical_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED and scroll.get_v_scroll_bar().max_value > scroll.get_v_scroll_bar().page + 0.5
 	var buttons: Rect2 = _rect(screen.get(&"play_again_button") as Control)
 	var faces: Array[Rect2] = []
+	var shapes: Array[PackedVector2Array] = []
 	var items: Array = stickers.duplicate()
 	items.append(screen.get(&"more_sticker"))
 	for item: Variant in items:
 		var face: Rect2 = _tilted((item as Control).get_node(^"Face") as Control)
+		var shape: PackedVector2Array = _outline_of((item as Control).get_node(^"Face") as Control)
 		faces.append(face)
 		_ok(face.position.x >= shown.position.x - SLACK and face.end.x <= shown.end.x + SLACK, "%s: the sticker %s inside the receipt column %s sideways" % [where, face, shown])
-		for other: Rect2 in faces:
-			if other != face:
-				_ok(not _overlap(face, other), "%s: trophy stickers %s and %s overlap" % [where, face, other])
+		# The stickers lean the same way, so their exact outlines are what must
+		# stay apart (their bounding boxes may touch).
+		for other: PackedVector2Array in shapes:
+			_ok(Geometry2D.intersect_polygons(shape, other).is_empty(), "%s: trophy stickers %s and %s overlap" % [where, shape, other])
+		shapes.append(shape)
 		if not scrolls:
 			_ok(_inside(face, window.safe), "%s: the sticker %s inside the safe rect" % [where, face])
 			_ok(face.end.y <= buttons.position.y + SLACK, "%s: the sticker %s above the buttons" % [where, face])
@@ -673,5 +697,15 @@ func _check_capped_dialog() -> void:
 
 ## A control's drawn rect with its rotation (a tilted sticker face), in the
 ## host's coordinates.
+## The four corners of a face as it is drawn, tilt included, in the window's
+## coordinates: the exact shape, where _tilted gives its bounding box.
+func _outline_of(node: Control) -> PackedVector2Array:
+	var to_window: Transform2D = node.get_global_transform()
+	var corners: PackedVector2Array = PackedVector2Array()
+	for corner: Vector2 in [Vector2.ZERO, Vector2(node.size.x, 0.0), node.size, Vector2(0.0, node.size.y)]:
+		corners.append(to_window * corner)
+	return corners
+
+
 func _tilted(node: Control) -> Rect2:
 	return _local(node.get_global_transform() * Rect2(Vector2.ZERO, node.size))

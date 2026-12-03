@@ -472,6 +472,25 @@ func test_pad_count_role_is_11_heavy_untrimmed() -> void:
 	assert_true(ThemeFactory.role_font(ThemeFactory.ROLE_PAD_COUNT) is FontVariation, "a built-in font variation")
 
 
+func test_future_day_cells_hatch_twice_as_wide_but_keep_face_and_outline() -> void:
+	for skin: GameSkin in _skins():
+		var theme: Theme = ThemeFactory.build(skin)
+		for type: StringName in [ThemeFactory.DAY_BUTTON, ThemeFactory.DAY_BUTTON_DONE, ThemeFactory.DAY_BUTTON_ALL]:
+			var disabled: PopBox = theme.get_stylebox(&"disabled", type) as PopBox
+			assert_eq(disabled.hatch_gap, skin.hatch_gap * 2.0, "%s hatch gap in %s" % [type, skin.id])
+			assert_eq(disabled.hatch, skin.button_disabled_hatch, "%s still hatched" % type)
+			assert_eq(disabled.outline_w, ThemeFactory.DAY_LINE_W, "%s keeps the 1 dp outline" % type)
+			assert_eq(disabled.face, skin.button_disabled_bg, "%s disabled face" % type)
+		var tab: PopBox = theme.get_stylebox(&"disabled", ThemeFactory.BUTTON_SECONDARY) as PopBox
+		assert_eq(tab.hatch_gap, skin.hatch_gap, "other disabled controls keep their hatch")
+
+
+func test_every_button_variation_capitalises_its_label() -> void:
+	for type: StringName in [ThemeFactory.TAB_BUTTON, ThemeFactory.BUTTON_HALF, ThemeFactory.BUTTON_HALF_PRIMARY]:
+		assert_eq(ThemeFactory.display_text(type, "Top 10"), "TOP 10", "%s" % type)
+	assert_eq(ThemeFactory.display_text(ThemeFactory.BADGE_BUTTON, "Thirty days"), "THIRTY DAYS", "badge button")
+
+
 func test_new_labels_and_panels_in_every_skin() -> void:
 	for skin: GameSkin in _skins():
 		var theme: Theme = ThemeFactory.build(skin)
