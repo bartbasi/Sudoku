@@ -14,7 +14,18 @@ extends RefCounted
 ##    then the marker is deleted.
 ## A kill before step 2 leaves the old files; recover() throws the staged
 ## files away. A kill after step 2 leaves a marker; recover() finishes the
-## renames, which is safe to repeat. The puzzle's own save is deleted by the
+## renames, which is safe to repeat.
+##
+## A rename that fails (QA 1.1 Low 3 and 4). A staged file must never replace a
+## newer real file, so no staged file or marker may survive a failure.
+## - In run(): the other renames still happen, then every staged file and the
+##   marker are deleted and FAILED is returned. The caller then writes the real
+##   files itself, and those writes are the only truth; a later start finds no
+##   marker and nothing staged, so it changes nothing.
+## - In recover(): a file whose rename fails is given up on (its staged file is
+##   deleted), the others are finished, and the marker is always deleted, so
+##   one start leaves the folder clean and nothing loops.
+## The puzzle's own save is deleted by the
 ## caller afterwards; if the app dies before that, the stats' last completed id
 ## keeps the puzzle from counting a second time.
 ## Owner: ui-systems-dev.
@@ -62,13 +73,22 @@ static func run(dir: String, files: Dictionary, max_bytes: int, stop_after: int 
 	if not SaveStore.write(dir.path_join(MARKER_FILE), {"files": names}, SaveStore.MAX_BYTES_OTHER):
 		_discard(dir)
 		return FAILED
+	var rename_failed: bool = false
 	for file_name: String in staged:
 		if stop_after >= 0 and steps >= stop_after:
 			return STOPPED
 		steps += 1
-		DirAccess.rename_absolute(staged_path(dir, file_name), dir.path_join(file_name))
+		if DirAccess.rename_absolute(staged_path(dir, file_name), dir.path_join(file_name)) != OK:
+			rename_failed = true
 	if stop_after >= 0 and steps >= stop_after:
 		return STOPPED
+	if rename_failed:
+		# Finish nothing more: no staged file or marker may outlive this call,
+		# or a later recover() could put an old staged file over a newer real
+		# file the caller wrote in its fallback.
+		_discard(dir)
+		SaveStore.remove(dir.path_join(MARKER_FILE))
+		return FAILED
 	SaveStore.remove(dir.path_join(MARKER_FILE))
 	return DONE
 
@@ -82,18 +102,18 @@ static func recover(dir: String) -> void:
 		_discard(dir)
 		return
 	var listed: Variant = (marker as Dictionary).get("files")
-	var complete: bool = true
 	if typeof(listed) == TYPE_ARRAY:
 		for item: Variant in listed as Array:
 			if typeof(item) != TYPE_STRING or not FILES.has(item as String):
 				continue
 			var staged: String = staged_path(dir, item as String)
 			if FileAccess.file_exists(staged):
+				# A rename that fails is given up on: the staged file goes, so
+				# one bad file cannot keep the marker on every start.
 				if DirAccess.rename_absolute(staged, dir.path_join(item as String)) != OK:
-					complete = false
-	if complete:
-		SaveStore.remove(dir.path_join(MARKER_FILE))
-		_discard(dir)
+					SaveStore.remove(staged)
+	SaveStore.remove(dir.path_join(MARKER_FILE))
+	_discard(dir)
 
 
 static func _discard(dir: String) -> void:

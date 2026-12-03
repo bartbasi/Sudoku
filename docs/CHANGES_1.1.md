@@ -8,7 +8,7 @@ Everything is on the branch `v1.1-overnight`. Nothing is merged into `main`, not
 
 - On the phone: connect it and run `tools/build/install_debug.sh`. The debug build is `build/sudoku-debug.apk`. It installs over 1.0 and keeps the saved puzzle, stats and lessons.
 - On the PC: open the project in Godot 4.7.2 and press Play.
-- Screenshots of every new screen are listed at the end of this file.
+- Screenshots of every new screen: open `build/report/index.html` in a browser. It is a local file, not in git and not published anywhere.
 
 ## What is new for the player
 
@@ -50,16 +50,32 @@ Each is a **DM choice** unless it says otherwise.
 9. **The group flash, chime, fanfare and confetti** have no setting of their own. The sounds follow the Sound setting.
 10. **Version 1.1, version code 2.**
 11. **Light candidates is off by default** (Bart asked for an option). The grey was picked to stay readable on every cell color in all five skins.
+12. **The abandon dialog was reworded.** The 1.0 text gave "You have a Easy puzzle in progress". It now reads "Your Easy puzzle is in progress. Start a new Medium puzzle? The current one will count as started, not completed." The daily dialog uses the same first sentence.
+13. **Trophies for a player who updates from 1.0.** At the first start of 1.1 the game quietly awards the trophies the saved stats and lessons already earned (for example First solve, the levels solved, Ten down, Graduate), dated that day, with no announcement. The four that depend on one puzzle's details (On my own, Sharp mind, Speedy, Four digits) are earned by playing.
+14. **On wide windows the Daily screen shows two columns:** the calendar at the left and the day's five puzzles at the right. On the Fold's inner screen everything shows without scrolling.
+15. **New trophies show above the score receipt** on the completion screen, so they are seen without scrolling. Up to four names show; with five or more, three names and "And N more".
 
 ## Suggestions that were not built
 
 These came up during the work. None is built; each needs Bart's yes.
 
-- Show the Daily calendar and the day's five puzzles side by side on wide windows such as the Fold's inner screen.
 - A small mark on the main menu's Daily button while today's puzzle is not done.
 - Announce the Graduate trophy on the last lesson screen. Today it shows on the Trophies tab only.
 - Show the daily date in the pause menu.
 - Skin tinted medals. Today gold, silver and bronze are the same in every skin.
+
+## Before 1.1 is released
+
+- **Privacy page.** The published privacy policy (the gh-pages branch) lists settings, stats and the puzzle in progress as what the game saves on the phone. 1.1 also saves the scoreboard, the daily results and the trophies. Nothing leaves the phone, but the page should name them before 1.1 goes live. It was not changed tonight, because it is a live public page.
+- **A phone.** No phone was connected overnight, so touch, real sound, the Fold and split screen were checked only through the window tests and screenshots. Light candidates should be looked at in daylight on the phone: if the grey is too faint or too strong, it is four color values per skin.
+- **Known and accepted.** The Expert daily puzzle comes from the bank of about 1,000 Expert puzzles, so the same one comes round again after about 1,000 days. The daily calendar starts at 1 January 2026.
+
+## How it was checked
+
+- 1,029 automated tests pass (684 before the update). They include a check of every screen in every supported window shape, in all five skins for the new screens.
+- The contrast checker passes for all five skins, including the light candidate ring on every cell color.
+- QA review: `docs/reviews/qa-1.1.md`. No Critical or High finding. All 36 new acceptance tests pass. A 1.0 save loads with nothing lost.
+- Security review: `docs/reviews/security-1.1.md`. No Critical, High or Medium finding. No network code, no permissions, nothing third party, no image, audio or font files.
 
 ## For the store
 

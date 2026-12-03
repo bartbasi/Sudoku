@@ -70,3 +70,50 @@ func test_an_oversized_file_is_left_out_and_the_rest_commits() -> void:
 	assert_eq(SaveStore.read(dir.path_join("scores.json"), SaveStore.MAX_BYTES_OTHER), {"n": "0"}, "the older file stays")
 	assert_eq(SaveTransaction.run(dir, {"scores.json": {"big": "x".repeat(300)}}, 100), SaveTransaction.FAILED)
 	Fx.wipe(dir)
+
+
+func _names_in(dir: String) -> Array:
+	var names: Array = Array(DirAccess.get_files_at(dir))
+	names.sort()
+	return names
+
+
+func test_a_failed_rename_in_run_leaves_no_staged_file_and_the_fallback_is_the_truth() -> void:
+	var dir: String = Fx.fresh_dir("tx_run_fail")
+	SaveStore.write(dir.path_join("scores.json"), {"n": "0"}, SaveStore.MAX_BYTES_OTHER)
+	# A folder named stats.json makes that one rename fail.
+	DirAccess.make_dir_absolute(dir.path_join("stats.json"))
+	var files: Dictionary = {"stats.json": {"n": "1"}, "scores.json": {"n": "2"}}
+	assert_eq(SaveTransaction.run(dir, files, SaveStore.MAX_BYTES_OTHER), SaveTransaction.FAILED)
+	assert_false(FileAccess.file_exists(dir.path_join(SaveTransaction.MARKER_FILE)), "no marker")
+	for file_name: String in SaveTransaction.FILES:
+		assert_false(FileAccess.file_exists(SaveTransaction.staged_path(dir, file_name)), "no staged " + file_name)
+	# The caller writes everything itself. The folder is cleared so its write works.
+	DirAccess.remove_absolute(dir.path_join("stats.json"))
+	for file_name: String in files:
+		SaveStore.write(dir.path_join(file_name), files[file_name] as Dictionary, SaveStore.MAX_BYTES_OTHER)
+	var before: Array = _names_in(dir)
+	SaveTransaction.recover(dir)
+	SaveTransaction.recover(dir)
+	assert_eq(_names_in(dir), before, "a following start changes nothing")
+	assert_eq(SaveStore.read(dir.path_join("stats.json"), SaveStore.MAX_BYTES_OTHER), {"n": "1"})
+	assert_eq(SaveStore.read(dir.path_join("scores.json"), SaveStore.MAX_BYTES_OTHER), {"n": "2"})
+	assert_eq(before.size(), 2)
+	Fx.wipe(dir)
+
+
+func test_a_failed_rename_in_recover_is_given_up_and_the_rest_finishes() -> void:
+	var dir: String = Fx.fresh_dir("tx_recover_fail")
+	SaveStore.write(dir.path_join("scores.json"), {"n": "0"}, SaveStore.MAX_BYTES_OTHER)
+	DirAccess.make_dir_absolute(dir.path_join("stats.json"))
+	SaveStore.write(SaveTransaction.staged_path(dir, "stats.json"), {"n": "1"}, SaveStore.MAX_BYTES_OTHER)
+	SaveStore.write(SaveTransaction.staged_path(dir, "scores.json"), {"n": "2"}, SaveStore.MAX_BYTES_OTHER)
+	SaveStore.write(dir.path_join(SaveTransaction.MARKER_FILE), {"files": ["stats.json", "scores.json"]}, SaveStore.MAX_BYTES_OTHER)
+	SaveTransaction.recover(dir)
+	assert_eq(SaveStore.read(dir.path_join("scores.json"), SaveStore.MAX_BYTES_OTHER), {"n": "2"}, "the other file is finished")
+	assert_eq(_names_in(dir), ["scores.json"], "no marker or staged file remains")
+	SaveTransaction.recover(dir)
+	assert_eq(_names_in(dir), ["scores.json"], "a second start is clean")
+	assert_eq(SaveStore.read(dir.path_join("scores.json"), SaveStore.MAX_BYTES_OTHER), {"n": "2"})
+	DirAccess.remove_absolute(dir.path_join("stats.json"))
+	Fx.wipe(dir)
