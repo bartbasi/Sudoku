@@ -85,6 +85,8 @@ Sudoku (working name in older docs: bartssudoku; Bart may choose a final name la
 
 - 2026-12-02, light candidates (Bart, sent while the overnight update was being built): a Settings option that draws the small candidate digits in a light grey, so they stay visible but get in the way less. Off by default, so the ring looks as it always did until the player turns it on. Lessons always show the ring at full strength. Rules in GDD 4.6, look in DESIGN_SYSTEM section 11, contract in ARCHITECTURE 17.10.
 
+- 2026-12-03, version 1.1 approved (Bart: "All changes approved, good job"): every Development Manager choice in docs/CHANGES_1.1.md stands as built, including the five skins, five daily puzzles a day, the Scores screen and the reworded abandon dialog. On his word the branch was merged into main and pushed, and the privacy page on gh-pages was updated to name the scoreboard, daily results and trophies. Bart uploads 1.1 to Google Play himself. The suggestions listed as not built in docs/CHANGES_1.1.md still need his yes.
+
 ## Ownership
 
 Each path has one owner. Edit only what you own.

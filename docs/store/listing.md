@@ -101,9 +101,9 @@ Production > Countries/regions: add all, or just the ones you want.
 
 The listing names no other game or app. The rules are described in Sudoku's own words.
 
-## Version 1.1 (built, waiting for Bart's review)
+## Version 1.1 (approved by Bart on 2026-12-03, not yet uploaded)
 
-Nothing here is live. The 1.0 texts above stay as they are until Bart approves 1.1 and uploads it. Version code 2, version name 1.1.
+Nothing here is live. The 1.0 texts above stay as they are until Bart uploads 1.1. Version code 2, version name 1.1.
 
 **What's new** (Release notes, 500 characters at most): 472 characters
 

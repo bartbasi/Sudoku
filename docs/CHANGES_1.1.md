@@ -2,7 +2,7 @@
 
 Version 1.1 was built overnight on 2 and 3 December 2026 on Bart's go ahead: "make this game better, add some new features, new graphics, scoreboard where we calculate a score based on solve time and difficulty". Bart could not be asked while it was built. Every choice below that is marked **DM choice** was made by the Development Manager under that go ahead, and Bart may strike or change any of them.
 
-Everything is on the branch `v1.1-overnight`. Nothing is merged into `main`, nothing is pushed, and nothing was uploaded anywhere.
+**Approved by Bart on 3 December 2026:** "All changes approved, good job." That covers every choice below. On his word the work was merged into `main` and pushed, and the privacy page was updated. Nothing was uploaded to Google Play; Bart does that himself.
 
 ## How to look at it
 
@@ -35,9 +35,9 @@ Everything is on the branch `v1.1-overnight`. Nothing is merged into `main`, not
 - Lessons: no counts on the pad, the ring always at full strength.
 - A 1.0 save loads as it is. Stats, lessons and the puzzle in progress are kept.
 
-## Choices Bart may strike or change
+## The choices, all approved by Bart on 3 December 2026
 
-Each is a **DM choice** unless it says otherwise.
+Each was a **DM choice** unless it says otherwise. Bart approved them all as built.
 
 1. **Five daily puzzles, one per level,** rather than one a day. A player of any level can keep a streak. A day counts for the streak when at least one of its five is solved on that date.
 2. **A past day can be played** from the calendar, back to 1 January 2026. It is marked done but does not repair a streak.
@@ -57,7 +57,7 @@ Each is a **DM choice** unless it says otherwise.
 
 ## Suggestions that were not built
 
-These came up during the work. None is built; each needs Bart's yes.
+These came up during the work. None is built; each still needs Bart's yes.
 
 - A small mark on the main menu's Daily button while today's puzzle is not done.
 - Announce the Graduate trophy on the last lesson screen. Today it shows on the Trophies tab only.
@@ -66,7 +66,7 @@ These came up during the work. None is built; each needs Bart's yes.
 
 ## Before 1.1 is released
 
-- **Privacy page.** The published privacy policy (the gh-pages branch) lists settings, stats and the puzzle in progress as what the game saves on the phone. 1.1 also saves the scoreboard, the daily results and the trophies. Nothing leaves the phone, but the page should name them before 1.1 goes live. It was not changed tonight, because it is a live public page.
+- **Privacy page: done.** On Bart's word of 3 December the published privacy policy (the gh-pages branch) now also names the scoreboard, the daily results, the trophies, the Light candidates setting and the five skins as kept on the phone, says how the daily puzzles are made without going online, and carries the new effective date.
 - **A phone.** No phone was connected overnight, so touch, real sound, the Fold and split screen were checked only through the window tests and screenshots. Light candidates should be looked at in daylight on the phone: if the grey is too faint or too strong, it is four color values per skin.
 - **Known and accepted.** The Expert daily puzzle comes from the bank of about 1,000 Expert puzzles, so the same one comes round again after about 1,000 days. The daily calendar starts at 1 January 2026.
 
