@@ -65,7 +65,7 @@ func show_month(show_year: int, show_month_number: int, today: String, selected:
 			cell.show_blank()
 			continue
 		var date: String = CalDate.make(year, month, day)
-		cell.show_day(date, state_of(date, today, log), date == today, date == selected)
+		cell.show_day(date, state_of(date, today, log), date == today, date == selected, log.is_saved_day(date, today))
 	_frame.queue_redraw()
 	update_minimum_size()
 

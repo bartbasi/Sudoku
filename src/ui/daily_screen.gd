@@ -23,6 +23,9 @@ const IN_PROGRESS: String = "In progress"
 
 var streak_value: Label = null
 var best_value: Label = null
+## The saver line under the streak values (GDD 31.4), and its shield.
+var saver_label: Label = null
+var saver_icon: IconView = null
 var month_title: Label = null
 var prev_button: Button = null
 var next_button: Button = null
@@ -32,6 +35,8 @@ var day_heading: Label = null
 var level_buttons: Array[Button] = []
 var captions: Array[Label] = []
 var caption_icons: Array[IconView] = []
+## The small stars of a solved row (GDD 32.7), hidden for the other rows.
+var row_stars: Array[StarRow] = []
 ## What shows when the date is wrong.
 var message: Label = null
 ## The parts of the screen and where they sit (one column, or two when wide).
@@ -206,6 +211,7 @@ func refresh() -> void:
 func _paint(today: String) -> void:
 	UiKit.set_text(streak_value, day_count_text(app.daily.current_streak(today)))
 	UiKit.set_text(best_value, day_count_text(app.daily.best_streak()))
+	_paint_saver(today)
 	UiKit.set_text(month_title, "%s %d" % [CalDate.month_name(_month), _year])
 	prev_button.disabled = _month_index(_year, _month) <= _month_index(CalDate.year_of(DailyPuzzle.FIRST_DATE), CalDate.month_of(DailyPuzzle.FIRST_DATE))
 	next_button.disabled = _month_index(_year, _month) >= _month_index(CalDate.year_of(today), CalDate.month_of(today))
@@ -215,17 +221,43 @@ func _paint(today: String) -> void:
 		_paint_row(level)
 
 
+## The saver line (GDD 31.4): waiting is plain text, the other two are muted.
+func _paint_saver(today: String) -> void:
+	var state: int = app.daily.saver_state(today)
+	UiKit.set_text(saver_label, saver_text(state, app.daily.saver_days_left(today)))
+	var variation: StringName = ThemeFactory.BODY_SMALL if state == DailyLog.SAVER_WAITING else ThemeFactory.BODY_MUTED
+	saver_label.theme_type_variation = variation
+	saver_icon.theme_type_variation = variation
+	saver_icon.queue_redraw()
+
+
+## "Yesterday was saved. Solve a puzzle today to keep your streak.", "Streak
+## saver: ready" or "Streak saver: back after 5 more days" ("1 more day").
+static func saver_text(state: int, days_left: int) -> String:
+	if state == DailyLog.SAVER_WAITING:
+		return "Yesterday was saved. Solve a puzzle today to keep your streak."
+	if state == DailyLog.SAVER_READY:
+		return "Streak saver: ready"
+	return "Streak saver: back after %d more %s" % [days_left, "day" if days_left == 1 else "days"]
+
+
 func _paint_row(level: int) -> void:
 	var caption: Label = captions[level]
 	var icon: IconView = caption_icons[level]
+	var stars: StarRow = row_stars[level]
+	stars.visible = false
 	if app.is_daily_in_progress(_selected, level):
 		UiKit.set_text(caption, IN_PROGRESS)
 		icon.icon = Icons.PLAY
 		icon.visible = true
 	elif app.daily.is_level_done(_selected, level):
-		UiKit.set_text(caption, solved_text(app.daily.best_score(_selected, level), app.daily.best_seconds(_selected, level)))
+		var points: int = app.daily.best_score(_selected, level)
+		var seconds: int = app.daily.best_seconds(_selected, level)
+		UiKit.set_text(caption, solved_text(points, seconds))
 		icon.icon = Icons.CHECK
 		icon.visible = true
+		stars.set_stars(Stars.for_daily(level, seconds, points), false, false)
+		stars.visible = true
 	else:
 		UiKit.set_text(caption, NOT_SOLVED)
 		icon.visible = false
@@ -340,8 +372,10 @@ func _on_session_changed(_session: GameSession) -> void:
 func _streak_card(s: GameSkin) -> PanelContainer:
 	var card: PanelContainer = UiKit.panel(ThemeFactory.CARD)
 	card.name = "StreakCard"
+	var inside: VBoxContainer = UiKit.vbox(s.space_s)
+	card.add_child(inside)
 	var row: HBoxContainer = UiKit.hbox(s.space_m)
-	card.add_child(row)
+	inside.add_child(row)
 	var badge: PanelContainer = UiKit.panel(ThemeFactory.CELEBRATE_STICKER)
 	badge.name = "Badge"
 	badge.custom_minimum_size = Vector2(DailySizes.STREAK_BADGE, DailySizes.STREAK_BADGE)
@@ -358,6 +392,21 @@ func _streak_card(s: GameSkin) -> PanelContainer:
 	row.add_child(badge)
 	streak_value = _stat(row, s, "Streak")
 	best_value = _stat(row, s, "Best streak")
+	# The saver line, 8 dp under the values: a 14 dp shield, 6 dp, the words.
+	var saver: HBoxContainer = UiKit.hbox(s.space_s - 2.0)
+	saver.name = "SaverLine"
+	saver_icon = IconView.new()
+	saver_icon.name = "SaverShield"
+	saver_icon.icon = Icons.SHIELD
+	saver_icon.theme_type_variation = ThemeFactory.BODY_MUTED
+	saver_icon.custom_minimum_size = Vector2(MenuSizes.SAVER_ICON, MenuSizes.SAVER_ICON)
+	saver_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	saver.add_child(saver_icon)
+	saver_label = UiKit.label(ThemeFactory.BODY_MUTED, "", true)
+	saver_label.name = "SaverText"
+	saver_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	saver.add_child(saver_label)
+	inside.add_child(saver)
 	return card
 
 
@@ -449,7 +498,20 @@ func _level_row(s: GameSkin, level: int) -> Button:
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(words)
-	words.add_child(UiKit.label(ThemeFactory.HEADING, Levels.name_of(level)))
+	var name_line: HBoxContainer = UiKit.hbox(s.space_m)
+	name_line.name = "NameLine"
+	name_line.add_child(UiKit.label(ThemeFactory.HEADING, Levels.name_of(level)))
+	var spread: Control = Control.new()
+	spread.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spread.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	name_line.add_child(spread)
+	var stars: StarRow = StarRow.new()
+	stars.name = "Stars"
+	stars.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	stars.visible = false
+	name_line.add_child(stars)
+	row_stars.append(stars)
+	words.add_child(name_line)
 	var under: HBoxContainer = UiKit.hbox(s.space_xs)
 	words.add_child(under)
 	var icon: IconView = IconView.new()

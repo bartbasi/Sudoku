@@ -6,11 +6,11 @@ Everything needed to put Sudoku on Google Play, or to hand the APK to friends di
 | --- | --- |
 | App name on the phone | Sudoku (store title: see [store/listing.md](store/listing.md)) |
 | Package (app ID) | `io.github.bartbasi.sudoku`. It can never change once the app is on Play. |
-| Version | `version/code=2`, `version/name="1.1"` in **both** presets in `export_presets.cfg`, and `application/config/version="1.1"` in `project.godot` (shown in About) |
+| Version | `version/code=3`, `version/name="1.2"` in **both** presets in `export_presets.cfg`, and `application/config/version="1.2"` in `project.godot` (shown in About) |
 | Android | 7.0 and newer (min SDK 24, target SDK 36), 64-bit ARM phones (arm64-v8a) |
 | Permissions | none |
 | Network, ads, analytics, accounts | none. The game never goes online. Buy me a coffee only hands a fixed address to the phone's browser. |
-| Data stored | small JSON files in the app's private storage: the puzzle in progress, stats, lesson progress, settings, and since 1.1 the scoreboard, the daily log and trophies. Not in Android's cloud backup (allowBackup is off); deleted on uninstall. |
+| Data stored | small JSON files in the app's private storage: the puzzle in progress, stats, lesson progress, settings, since 1.1 the scoreboard, the daily log and trophies, and since 1.2 the lifetime points and stars, the progress chart times, and the digits of an own puzzle inside the saved puzzle. Not in Android's cloud backup (allowBackup is off); deleted on uninstall. |
 
 ## 1. Back up the signing key first
 
@@ -73,6 +73,17 @@ For every new upload, raise `version/code` by 1 in both `[preset.0.options]` and
 - Paste the 1.1 release notes and description from the end of [store/listing.md](store/listing.md) once Bart approves them. The Data safety answers stay as they are.
 - Make new store screenshots only if wanted (section 3), after the 1.1 screens are final.
 - Internal testing first, as for 1.0, then Production.
+
+### Releasing 1.2 (Android version code 3)
+
+1.2 is an update to 1.1, with the same steps as 1.1 above:
+
+- Version code 3 is already set in both presets. It must be higher than the code of the bundle already uploaded to Play. If a code 3 bundle was uploaded before, raise it again in both presets.
+- Same package, same upload key. No permission is added: the code screen uses the phone's keyboard, and Copy uses the clipboard, which needs none. The three new lesson files (`src/lessons/data/lesson_06.json` to `lesson_08.json`) are covered by the presets' include filter. `build_release.sh` still checks for no permissions.
+- Players who update keep their saves. The new items kept on the phone (lifetime points and stars, the progress chart times) are created on first use.
+- Before release, the privacy page must name those new items (lifetime points and stars, the progress chart times, and the digits of an own puzzle in the saved puzzle). The Development Manager updates it on Bart's word.
+- Paste the 1.2 release notes and description from the end of [store/listing.md](store/listing.md) once Bart approves them. The Data safety answers stay as they are.
+- Internal testing first, then Production.
 
 ## 3. Store graphics
 

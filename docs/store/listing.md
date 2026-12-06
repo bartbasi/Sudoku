@@ -169,3 +169,80 @@ Sudoku is open source, free software under the GNU GPL version 3 with additional
 **Data safety**: the answers do not change for 1.1. Nothing is collected or shared, there is no network code, and the scoreboard, daily log and trophies are saved only in the app's private storage on the phone.
 
 **Graphics**: the screenshots in docs/store/graphics/ are the 1.0 ones. They were not regenerated for 1.1. Consider making new ones once the 1.1 screens are final (for example the Scores screen, the Daily calendar, trophies), with the command in docs/release.md section 3.
+
+## Version 1.2 (built, waiting for Bart's review)
+
+Nothing here is live. The 1.0 and 1.1 texts above stay as they are until Bart approves and uploads 1.2. Version code 3, version name 1.2.
+
+**What's new** (Release notes, 500 characters at most): 404 characters
+
+```
+New in 1.2:
+- Three more lessons: Pointing, Claiming and Naked pair, each with a practice puzzle
+- Type in your own puzzle from a newspaper or book; the game checks it and grades it
+- Puzzle codes: a friend types your code and plays the same puzzle
+- Digit first input, Redo, and an optional Strict mode
+- Stars for every solve, a player rank and a progress chart
+- A streak saver forgives one missed day
+```
+
+**Proposed full description for 1.2** (4,000 characters at most): 3973 characters
+
+<!-- full description 1.2 start -->
+A calm, classic 9 by 9 Sudoku with one big difference: every empty cell shows all nine candidates around its edge. As you rule a digit out, you cross it out by hand, and it stays visible under its X, so you can always see what you already ruled out. Change your mind and tap it again to bring it back.
+
+HOW IT PLAYS
+Pick a cell, then tap a digit, or tap a digit first and then tap cells to fill them one after another. The number pad shows how many of each digit are still missing. In Place mode the digit goes in the cell. In Cross Out mode it crosses that candidate in the ring. Undo takes back any step and Redo puts it back. Erasing a digit brings back every mark exactly as you left it. Mistakes are shown as conflicts only, so the game never tells you the answer. Fill a row, column or box with nine different digits and it flashes with a short chime. A solved puzzle ends with a fanfare and confetti.
+
+FIVE LEVELS
+Beginner, Easy, Medium, Hard and Expert. Every puzzle has exactly one solution and can be solved by logic alone. Puzzles are made on your phone, so they never run out, and Expert puzzles come from a large set built into the game.
+
+HINTS THAT TEACH
+A hint never fills anything in. It points to a wrong digit, or it shows the next logical step and explains why, highlighting the candidate to cross out. Each hint costs a fifth of the puzzle's points, so you decide how much help is worth it.
+
+LESSONS
+Eight short lessons teach the basics and three techniques: how Sudoku works, the candidate ring and Cross Out, the last empty cell, the hidden single, the naked single, Pointing, Claiming and the Naked pair. Each lets you try the idea on a real board, and the last three add a practice puzzle.
+
+YOUR OWN PUZZLE
+Found a puzzle in a newspaper or book? Type its digits in. The game checks that it has exactly one solution and grades it. Then you solve it with the candidate ring, free hints and conflict checks. Your own puzzles give no points, stars or scores.
+
+PUZZLE CODES
+Every puzzle has a short code. A friend who types it in plays the same puzzle. The game itself sends nothing and has no network code.
+
+STARS, SCORES AND RANK
+Each level has its own points, with a time bonus for finishing faster. Every solved puzzle earns 1 to 3 stars, and 3 means a quick solve with no hints. Points and stars add up and raise your rank through ten titles, from Rookie to Grandmaster. Your scoreboard keeps the ten best scores for each level and overall, and a progress chart shows your last 20 times for each level. It all stays on your phone. There is no online leaderboard.
+
+DAILY PUZZLES
+Five new puzzles every day, one for each level, the same for everyone on that date. Nothing is downloaded. A calendar shows the days you have finished, and a streak counts the days in a row. The streak saver forgives one missed day, and is ready again after six more days in a row.
+
+TROPHIES
+Twenty trophies to earn just by playing, each drawn by the game itself.
+
+YOUR WAY
+- Strict mode, off by default: three wrong digits end the puzzle
+- Show timer can hide the clock while you play
+- Five looks: Light, Dark, Mint, Grape and Ocean
+- Auto Cross, off by default, crosses candidates for you as you place digits
+- Show candidates and Light candidates hide or soften the rings
+- Your puzzle is saved as you play; close the app and pick up where you left off
+- Plays in portrait and works well on foldables and in split screen
+
+FREE AND PRIVATE
+Sudoku is free. There are no ads, no purchases, no accounts and no tracking. It works fully offline, asks for no permissions and collects no data. Everything it saves stays on your phone. Every picture and sound in the game is made by its own code.
+
+Sudoku is open source, free software under the GNU GPL version 3 with additional terms, made by Play, Inc. The code is at github.com/bartbasi/Sudoku. If you would like to support more games like it, there is a quiet Buy me a coffee button, never expected and always appreciated.
+<!-- full description 1.2 end -->
+
+**What changed against the 1.1 text**
+
+- HOW IT PLAYS now mentions digit first input (tap a digit, then cells) and Redo.
+- LESSONS went from five to eight, with a practice puzzle for the last three.
+- New sections YOUR OWN PUZZLE and PUZZLE CODES.
+- SCORE AND SCOREBOARD became STARS, SCORES AND RANK: stars, ten rank titles from Rookie to Grandmaster, and the progress chart of the last 20 times per level.
+- DAILY PUZZLES mentions the streak saver.
+- YOUR WAY gained Strict mode (off by default) and Show timer, and the Show candidates and Light candidates lines were merged to save room.
+- Short description, tags, FIVE LEVELS, HINTS THAT TEACH, TROPHIES and FREE AND PRIVATE are unchanged, except that TROPHIES lost its "from your first solve to a long streak" phrase to save room.
+
+**Data safety**: the answers do not change for 1.2. The game still collects nothing, shares nothing and has no network code. Before release, the privacy page must name the new items kept on the phone: lifetime points and stars, the progress chart times, and the digits of an own puzzle in the saved puzzle. The Development Manager updates it on Bart's word.
+
+**Graphics**: the screenshots in docs/store/graphics/ are the 1.0 ones. Consider new ones once the 1.2 screens are final (for example the code screen, stars on the completion screen, the progress chart), with the command in docs/release.md section 3.

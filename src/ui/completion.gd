@@ -5,7 +5,17 @@ extends UiScreen
 ## SCORE when the result says so. Version 1.1 adds, when they apply, the Top 10
 ## place (with a medal for 1 to 3), the daily puzzle date and streak, a sticker
 ## for each new trophy (at most four in all, above the receipt) and confetti thrown once
-## (GDD 12 and 21.4, DESIGN_SYSTEM.md 11.6). Play again starts a new ordinary
+## (GDD 12 and 21.4, DESIGN_SYSTEM.md 11.6).
+##
+## Version 1.2 (GDD 32.4, 29.7, 28.2 and 27.5, DESIGN_SYSTEM.md 12.6): the
+## scrolling area reads, top to bottom, the stars row (filling once when the
+## screen opens), the "Rank up" sticker when the rank rose (it arrives when the
+## last star has filled), the trophy stickers (they start then too), the
+## receipt with the Mistakes line of a strict puzzle, then the Top 10 place and
+## the daily lines inside it, then the code block with Copy. The buttons stay
+## fixed at the bottom. An own puzzle gets the short form: SOLVED!, its grade,
+## a receipt with the time and the hints used and the note of GDD 27.5, and
+## only Menu and Buy me a coffee. Play again starts a new ordinary
 ## puzzle at the same level with no dialog; Menu and Back go to the main menu. Under them the
 ## smaller Buy me a coffee button hands the support page to the phone's web
 ## browser (App.open_support_page, GDD 15.7); it does nothing while a puzzle
@@ -21,6 +31,9 @@ const MAX_STICKERS: int = 4
 const MORE_AFTER: int = 3
 ## A new trophy sticker slams in from this scale (DESIGN_SYSTEM.md 11.13).
 const TROPHY_FROM_SCALE: float = 1.5
+## The note under an own puzzle's receipt (GDD 27.5), word for word.
+const OWN_NOTE: String = "Your own puzzles are for fun. They give no points, stars or scores, because you can type in any digits."
+const OWN_HEADING: String = "Your own puzzle"
 
 var result: CompletionResult = null
 var time_value: Label = null
@@ -28,6 +41,17 @@ var points_value: Label = null
 var bonus_value: Label = null
 var score_value: Label = null
 var hints_value: Label = null
+## The stars row, null for an own puzzle (GDD 32.4). It fills once, when the
+## screen opens.
+var star_row: StarRow = null
+## "Rank up: {title}", null when the rank did not rise (GDD 29.7).
+var rank_up_sticker: Control = null
+## "Mistakes" "{n} of 3", null unless the puzzle was strict (GDD 25.6).
+var mistakes_value: Label = null
+## The code block with Copy, null for an own puzzle.
+var code_block: CodeBlock = null
+## The note of GDD 27.5 on an own puzzle's receipt, else null.
+var own_note: Label = null
 ## The 1.1 lines, null when the line does not show (GDD 21.4).
 var rank_value: Label = null
 var rank_medal: Control = null
@@ -56,6 +80,7 @@ var _receipt_room: MarginContainer = null
 var _receipt: Control = null
 var _side: bool = false
 var _trophy_room: MarginContainer = null
+var _rank_row: CenterContainer = null
 var _sticker_labels: Array[Label] = []
 var _sticker_full_width: Array[float] = []
 
@@ -100,7 +125,8 @@ func build() -> void:
 
 	var level_box: CenterContainer = CenterContainer.new()
 	level_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	level_box.add_child(UiKit.sticker(ThemeFactory.STICKER, ThemeFactory.STICKER_LABEL, Levels.name_of(result.level), s.sticker_tilt))
+	var level_text: String = Levels.grade_name(result.own_level) if result.own else Levels.name_of(result.level)
+	level_box.add_child(UiKit.sticker(ThemeFactory.STICKER, ThemeFactory.STICKER_LABEL, level_text, s.sticker_tilt))
 	stack.add_child(level_box)
 
 	var results: VBoxContainer = UiKit.vbox(s.space_m)
@@ -121,23 +147,23 @@ func build() -> void:
 	body.name = "ReceiptBody"
 	_receipt_room.add_child(body)
 	_receipt = body
-	_add_trophy_stickers(body, s)
+	if not result.own:
+		_add_stars_and_rank(body, s)
+		_add_trophy_stickers(body, s)
 	var receipt: PanelContainer = UiKit.panel(ThemeFactory.CARD)
 	receipt.name = "Receipt"
 	body.add_child(receipt)
 	var rows: VBoxContainer = UiKit.vbox(s.space_xs)
 	receipt.add_child(rows)
-	time_value = _line(rows, ThemeFactory.CAPTION, "Time", ThemeFactory.VALUE, UiKit.format_time(result.seconds))
-	new_best_time = _new_best(rows, s, "New best time", Stats.NEW_BEST_TIME)
-	points_value = _line(rows, ThemeFactory.CAPTION, "Points after hints", ThemeFactory.VALUE, str(result.points_after_hints))
-	bonus_value = _line(rows, ThemeFactory.CAPTION, "Time bonus", ThemeFactory.VALUE, str(result.time_bonus))
-	var rule: HSeparator = HSeparator.new()
-	rule.theme_type_variation = ThemeFactory.RULE
-	rows.add_child(rule)
-	score_value = _line(rows, ThemeFactory.TITLE, "Score", ThemeFactory.DISPLAY_ACCENT, str(result.final_score))
-	new_best_score = _new_best(rows, s, "New best score", Stats.NEW_BEST_SCORE)
-	hints_value = _line(rows, ThemeFactory.CAPTION, "Hints used", ThemeFactory.VALUE, str(result.hints_used))
-	_add_v11_lines(rows)
+	if result.own:
+		_build_own_receipt(rows)
+	else:
+		_build_receipt(rows, s)
+	if not result.own and result.code != "":
+		code_block = CodeBlock.new()
+		code_block.setup(s, false)
+		code_block.show_code(result.code, app, _copy_sentence)
+		body.add_child(code_block)
 
 	var buttons: HBoxContainer = UiKit.hbox(s.space_m)
 	buttons.name = "Buttons"
@@ -147,12 +173,14 @@ func build() -> void:
 	bottom.name = "Bottom"
 	results.add_child(bottom)
 	bottom.add_child(UiKit.with_shadow_room(buttons, s))
-	play_again_button = UiKit.button(ThemeFactory.BUTTON_PRIMARY, "Play again", Layout.BUTTON_TALL)
-	play_again_button.name = "PlayAgain"
-	play_again_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	play_again_button.pressed.connect(_on_play_again)
-	buttons.add_child(play_again_button)
-	menu_button = UiKit.button(ThemeFactory.BUTTON_SECONDARY, "Menu", Layout.BUTTON_TALL)
+	if not result.own:
+		play_again_button = UiKit.button(ThemeFactory.BUTTON_PRIMARY, "Play again", Layout.BUTTON_TALL)
+		play_again_button.name = "PlayAgain"
+		play_again_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		play_again_button.pressed.connect(_on_play_again)
+		buttons.add_child(play_again_button)
+	# An own puzzle's one button is the full width primary one (12.6).
+	menu_button = UiKit.button(ThemeFactory.BUTTON_SECONDARY if not result.own else ThemeFactory.BUTTON_PRIMARY, "Menu", Layout.BUTTON_TALL)
 	menu_button.name = "Menu"
 	menu_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	menu_button.pressed.connect(_on_menu)
@@ -174,6 +202,96 @@ func build() -> void:
 	confetti.name = "Confetti"
 	add_child(confetti)
 	_throw_confetti()
+
+
+## The receipt of an ordinary puzzle (7.9, 11.6 and 12.6).
+func _build_receipt(rows: VBoxContainer, s: GameSkin) -> void:
+	time_value = _line(rows, ThemeFactory.CAPTION, "Time", ThemeFactory.VALUE, UiKit.format_time(result.seconds))
+	new_best_time = _new_best(rows, s, "New best time", Stats.NEW_BEST_TIME)
+	points_value = _line(rows, ThemeFactory.CAPTION, "Points after hints", ThemeFactory.VALUE, str(result.points_after_hints))
+	bonus_value = _line(rows, ThemeFactory.CAPTION, "Time bonus", ThemeFactory.VALUE, str(result.time_bonus))
+	var rule: HSeparator = HSeparator.new()
+	rule.theme_type_variation = ThemeFactory.RULE
+	rows.add_child(rule)
+	score_value = _line(rows, ThemeFactory.TITLE, "Score", ThemeFactory.DISPLAY_ACCENT, str(result.final_score))
+	new_best_score = _new_best(rows, s, "New best score", Stats.NEW_BEST_SCORE)
+	hints_value = _line(rows, ThemeFactory.CAPTION, "Hints used", ThemeFactory.VALUE, str(result.hints_used))
+	# The Mistakes line, a strict puzzle only (GDD 25.6, 12.6).
+	if result.strict:
+		mistakes_value = _line(rows, ThemeFactory.CAPTION, "Mistakes", ThemeFactory.VALUE, "%d of %d" % [result.mistakes, GameSession.MAX_MISTAKES], null, "Mistakes")
+	_add_v11_lines(rows)
+
+
+## The own puzzle's short receipt (GDD 27.5, DESIGN_SYSTEM.md 12.6): the heading,
+## the time and the hints used, a rule, and the note.
+func _build_own_receipt(rows: VBoxContainer) -> void:
+	rows.add_child(UiKit.label(ThemeFactory.HEADING, OWN_HEADING))
+	time_value = _line(rows, ThemeFactory.CAPTION, "Time", ThemeFactory.VALUE, UiKit.format_time(result.seconds))
+	hints_value = _line(rows, ThemeFactory.CAPTION, "Hints used", ThemeFactory.VALUE, str(result.hints_used))
+	var rule: HSeparator = HSeparator.new()
+	rule.theme_type_variation = ThemeFactory.RULE
+	rows.add_child(rule)
+	own_note = UiKit.label(ThemeFactory.BODY_MUTED, OWN_NOTE, true)
+	own_note.name = "OwnNote"
+	rows.add_child(own_note)
+	# No score, bonus or best labels exist for it: keep the shared fields safe.
+	points_value = null
+	bonus_value = null
+	score_value = null
+	new_best_time = null
+	new_best_score = null
+
+
+## The stars row and, when the rank rose, the Rank up sticker (GDD 32.4, 29.7).
+## Their room is there from the first frame.
+func _add_stars_and_rank(body: VBoxContainer, s: GameSkin) -> void:
+	var stars_box: CenterContainer = CenterContainer.new()
+	stars_box.name = "StarsBox"
+	stars_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	body.add_child(stars_box)
+	star_row = StarRow.new()
+	star_row.name = "Stars"
+	stars_box.add_child(star_row)
+	# Filled once, here: the screen is built once, so a change of window shape or
+	# a trip to the browser never fills it again (GDD 32.4). Outside the tree it
+	# is drawn finished.
+	star_row.set_stars(result.stars, true, is_inside_tree())
+	if result.rank_after > result.rank_before:
+		var text: String = "Rank up: %s" % Career.rank_title(result.rank_after)
+		rank_up_sticker = _rank_sticker(s, text)
+		rank_up_sticker.name = "RankUp"
+		_rank_row = _centered(rank_up_sticker, true)
+		body.add_child(_rank_row)
+
+
+## The Rank up sticker: the new rank's 24 dp emblem and the words, one line, on
+## a celebrate sticker 30 dp tall, leaning like the trophy stickers.
+func _rank_sticker(s: GameSkin, text: String) -> Control:
+	var sticker: Control = UiKit.sticker(ThemeFactory.CELEBRATE_STICKER, ThemeFactory.CELEBRATE_STICKER_LABEL, text, s.sticker_tilt)
+	var face: PanelContainer = sticker.get_node(^"Face") as PanelContainer
+	face.ready.connect(func() -> void:
+		var box: StyleBox = face.get_theme_stylebox(&"panel").duplicate() as StyleBox
+		var margin: float = (PlaySizes.RANK_STICKER_H - PlaySizes.RANK_EMBLEM) * 0.5
+		box.content_margin_top = margin
+		box.content_margin_bottom = margin
+		face.add_theme_stylebox_override(&"panel", box))
+	var label: Label = face.get_child(0) as Label
+	face.remove_child(label)
+	var inside: HBoxContainer = UiKit.hbox(s.space_s)
+	face.add_child(inside)
+	var emblem: BadgeView = BadgeView.new()
+	emblem.rank_index = result.rank_after
+	emblem.custom_minimum_size = Vector2(PlaySizes.RANK_EMBLEM, PlaySizes.RANK_EMBLEM)
+	emblem.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	inside.add_child(emblem)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	inside.add_child(label)
+	return sticker
+
+
+## The sentence Copy puts on the clipboard (GDD 28.2).
+func _copy_sentence() -> String:
+	return ShareText.completion(result.final_score, Levels.name_of(result.level), result.code)
 
 
 ## The confetti is thrown once, as soon as the layout has given it its size (it
@@ -449,24 +567,50 @@ func _animate(solved: Control) -> void:
 	solved.scale = Vector2(1.6, 1.6)
 	var slam: Tween = solved.create_tween()
 	slam.tween_property(solved, ^"scale", Vector2.ONE, Motion.SOLVED_IN).set_trans(Motion.trans(&"SOLVED_IN")).set_ease(Motion.ease_of(&"SOLVED_IN"))
-	var final_score: int = result.final_score
-	var count: Tween = score_value.create_tween()
-	count.tween_method(func(value: float) -> void: score_value.text = str(roundi(value)), 0.0, float(final_score), Motion.SCORE_COUNT).set_trans(Motion.trans(&"SCORE_COUNT")).set_ease(Motion.ease_of(&"SCORE_COUNT"))
-	for best: Control in [new_best_time, new_best_score]:
-		if best.visible:
-			best.modulate.a = 0.0
-			var pop: Tween = best.create_tween()
-			pop.tween_interval(Motion.SCORE_COUNT)
-			pop.tween_property(best, ^"modulate:a", 1.0, Motion.NEW_BEST_IN).set_trans(Motion.trans(&"NEW_BEST_IN")).set_ease(Motion.ease_of(&"NEW_BEST_IN"))
-	# Sticker i slams in at TROPHY_STAGGER x (i + 1) after the screen opens (11.6).
+	if not result.own:
+		var final_score: int = result.final_score
+		var count: Tween = score_value.create_tween()
+		count.tween_method(func(value: float) -> void: score_value.text = str(roundi(value)), 0.0, float(final_score), Motion.SCORE_COUNT).set_trans(Motion.trans(&"SCORE_COUNT")).set_ease(Motion.ease_of(&"SCORE_COUNT"))
+		for best: Control in [new_best_time, new_best_score]:
+			if best.visible:
+				best.modulate.a = 0.0
+				var pop: Tween = best.create_tween()
+				pop.tween_interval(Motion.SCORE_COUNT)
+				pop.tween_property(best, ^"modulate:a", 1.0, Motion.NEW_BEST_IN).set_trans(Motion.trans(&"NEW_BEST_IN")).set_ease(Motion.ease_of(&"NEW_BEST_IN"))
+	# The news arrives one thing at a time, after the last star has filled: the
+	# Rank up sticker and the trophy stickers wait for it, their room kept (12.6).
+	if rank_up_sticker != null:
+		rank_up_sticker.modulate.a = 0.0
+	for item: Control in _news_stickers():
+		item.modulate.a = 0.0
+		item.scale = Vector2(TROPHY_FROM_SCALE, TROPHY_FROM_SCALE)
+	if star_row != null:
+		star_row.finished.connect(_on_stars_finished, CONNECT_ONE_SHOT)
+	else:
+		_on_stars_finished()
+
+
+## The trophy stickers and "And N more", in order.
+func _news_stickers() -> Array[Control]:
 	var stickers: Array[Control] = trophy_stickers.duplicate()
 	if more_sticker != null:
 		stickers.append(more_sticker)
+	return stickers
+
+
+## The last star has filled: the Rank up sticker rises in (Motion.RANK_IN) and
+## sticker i slams in at TROPHY_STAGGER x (i + 1) after it (12.6).
+func _on_stars_finished() -> void:
+	if rank_up_sticker != null:
+		var rest: float = rank_up_sticker.position.y
+		rank_up_sticker.position.y = rest + PlaySizes.RANK_RISE
+		var rise: Tween = rank_up_sticker.create_tween().set_parallel(true)
+		rise.tween_property(rank_up_sticker, ^"modulate:a", 1.0, Motion.RANK_IN).set_trans(Motion.trans(&"RANK_IN")).set_ease(Motion.ease_of(&"RANK_IN"))
+		rise.tween_property(rank_up_sticker, ^"position:y", rest, Motion.RANK_IN).set_trans(Motion.trans(&"RANK_IN")).set_ease(Motion.ease_of(&"RANK_IN"))
+	var stickers: Array[Control] = _news_stickers()
 	for i: int in stickers.size():
 		var item: Control = stickers[i]
 		var delay: float = Motion.TROPHY_STAGGER * float(i + 1)
-		item.modulate.a = 0.0
-		item.scale = Vector2(TROPHY_FROM_SCALE, TROPHY_FROM_SCALE)
 		var slam_in: Tween = item.create_tween().set_parallel(true)
 		slam_in.tween_property(item, ^"modulate:a", 1.0, Motion.TROPHY_IN).set_delay(delay)
 		slam_in.tween_property(item, ^"scale", Vector2.ONE, Motion.TROPHY_IN).set_delay(delay).set_trans(Motion.trans(&"TROPHY_IN")).set_ease(Motion.ease_of(&"TROPHY_IN"))

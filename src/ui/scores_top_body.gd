@@ -25,9 +25,9 @@ var empty_box: VBoxContainer = null
 var empty_label: Label = null
 var total_caption: Label = null
 var total_value: Label = null
-## One entry per shown row, best first: place (int), score (Label), detail
-## (Label), daily (Control or null), medal (ScoresMedal or null), number
-## (Label or null).
+## One entry per shown row, best first: place (int), score (Label), stars
+## (StarRow), detail (Label), daily (Control or null), medal (ScoresMedal or
+## null), number (Label or null).
 var rows: Array[Dictionary] = []
 var _skin: GameSkin = null
 
@@ -202,9 +202,21 @@ func _row(s: GameSkin, place: int, entry: ScoreEntry) -> HBoxContainer:
 	words.add_child(top)
 	var score: Label = UiKit.label(ThemeFactory.VALUE, str(entry.score))
 	score.name = "Score"
-	score.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(score)
 	info["score"] = score
+	# The row's three small stars beside the score (GDD 32.5), then room, so the
+	# score and the daily tag keep their places.
+	var stars: StarRow = StarRow.new()
+	stars.name = "Stars"
+	stars.set_stars(Stars.for_result(entry.level, entry.seconds, entry.hints), false, false)
+	stars.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(stars)
+	info["stars"] = stars
+	var spread: Control = Control.new()
+	spread.name = "Spread"
+	spread.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spread.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_child(spread)
 	if entry.daily:
 		var tag: HBoxContainer = UiKit.hbox(s.space_xs)
 		tag.name = "DailyTag"

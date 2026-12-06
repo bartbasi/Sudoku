@@ -18,6 +18,8 @@ var layout: RecordsLayout = null
 var tab_box: BoxContainer = null
 var tab_buttons: Dictionary[StringName, Button] = {}
 var bodies: Dictionary[StringName, Control] = {}
+## The rank under the title, on every tab (GDD 32.5).
+var rank_strip: RankStrip = null
 var top_body: ScoresTopBody = null
 var stats_body: StatsBody = null
 var trophy_body: TrophyBody = null
@@ -84,6 +86,11 @@ func build() -> void:
 	holder.add_child(trophy_body)
 	bodies[TAB_TROPHIES] = trophy_body
 
+	rank_strip = RankStrip.new()
+	rank_strip.name = "RankStrip"
+	rank_strip.setup(s)
+	layout.add_child(rank_strip)
+
 	detail = TrophyDialog.new()
 	detail.name = "Detail"
 	detail.setup(s)
@@ -91,6 +98,7 @@ func build() -> void:
 
 	select_tab(tab)
 	if app != null:
+		rank_strip.show_career(app.career)
 		app.records_changed.connect(refresh)
 		app.stats_changed.connect(refresh)
 
@@ -110,6 +118,8 @@ func on_shown() -> void:
 func refresh() -> void:
 	if top_body == null:
 		return
+	if app != null:
+		rank_strip.show_career(app.career)
 	top_body.refresh()
 	stats_body.refresh()
 	trophy_body.refresh()

@@ -8,6 +8,13 @@ extends UiScreen
 ## message do not stop it; the pause menu and any other screen do (GDD 8).
 ## Back opens the pause menu, and in the pause menu Back resumes.
 ##
+## Version 1.2 (GDD 25, 26, 27 and 32.8): a strict puzzle shows its three
+## mistake marks in the band beside the level sticker; Show timer off empties
+## the time place and an own puzzle empties the score place (both keep the
+## row's geometry); an own puzzle's hints are free and its Hint falls back to
+## "no simple step"; the third mistake opens the Puzzle over screen
+## Motion.PUZZLE_OVER_WAIT later, so the wrong digit and the third mark show first.
+##
 ## The pause menu's About opens the About screen over this one, and its Buy
 ## me a coffee hands the support page to the browser (GDD 15.7); the puzzle
 ## stays paused for both, and neither does anything while a puzzle is being
@@ -24,6 +31,9 @@ var session: GameSession = null
 var hud: PlayHud = null
 var play_area: PlayArea = null
 var level_sticker: Control = null
+## The three lives of a strict puzzle, beside the level sticker; hidden in a
+## puzzle that is not strict (GDD 25.3).
+var mistake_marks: MistakeMarks = null
 ## The coffee cup (GDD 15.7): an icon button in a 48 dp touch area in the
 ## band, under Pause. coffee_button is its face.
 var coffee_touch: Control = null
@@ -54,6 +64,7 @@ func build() -> void:
 	_apply_show_candidates()
 	if app != null:
 		app.settings_changed.connect(_apply_show_candidates)
+		app.settings_changed.connect(_apply_header_settings)
 
 	hud = PlayHud.new()
 	hud.name = "Hud"
@@ -72,6 +83,12 @@ func build() -> void:
 	# Side by side the sticker is placed from its right end, so place it
 	# again when its size changes (the theme or the level name arrives).
 	level_sticker.minimum_size_changed.connect(_place_band_items)
+
+	# Strict puzzles only (GDD 25.3). Never takes a tap.
+	mistake_marks = MistakeMarks.new()
+	mistake_marks.name = "MistakeMarks"
+	mistake_marks.visible = session != null and session.strict
+	add_child(mistake_marks)
 
 	# Before the info zone and the pause menu, so both draw over it.
 	var cup: UiKit.TouchTarget = UiKit.icon_button(Icons.COFFEE)
@@ -106,6 +123,7 @@ func build() -> void:
 	pause_menu = PauseMenu.new()
 	pause_menu.name = "PauseMenu"
 	pause_menu.setup(s)
+	pause_menu.app = app
 	pause_menu.resume_pressed.connect(resume)
 	pause_menu.settings_pressed.connect(func() -> void: app.goto(AppService.SETTINGS))
 	pause_menu.menu_pressed.connect(func() -> void: app.goto(AppService.MAIN_MENU))
@@ -124,7 +142,11 @@ func build() -> void:
 	session.score_changed.connect(_on_score_changed)
 	session.full_board_conflict.connect(_on_full_board_conflict)
 	session.completed.connect(_on_completed)
+	session.puzzle_over.connect(_on_puzzle_over)
+	session.mistakes_changed.connect(_on_mistakes_changed)
+	mistake_marks.set_count(session.mistakes, false)
 	hud.bind(session)
+	_apply_header_settings()
 	if session.hint != null:
 		hint_panel.show_hint(session.hint)
 	_layout()
@@ -140,6 +162,18 @@ func _apply_show_candidates() -> void:
 	play_area.set_faint_candidates(app.settings.faint_candidates)
 
 
+## Show timer (GDD 26) and the empty score place of an own puzzle (GDD 27.5):
+## the HUD keeps its geometry, so nothing moves. Runs at once on settings_changed,
+## also for the open pause menu.
+func _apply_header_settings() -> void:
+	if hud == null:
+		return
+	hud.set_time_visible(app == null or app.settings.show_timer)
+	hud.set_score_visible(session == null or not session.is_own())
+	if pause_menu != null and app != null:
+		pause_menu.set_show_timer(app.settings.show_timer)
+
+
 func _process(delta: float) -> void:
 	if is_timer_running():
 		session.add_time(delta)
@@ -149,8 +183,8 @@ func _process(delta: float) -> void:
 ## The timer runs while this screen shows, the puzzle is not finished and
 ## the pause menu is closed (GDD 8).
 func is_timer_running() -> bool:
-	return session != null and not session.is_completed and _is_showing() \
-		and not pause_menu.is_open()
+	return session != null and not session.is_completed and not session.is_over() \
+		and _is_showing() and not pause_menu.is_open()
 
 
 ## This screen and every parent are visible: no other screen covers it.
@@ -165,9 +199,9 @@ func _is_showing() -> bool:
 
 
 ## Back: opens the pause menu, or resumes from it. Ignored once the puzzle
-## is finished and the completion screen is on its way.
+## is finished or over and the next screen is on its way.
 func handle_back() -> bool:
-	if session == null or session.is_completed:
+	if session == null or session.is_completed or session.is_over():
 		return true
 	if pause_menu.is_open():
 		resume()
@@ -179,11 +213,12 @@ func handle_back() -> bool:
 ## Opens the pause menu: the board hides on this frame (GDD 8). App calls it
 ## when the app goes to the background or loses focus.
 func show_pause() -> void:
-	if session == null or session.is_completed or pause_menu.is_open():
+	if session == null or session.is_completed or session.is_over() or pause_menu.is_open():
 		return
 	play_area.visible = false
 	level_sticker.visible = false
-	pause_menu.show_for(session)
+	mistake_marks.visible = false
+	pause_menu.show_for(session, app == null or app.settings.show_timer)
 	if app != null:
 		app.save_session()
 
@@ -198,6 +233,7 @@ func resume() -> void:
 		return
 	play_area.visible = true
 	level_sticker.visible = true
+	mistake_marks.visible = session != null and session.strict
 	pause_menu.close()
 
 
@@ -218,7 +254,7 @@ func _on_about() -> void:
 ## menu. Ignored while a puzzle is being made and once the puzzle is
 ## finished.
 func coffee_cup() -> void:
-	if app == null or app.is_generating() or session == null or session.is_completed:
+	if app == null or app.is_generating() or session == null or session.is_completed or session.is_over():
 		return
 	show_pause()
 	app.open_support_page()
@@ -244,7 +280,9 @@ func buy_hint() -> void:
 		return
 	_close_board_message()
 	var before: int = session.score()
-	var hint: Hint = NextStep.find(session.solution, session.board)
+	# An own puzzle never gets the fallback digit (GDD 27.5): with no step to
+	# show, the hint says so and marks no cell.
+	var hint: Hint = NextStep.find(session.solution, session.board, not session.is_own())
 	if session.buy_hint(hint):
 		hud.animate_score(before, session.score())
 	hud.refresh()
@@ -268,6 +306,30 @@ func _on_completed(_seconds: int, _score: int) -> void:
 	if is_inside_tree():
 		var wave: float = Motion.COMPLETE_WAVE + Motion.COMPLETE_STAGGER * 16.0
 		get_tree().create_timer(wave).timeout.connect(finish_completion)
+
+
+## The third mistake (GDD 25.4): the board is locked and App has deleted the
+## save already. The Puzzle over screen opens Motion.PUZZLE_OVER_WAIT later, so
+## the wrong digit and the third filled mark are seen first.
+func _on_puzzle_over() -> void:
+	hint_panel.visible = false
+	_close_board_message()
+	hud.refresh()
+	if app != null and is_inside_tree():
+		get_tree().create_timer(Motion.PUZZLE_OVER_WAIT).timeout.connect(open_puzzle_over)
+
+
+## Opens the Puzzle over screen, unless this screen was left in the meantime.
+func open_puzzle_over() -> void:
+	if app == null or session == null or not session.is_over():
+		return
+	if app.current_screen_node() != self:
+		return
+	app.goto(AppService.PUZZLE_OVER)
+
+
+func _on_mistakes_changed(count: int) -> void:
+	mistake_marks.set_count(count, true)
 
 
 func _on_action_applied(_action: BoardAction, result: ActionResult) -> void:
@@ -348,6 +410,7 @@ func _place_band_items() -> void:
 	level_sticker.position = Vector2(sticker_x, band.end.y - s.space_s - sticker_size.y)
 	# The coffee cup right under Pause, at the top of the band: the right end
 	# stacked, the left end (next to the board) side by side.
+	_place_mistake_marks(side, band, s)
 	var cup_size: Vector2 = coffee_touch.get_combined_minimum_size()
 	coffee_touch.size = cup_size
 	var cup_x: float = header.position.x if side else header.end.x - cup_size.x
@@ -356,3 +419,22 @@ func _place_band_items() -> void:
 	zone.position = info.position
 	zone.size = info.size
 	hint_panel.max_height = zone.size.y
+
+
+## The three marks sit on the level sticker's row, space_s from its tilted
+## edge, their vertical center on the sticker's center: to the right of the
+## sticker stacked, to the left of it side by side, where the band is mirrored
+## and the sticker is at its right end (DESIGN_SYSTEM.md 12.3).
+func _place_mistake_marks(side: bool, _band: Rect2, s: GameSkin) -> void:
+	var marks: Vector2 = MistakeMarks.control_size(false)
+	mistake_marks.size = marks
+	var center: Vector2 = level_sticker.position + level_sticker.size * 0.5
+	var half: float = tilted_width(level_sticker.size, s.sticker_tilt) * 0.5
+	var x: float = center.x - half - s.space_s - marks.x if side else center.x + half + s.space_s
+	mistake_marks.position = Vector2(x, center.y - marks.y * 0.5)
+
+
+## The width a face of size takes when tilted by tilt degrees.
+static func tilted_width(size: Vector2, tilt: float) -> float:
+	var angle: float = deg_to_rad(absf(tilt))
+	return size.x * cos(angle) + size.y * sin(angle)

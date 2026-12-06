@@ -1,6 +1,6 @@
 extends UiScreen
 ## The main menu (DESIGN_SYSTEM.md 7.1, GDD 15.1 and 15.7): the SUDOKU
-## wordmark, the hero, then Continue (only with a puzzle in progress, with
+## wordmark, the hero, the rank row (GDD 32.1), then Continue (only with a puzzle in progress, with
 ## its level and time), then New puzzle | Daily, Lessons | Scores and
 ## Settings | About, three rows of two (GDD 21.1), then the smaller Buy me a
 ## coffee button. Daily and Scores open their screens; About opens
@@ -33,6 +33,8 @@ var about_button: Button = null
 ## The face of Buy me a coffee; coffee_touch is its 48 dp touch area.
 var coffee_button: Button = null
 var coffee_touch: Control = null
+## "Rank: {title}" and "{n} stars" under the hero (GDD 32.1). Not tappable.
+var rank_row: RankRow = null
 ## Wordmark and hero first, the buttons second: one column when stacked, two
 ## halves side by side (DESIGN_SYSTEM.md 4.11).
 var halves: HalvesBox = null
@@ -44,9 +46,22 @@ func build() -> void:
 	column.add_child(halves)
 	var brand_stack: VBoxContainer = brand(s)
 	halves.add_child(brand_stack)
-	# space_l above and below the hero, as on the title screen, so the hero
-	# keeps its 64 dp minimum over the buttons and Buy me a coffee.
-	(brand_stack.get_node(^"Hero") as HeroIcon).gap = s.space_l
+	# 12 dp above the hero and 8 below it, then the rank row (20) and 8 more
+	# (DESIGN_SYSTEM.md 12.5): the row takes 16 dp from the hero, so at the
+	# smallest window the hero is still 64 dp or more and the buttons keep
+	# their size.
+	var hero: HeroIcon = brand_stack.get_node(^"Hero") as HeroIcon
+	hero.gap = s.space_s
+	hero.gap_below = s.space_s
+	rank_row = RankRow.new()
+	rank_row.name = "RankRow"
+	rank_row.setup(s, MenuSizes.EMBLEM_MENU)
+	brand_stack.add_child(rank_row)
+	var row_gap: Control = Control.new()
+	row_gap.name = "RowGap"
+	row_gap.custom_minimum_size.y = MenuSizes.ROW_GAP
+	row_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	brand_stack.add_child(row_gap)
 
 	var second: VBoxContainer = UiKit.vbox(0.0)
 	second.name = "Second"
@@ -141,6 +156,8 @@ static func move_to_half(box: HalvesBox, item: Control, side: bool) -> void:
 ## it does not.
 func refresh() -> void:
 	var has_puzzle: bool = app != null and app.has_puzzle_in_progress()
+	if app != null:
+		rank_row.show_career(app.career)
 	continue_button.visible = has_puzzle
 	new_button.theme_type_variation = ThemeFactory.BUTTON_HALF if has_puzzle else ThemeFactory.BUTTON_HALF_PRIMARY
 	if has_puzzle:

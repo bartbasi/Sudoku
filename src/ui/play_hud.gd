@@ -17,12 +17,15 @@ var hint_button: Button = null
 var hint_touch: Control = null
 var time_value: Label = null
 var score_value: Label = null
+var time_block: PanelContainer = null
 var score_block: PanelContainer = null
 var pause_touch: Control = null
 var pause_button: Button = null
 
 var _session: GameSession = null
 var _mirrored: bool = false
+var _time_visible: bool = true
+var _score_visible: bool = true
 var _guard_left: Control = null
 var _guard_right: Control = null
 var _shown_seconds: int = -1
@@ -52,7 +55,7 @@ func setup(skin: GameSkin) -> void:
 	add_child(guard_left)
 	_guard_left = guard_left
 
-	var time_block: PanelContainer = _block(ThemeFactory.HUD_TIME, ThemeFactory.HUD_CAPTION, "Time", ThemeFactory.HUD_VALUE, Layout.TIME_MIN_W)
+	time_block = _block(ThemeFactory.HUD_TIME, ThemeFactory.HUD_CAPTION, "Time", ThemeFactory.HUD_VALUE, Layout.TIME_MIN_W)
 	time_block.name = "Time"
 	time_value = time_block.get_meta(&"value") as Label
 	add_child(time_block)
@@ -83,15 +86,37 @@ func set_mirrored(on: bool) -> void:
 	if on == _mirrored:
 		return
 	_mirrored = on
-	var order: Array[Control] = [hint_touch, _guard_left, get_node(^"Time") as Control, score_block, _guard_right, pause_touch]
+	var order: Array[Control] = [hint_touch, _guard_left, time_block, score_block, _guard_right, pause_touch]
 	if on:
-		order = [pause_touch, _guard_left, get_node(^"Time") as Control, score_block, _guard_right, hint_touch]
+		order = [pause_touch, _guard_left, time_block, score_block, _guard_right, hint_touch]
 	for index: int in order.size():
 		move_child(order[index], index)
 
 
 func is_mirrored() -> bool:
 	return _mirrored
+
+
+## Show timer (GDD 26): off, the time place is empty. The block keeps its width
+## and its place, so Hint, the score and Pause do not move: it is only not drawn
+## (alpha 0), and it never takes a tap (DESIGN_SYSTEM.md 12.12).
+func set_time_visible(on: bool) -> void:
+	_time_visible = on
+	time_block.modulate.a = 1.0 if on else 0.0
+
+
+## An own puzzle has no score (GDD 27.5): the score place is empty the same way.
+func set_score_visible(on: bool) -> void:
+	_score_visible = on
+	score_block.modulate.a = 1.0 if on else 0.0
+
+
+func is_time_visible() -> bool:
+	return _time_visible
+
+
+func is_score_visible() -> bool:
+	return _score_visible
 
 
 func bind(session: GameSession) -> void:
@@ -110,7 +135,10 @@ func refresh() -> void:
 	if score != _shown_score:
 		_shown_score = score
 		score_value.text = str(score)
-	hint_button.text = ThemeFactory.display_text(ThemeFactory.HINT_BUTTON, "Hint\n%s%d" % [MINUS, _session.hint_cost()])
+	# An own puzzle's hints are free (GDD 27.5): no price under the word.
+	var cost: int = _session.hint_cost()
+	var hint_text: String = "Hint\n%s%d" % [MINUS, cost] if cost > 0 else "Hint"
+	hint_button.text = ThemeFactory.display_text(ThemeFactory.HINT_BUTTON, hint_text)
 	hint_button.disabled = not _session.can_buy_hint()
 
 

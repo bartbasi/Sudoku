@@ -2,7 +2,20 @@
 
 A free, offline Sudoku for Android. Every empty cell shows all nine candidates around its edge, and you cross them out as you rule them out. No ads, no purchases, no network.
 
-## What is in version 1.1
+## What is in version 1.2
+
+- Three more lessons, for Pointing, Claiming and Naked pair, each with a practice puzzle.
+- Your own puzzle: type in a puzzle from a newspaper or book. The game checks it has exactly one solution, grades it, and you solve it with the candidate ring, free hints and conflict checks. It gives no points.
+- Puzzle codes: every puzzle has a short code, and a friend who types it in plays the same puzzle. Nothing is sent, the game still has no network code.
+- Digit first input: tap a number, then tap cells.
+- Redo.
+- Strict mode, off by default: three mistakes end the puzzle.
+- A setting to hide the timer.
+- Stars for every solved puzzle, and a player rank with ten titles from Rookie to Grandmaster.
+- A progress chart of your last 20 times for each level.
+- A streak saver: one missed day does not break a daily streak.
+
+## Added in version 1.1
 
 - A scoreboard on the phone: your ten best scores for each level and the ten best overall, plus your stats, all under Scores.
 - Five daily puzzles, one per level, the same for everyone on that date. They are made on the phone from the date by the game's own generator, so nothing is downloaded. A calendar marks the days you finished and a streak counts days in a row.
@@ -34,6 +47,12 @@ godot --path .                        # run the game
 ```
 godot --headless --path . --script res://tests/run_tests.gd
 godot --headless --path . --script res://tests/run_tests.gd -- core   # only test paths containing "core"
+```
+
+The whole suite takes about fifteen minutes. On a PC short on memory, run it one folder at a time:
+
+```
+timeout 1400 godot --headless --path . --script res://tests/run_tests.gd -- tests/<area>/
 ```
 
 The runner exits with 0 when every test passes and 1 otherwise.

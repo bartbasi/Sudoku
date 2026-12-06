@@ -295,9 +295,11 @@ func test_completion_trophy_stickers_come_before_the_receipt() -> void:
 	app.goto(AppService.COMPLETION, result)
 	var screen: Control = _top(app)
 	var body: Node = screen.find_child("ReceiptBody", true, false)
-	assert_eq(body.get_child(0).name, &"Trophies", "the stickers are the first thing in the scroll")
-	assert_eq(body.get_child(1).name, &"Receipt", "the receipt follows")
-	var holder: VBoxContainer = body.get_child(0).get_child(0) as VBoxContainer
+	# 1.2 (GDD 32.4): the stars row comes first, then the stickers, then the receipt.
+	assert_eq(body.get_child(0).name, &"StarsBox", "the stars row is the first thing in the scroll")
+	assert_eq(body.get_child(1).name, &"Trophies", "the stickers follow the stars")
+	assert_eq(body.get_child(2).name, &"Receipt", "the receipt follows")
+	var holder: VBoxContainer = body.get_child(1).get_child(0) as VBoxContainer
 	assert_eq(holder.get_theme_constant(&"separation"), roundi((screen as UiScreen).skin().space_xs), "4 dp between stickers")
 	assert_eq(UiSizes.TROPHY_BADGE, 24.0)
 	# Sticker i slams in at TROPHY_STAGGER x (i + 1); its room is there from the first frame.

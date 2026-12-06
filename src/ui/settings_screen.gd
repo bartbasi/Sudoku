@@ -1,7 +1,8 @@
 extends UiScreen
-## Settings (GDD 4.5, 4.6, 5.2, 13.2, 14, 15.7 and 21.6, DESIGN_SYSTEM.md 7.11
-## and 11.10): Sound, Show candidates, Light candidates and Auto Cross with
-## their one line each, the skin picker (the five built in skins, two
+## Settings (GDD 4.5, 4.6, 5.2, 13.2, 14, 15.7, 21.6, 25.1, 26 and 32.8,
+## DESIGN_SYSTEM.md 7.11, 11.10 and 12.12): Sound, Show candidates, Light
+## candidates, Auto Cross, Strict mode and Show timer with their one line each
+## (Sound has none), the skin picker (the five built in skins, two
 ## columns), Reset Stats with its confirmation, then About
 ## and, last, the smaller Buy me a coffee button. Opens from the main menu
 ## and from the pause menu; Back returns to where it came from. About opens
@@ -13,12 +14,16 @@ extends UiScreen
 const SHOW_CANDIDATES_LINE: String = "Shows the candidate ring in empty cells. Off, every tap places a digit. Your marks stay."
 const AUTO_CROSS_LINE: String = "Crosses out ring digits the board rules out. Your marks stay."
 const LIGHT_CANDIDATES_LINE: String = "Draws the candidate ring in light grey, so the big digits stand out. Your marks stay."
+const STRICT_MODE_LINE: String = "A wrong digit is a mistake, and the third mistake ends the puzzle. Applies to puzzles you start from now on."
+const SHOW_TIMER_LINE: String = "Shows the running time while you play. Off, it still counts for your score."
 const RESET_TEXT: String = "Reset all stats and scores? This cannot be undone."
 
 var sound_switch: CheckButton = null
 var show_candidates_switch: CheckButton = null
 var faint_candidates_switch: CheckButton = null
 var auto_cross_switch: CheckButton = null
+var strict_mode_switch: CheckButton = null
+var show_timer_switch: CheckButton = null
 var skin_buttons: Dictionary[StringName, Button] = {}
 var reset_button: Button = null
 var about_button: Button = null
@@ -77,6 +82,26 @@ func build() -> void:
 	auto_cross_switch.toggled.connect(func(on: bool) -> void: app.set_auto_cross(on))
 	auto_box.add_child(auto_cross_switch)
 	auto_box.add_child(UiKit.label(ThemeFactory.BODY_MUTED, AUTO_CROSS_LINE, true))
+
+	var strict_card: PanelContainer = _row_card()
+	strict_card.name = "StrictMode"
+	rows.add_child(strict_card)
+	var strict_box: VBoxContainer = UiKit.vbox(0.0)
+	strict_card.add_child(strict_box)
+	strict_mode_switch = _switch("Strict mode")
+	strict_mode_switch.toggled.connect(func(on: bool) -> void: app.set_strict_mode(on))
+	strict_box.add_child(strict_mode_switch)
+	strict_box.add_child(UiKit.label(ThemeFactory.BODY_MUTED, STRICT_MODE_LINE, true))
+
+	var timer_card: PanelContainer = _row_card()
+	timer_card.name = "ShowTimer"
+	rows.add_child(timer_card)
+	var timer_box: VBoxContainer = UiKit.vbox(0.0)
+	timer_card.add_child(timer_box)
+	show_timer_switch = _switch("Show timer")
+	show_timer_switch.toggled.connect(func(on: bool) -> void: app.set_show_timer(on))
+	timer_box.add_child(show_timer_switch)
+	timer_box.add_child(UiKit.label(ThemeFactory.BODY_MUTED, SHOW_TIMER_LINE, true))
 
 	rows.add_child(UiKit.label(ThemeFactory.CAPTION, "Skin"))
 	# Five cards in two columns at every width: Light and Dark, Mint and Grape,
@@ -145,6 +170,8 @@ func refresh() -> void:
 	show_candidates_switch.set_pressed_no_signal(app.settings.show_candidates)
 	faint_candidates_switch.set_pressed_no_signal(app.settings.faint_candidates)
 	auto_cross_switch.set_pressed_no_signal(app.settings.auto_cross)
+	strict_mode_switch.set_pressed_no_signal(app.settings.strict_mode)
+	show_timer_switch.set_pressed_no_signal(app.settings.show_timer)
 	for id: StringName in skin_buttons:
 		skin_buttons[id].set_pressed_no_signal(id == app.settings.skin_id)
 
