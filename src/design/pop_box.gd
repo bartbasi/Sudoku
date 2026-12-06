@@ -33,6 +33,11 @@ const _CORNER_STEPS: int = 6
 @export var stripe_near: float = 10.0
 @export var stripe_far: float = 20.0
 
+## Painted over the whole unsunk rect before the face. Used by a look that a
+## control draws on top of its raised look (the focused code field), so the
+## raised face does not show where the sunk one has moved away. CLEAR means none.
+@export var underlay: Color = CLEAR
+
 @export var bar: Color = CLEAR ## Bar along the left inside edge; CLEAR means none.
 @export var bar_w: float = 0.0
 
@@ -98,6 +103,8 @@ func _get_draw_rect(rect: Rect2) -> Rect2:
 func _draw(to_canvas_item: RID, rect: Rect2) -> void:
 	_build_boxes()
 	var face_at: Rect2 = face_rect(rect)
+	if underlay.a > 0.0:
+		RenderingServer.canvas_item_add_rect(to_canvas_item, rect, underlay)
 	if shadow.a > 0.0 and press < 1.0:
 		_shadow_box.draw(to_canvas_item, Rect2(rect.position + Vector2(shadow_offset, shadow_offset), rect.size))
 	if face.a > 0.0:

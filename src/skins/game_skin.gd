@@ -103,6 +103,11 @@ class_name GameSkin extends Resource
 @export var faint_cross_mark_hand: Color
 @export var faint_cross_mark_auto: Color
 
+@export_group("Version 1.2")
+@export var pad_key_held_bg: Color
+@export var mistake_mark: Color
+@export var mistake_mark_ink: Color
+
 @export_group("Board shape")
 @export var line_cell_w: float
 @export var line_box_w: float

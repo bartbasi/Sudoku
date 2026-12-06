@@ -87,13 +87,21 @@ Sudoku (working name in older docs: bartssudoku; Bart may choose a final name la
 
 - 2026-12-03, version 1.1 approved (Bart: "All changes approved, good job"): every Development Manager choice in docs/CHANGES_1.1.md stands as built, including the five skins, five daily puzzles a day, the Scores screen and the reworded abandon dialog. On his word the branch was merged into main and pushed, and the privacy page on gh-pages was updated to name the scoreboard, daily results and trophies. Bart uploads 1.1 to Google Play himself. The suggestions listed as not built in docs/CHANGES_1.1.md still need his yes.
 
+- 2026-12-05, version 1.2 (Bart: "love your ideas", then the list below, built on the branch v1.2 and not merged or pushed until he reviews it). Full rules: GDD sections 22 on; contract: ARCHITECTURE section 18.
+  - Lessons for the Medium techniques (Pointing, Claiming, Naked pair), each with a practice puzzle. This ends "Lessons 1 to 5 only" from Hard Stop 1.
+  - Enter your own puzzle: the player types in a puzzle from a newspaper or book and solves it with the ring, hints and conflict checks.
+  - Challenge a friend with a code: a short code that rebuilds the same puzzle on another phone, typed in by hand. Still no network code.
+  - Digit first input, redo, a strict mode setting (three mistakes end the puzzle, off by default), a setting to hide the timer, a progress chart on the Stats tab, and a streak saver (one missed day forgiven per week).
+  - Stars and a player rank (Bart chose "Stars plus a player rank"): every solved puzzle earns 1 to 3 stars, and all points and stars ever earned raise a rank with a title, shown on the menu and the Scores screen.
+  - Where Bart gave no detail, the lead game designer's rule is a Development Manager choice, listed for Bart in docs/CHANGES_1.2.md.
+
 ## Ownership
 
 Each path has one owner. Edit only what you own.
 
 | Path | Owner |
 | --- | --- |
-| CLAUDE.md, COPYING, NOTICE, docs/BRIEF.md, docs/ARCHITECTURE.md, docs/CHANGES_1.1.md, .claude/agents/, tests/run_tests.gd, tests/unit_test.gd | Development Manager |
+| CLAUDE.md, COPYING, NOTICE, docs/BRIEF.md, docs/ARCHITECTURE.md, docs/CHANGES_1.1.md, docs/CHANGES_1.2.md, .claude/agents/, tests/run_tests.gd, tests/unit_test.gd | Development Manager |
 | README.md, project.godot, export_presets.cfg, .gitignore, .gitattributes, tools/build/ | platform-dev |
 | docs/GDD.md | lead-game-designer |
 | docs/LESSONS.md, src/lessons/data/ | lesson-designer |

@@ -34,6 +34,63 @@ class FakeAudio extends Node:
 		log.append("win")
 
 
+## A view, a pad, a controller and a fake audio wired to a session, with the
+## actions and results the controller reported.
+class Rig extends RefCounted:
+	var session: GameSession
+	var view: BoardView
+	var pad: NumberPad
+	var controller: BoardController
+	var audio: FakeAudio
+	var applied: Array[BoardAction] = []
+	var results: Array[ActionResult] = []
+	var rejected: Array[BoardAction] = []
+	var held_log: Array[int] = []
+
+	func _init(new_session: GameSession, digit_first: bool = true) -> void:
+		session = new_session
+		view = BoardView.new()
+		view.skin = load(LIGHT_PATH) as GameSkin
+		view.size = Vector2(344, 344)
+		pad = NumberPad.new()
+		pad.skin = view.skin
+		controller = BoardController.new()
+		controller.allow_digit_first = digit_first
+		audio = FakeAudio.new()
+		controller.audio = audio
+		var root: Window = (Engine.get_main_loop() as SceneTree).root
+		for node: Node in [view, pad, controller, audio]:
+			root.add_child(node)
+		controller.action_applied.connect(func(action: BoardAction, result: ActionResult) -> void:
+			applied.append(action)
+			results.append(result))
+		controller.action_rejected.connect(func(action: BoardAction) -> void:
+			rejected.append(action))
+		controller.held_digit_changed.connect(func(digit: int) -> void: held_log.append(digit))
+		controller.setup(session, view, pad)
+
+	## A tap on a cell and on a pad digit, as the screen delivers them.
+	func tap_cell(cell: int) -> void:
+		view.cell_pressed.emit(cell)
+
+	func tap_digit(digit: int) -> void:
+		pad.digit_pressed.emit(digit)
+
+	func effect_kinds() -> Array[int]:
+		var out: Array[int] = []
+		for effect: CellEffect in view.running_effects():
+			out.append(effect.kind)
+		return out
+
+	func last_effect() -> CellEffect:
+		var effects: Array[CellEffect] = view.running_effects()
+		return effects[effects.size() - 1] if not effects.is_empty() else null
+
+	func free_all() -> void:
+		for node: Node in [view, pad, controller, audio]:
+			node.free()
+
+
 static func light() -> GameSkin:
 	return load(LIGHT_PATH) as GameSkin
 

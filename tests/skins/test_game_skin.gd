@@ -12,9 +12,9 @@ const POP_MINT_PATH: String = "res://src/skins/pop_mint.tres"
 const POP_GRAPE_PATH: String = "res://src/skins/pop_grape.tres"
 const POP_OCEAN_PATH: String = "res://src/skins/pop_ocean.tres"
 
-## Version 1.1: 117 tokens, 79 colors and 38 numbers (DESIGN_SYSTEM.md section 1).
-const TOKEN_COUNT: int = 117
-const COLOR_COUNT: int = 79
+## Version 1.2: 120 tokens, 82 colors and 38 numbers (DESIGN_SYSTEM.md section 1).
+const TOKEN_COUNT: int = 120
+const COLOR_COUNT: int = 82
 const NUMBER_COUNT: int = 38
 
 ## The header row of the second table in section 11.1, with the colors of the

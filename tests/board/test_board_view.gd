@@ -250,3 +250,78 @@ func test_show_ring_reaches_the_state_and_redraws() -> void:
 	view.show_ring = true
 	assert_true(view.draw_state().show_ring)
 	assert_true(view._redraw_requests > count, "showing it again redraws")
+
+
+# Version 1.2 (ARCHITECTURE.md 18.5) ----------------------------------------------------------
+
+func test_a_held_digit_lights_every_cell_that_holds_it_and_nothing_else() -> void:
+	_build()
+	session.select(X)
+	view.held_digit = 9
+	var state: BoardDrawState = view.draw_state()
+	assert_eq(state.selected, -1, "no selected cell")
+	assert_true(state.peers.is_empty(), "no row, column or box")
+	assert_eq(state.same_digit, PackedInt32Array([36]), "the given 9 lights, givens included")
+	session.select(0)
+	session.press_digit(9)
+	assert_eq(view.draw_state().same_digit, PackedInt32Array([0, 36]), "ascending, and placed digits too")
+	view.held_digit = 0
+	state = view.draw_state()
+	assert_eq(state.selected, 0, "let go: the selection draws again")
+	assert_false(state.peers.is_empty())
+
+
+func test_the_held_digit_redraws_only_on_a_change() -> void:
+	_build()
+	var count: int = view._redraw_requests
+	view.held_digit = 4
+	assert_true(view._redraw_requests > count)
+	count = view._redraw_requests
+	view.held_digit = 4
+	assert_eq(view._redraw_requests, count, "no change, no redraw")
+	view.held_digit = 0
+	assert_true(view._redraw_requests > count)
+
+
+func test_a_bad_held_digit_counts_as_none() -> void:
+	_build()
+	view.held_digit = 12
+	assert_eq(view.held_digit, 0)
+	view.held_digit = -1
+	assert_eq(view.held_digit, 0)
+	assert_eq(view.draw_state().selected, session.selected)
+
+
+func test_refresh_redraws_now() -> void:
+	_build()
+	var count: int = view._redraw_requests
+	view.refresh()
+	assert_true(view._redraw_requests > count)
+
+
+func test_mistakes_reach_the_state_in_a_strict_puzzle() -> void:
+	var givens: PackedInt32Array = Fx.grid(Fx.SOLUTION_B)
+	for cell: int in [0, 1, 2]:
+		givens[cell] = 0
+	session = GameSession.create("1.0.6", 0, givens, Fx.grid(Fx.SOLUTION_B), false, true)
+	view = BoardView.new()
+	view.skin = Fx.light()
+	view.size = Vector2(344, 344)
+	Fx.root().add_child(view)
+	view.session = session
+	assert_true(view.draw_state().mistakes.is_empty())
+	var wrong: int = 1 if Fx.solution_digit(1) != 1 else 2
+	var count: int = view._redraw_requests
+	session.select(1)
+	session.press_digit(wrong)
+	assert_true(view._redraw_requests > count)
+	assert_eq(view.draw_state().mistakes, PackedInt32Array([1]))
+	session.press_digit(Fx.solution_digit(1))
+	assert_true(view.draw_state().mistakes.is_empty(), "the right digit takes the mark away")
+
+
+func test_an_ordinary_puzzle_has_no_mistakes_in_the_state() -> void:
+	_build()
+	session.select(X)
+	session.press_digit(1)
+	assert_true(view.draw_state().mistakes.is_empty())

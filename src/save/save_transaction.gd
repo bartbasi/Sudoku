@@ -33,7 +33,7 @@ extends RefCounted
 const MARKER_FILE: String = "completion.json"
 const STAGE_PREFIX: String = "pending_"
 ## The only files a transaction may carry; the marker is checked against it.
-const FILES: Array[String] = ["stats.json", "scores.json", "daily.json", "trophies.json"]
+const FILES: Array[String] = ["stats.json", "scores.json", "daily.json", "trophies.json", "career.json", "history.json"]
 
 const DONE: int = 0
 const FAILED: int = 1

@@ -1,6 +1,6 @@
 # Sudoku: Design System
 
-Owner: senior-graphic-designer. Status: Phase 2, 2026-10-11; Phase 3 addition 2026-10-12, the hint cross chip (Bart, Hard Stop 2; sections 1, 2.7 to 2.9); 2026-10-12, the SUDOKU wordmark and the icon placeholder (sections 7.1, 7.2 and 9); 2026-10-12, the final app icon, Ring, made bolder (sections 7.1 and 9); 2026-10-12, number pad labels fit their faces down to 320 by 568 dp (sections 3.2, 3.5, 4.6, 5 and 10); 2026-10-12, Phase 4: the header row, Continue and the hint panel fit their design, the making a puzzle wait, the lesson card's wrong tap tag and height, and which sizes are Layout constants (sections 1, 3.2, 3.6, 4.6, 4.8, 5, 6, 7 and 10); 2026-10-12, Phase 6: window shapes for foldables and split screen, side by side and too small (sections 4.7, 4.8, 4.9, 4.11, 7.6 and 10); 2026-10-14, the title screen, Info and About (Bart, title screen; sections 4.6, 4.9, 4.11, 7.15 to 7.17); 2026-10-17, Buy me a coffee on the title screen and the About card, and the new About card (Bart; sections 4.4, 4.6, 4.11, 7.15 and 7.17); 2026-10-18, the GPL v3 license on About: the copyright line without "All rights reserved.", the license line on the card, and the game's NOTICE and COPYING first in the notices (Bart; section 7.17); 2026-10-22, Buy me a coffee and About on more screens: the small coffee button on the main menu, the pause menu, Settings and the completion screen, the coffee cup in the play screen's band, About on the main menu, the pause menu and Settings, and the main menu's two rows of two (Bart, GDD 15.7; sections 4.1, 4.4, 4.6, 4.7, 4.9, 4.11, 7.1, 7.5 to 7.9, 7.11, 7.15 and 7.17); 2026-12-02, version 1.1, the overnight update: three more skins (Mint, Grape, Ocean), 12 new color tokens, the Scores screen, the trophy badges, the Daily screen, completion receipt lines, trophy stickers and confetti, digit counts on the pad, the group flash, Light candidates and the five skin picker (new section 11; sections 1, 4.1, 4.4, 5, 6, 7.1, 7.5, 7.9, 7.10, 7.11 and 10 updated). This is the contract the artists and developers build Phase 3 from. If something you need is missing or would force a guess, ask the senior-graphic-designer through the Development Manager; do not invent a value locally.
+Owner: senior-graphic-designer. Status: Phase 2, 2026-10-11; Phase 3 addition 2026-10-12, the hint cross chip (Bart, Hard Stop 2; sections 1, 2.7 to 2.9); 2026-10-12, the SUDOKU wordmark and the icon placeholder (sections 7.1, 7.2 and 9); 2026-10-12, the final app icon, Ring, made bolder (sections 7.1 and 9); 2026-10-12, number pad labels fit their faces down to 320 by 568 dp (sections 3.2, 3.5, 4.6, 5 and 10); 2026-10-12, Phase 4: the header row, Continue and the hint panel fit their design, the making a puzzle wait, the lesson card's wrong tap tag and height, and which sizes are Layout constants (sections 1, 3.2, 3.6, 4.6, 4.8, 5, 6, 7 and 10); 2026-10-12, Phase 6: window shapes for foldables and split screen, side by side and too small (sections 4.7, 4.8, 4.9, 4.11, 7.6 and 10); 2026-10-14, the title screen, Info and About (Bart, title screen; sections 4.6, 4.9, 4.11, 7.15 to 7.17); 2026-10-17, Buy me a coffee on the title screen and the About card, and the new About card (Bart; sections 4.4, 4.6, 4.11, 7.15 and 7.17); 2026-10-18, the GPL v3 license on About: the copyright line without "All rights reserved.", the license line on the card, and the game's NOTICE and COPYING first in the notices (Bart; section 7.17); 2026-10-22, Buy me a coffee and About on more screens: the small coffee button on the main menu, the pause menu, Settings and the completion screen, the coffee cup in the play screen's band, About on the main menu, the pause menu and Settings, and the main menu's two rows of two (Bart, GDD 15.7; sections 4.1, 4.4, 4.6, 4.7, 4.9, 4.11, 7.1, 7.5 to 7.9, 7.11, 7.15 and 7.17); 2026-12-02, version 1.1, the overnight update: three more skins (Mint, Grape, Ocean), 12 new color tokens, the Scores screen, the trophy badges, the Daily screen, completion receipt lines, trophy stickers and confetti, digit counts on the pad, the group flash, Light candidates and the five skin picker (new section 11; sections 1, 4.1, 4.4, 5, 6, 7.1, 7.5, 7.9, 7.10, 7.11 and 10 updated); 2026-12-05, version 1.2: the held digit key, Redo and the tool row, strict mode marks and the Mistake cell, stars, rank, the completion, Puzzle over, code, own puzzle, progress chart, streak saver, Settings, pause and lessons screens (new section 12; sections 1 and 11.1 gained three color tokens). This is the contract the artists and developers build Phase 3 from. If something you need is missing or would force a guess, ask the senior-graphic-designer through the Development Manager; do not invent a value locally.
 
 Bart's Hard Stop 1 decisions behind it: direction Pop, with the Phase 2 fixes from [design/ranking.md](design/ranking.md); v1 shipped two skins, Pop light (the default) and Pop dark, and version 1.1 has five (section 11.1); candidate ring layout A, reading rows; Godot's built-in font, no font files; a digit crossed by hand is drawn on top of its X with a thin outline; the game fits and works at 320 by 568 dp and readability is judged at 360 dp wide; an app icon whose background follows Pop's palette; "New best time" and "New best score" on the completion screen. The game is called Sudoku for now, a placeholder name Bart may change. The app icon is Ring (section 9).
 
@@ -133,6 +133,10 @@ Tokens. Colors are `#RRGGBB`, or `#RRGGBBAA` for the one translucent token. Ever
 | `faint_candidate_crossed` | Color | `#9E9E9E` | `#747474` | Light candidates: digit of a candidate crossed by hand or by Auto Cross. |
 | `faint_cross_mark_hand` | Color | `#E0508F` | `#C25A92` | Light candidates: hand X. |
 | `faint_cross_mark_auto` | Color | `#5C7BE0` | `#7C93D6` | Light candidates: Auto Cross slash. |
+| **Version 1.2** | | | | |
+| `pad_key_held_bg` | Color | `#E5DDFF` | `#2E2552` | Face of a digit key that is held in Place mode (12.2), on the lilac of the Same digit state, so the key and the board's matching cells agree. |
+| `mistake_mark` | Color | `#B34E00` | `#FFB04A` | Strict mode (12.3): the corner mark on a cell that holds a counted wrong digit, and the filled mistake mark in the band and on the Puzzle over screen. |
+| `mistake_mark_ink` | Color | `#FFFFFF` | `#111111` | The X on a filled mistake mark, on `mistake_mark`. |
 | **Board shape** | | | | |
 | `line_cell_w` | float | `0.6` | `0.6` | Cell line weight, dp, at least 1 px. |
 | `line_box_w` | float | `2.0` | `2.0` | Box line weight, dp. |
@@ -176,7 +180,7 @@ Tokens. Colors are `#RRGGBB`, or `#RRGGBBAA` for the one translucent token. Ever
 
 Notes:
 
-- 117 tokens: 79 colors and 38 numbers (version 1.1 added 12 colors: four medals, four for the pad, four for the light ring; section 11). A token row is one whose first cell is a name in backticks and whose type is Color or float; the rows in bold are group headings, not tokens.
+- 120 tokens: 82 colors and 38 numbers (version 1.1 added 12 colors: four medals, four for the pad, four for the light ring, section 11; version 1.2 added three: the held key and the mistake mark, section 12). A token row is one whose first cell is a name in backticks and whose type is Color or float; the rows in bold are group headings, not tokens.
 - Shadows are hard: a copy of the shape in `shadow`, moved `shadow_offset` right and down, no blur.
 - The fill priority numbers are explained in section 2.6.
 - Draw a foreground only on the backgrounds the checker pairs it with (`SKIN_RULES` in `tools/design/check_contrast.gd`). Need another pair? Ask, and the checker gets it first.
@@ -1602,6 +1606,10 @@ Identity and colors of Mint, Grape and Ocean. Same rows, same order and same typ
 | `faint_candidate_crossed` | Color | `#9E9E9E` | `#9E9E9E` | `#70839A` |
 | `faint_cross_mark_hand` | Color | `#E0508F` | `#E0508F` | `#C25A92` |
 | `faint_cross_mark_auto` | Color | `#5C7BE0` | `#5C7BE0` | `#7C93D6` |
+| **Version 1.2** | | | | |
+| `pad_key_held_bg` | Color | `#E5DDFF` | `#E5DDFF` | `#2B2A5C` |
+| `mistake_mark` | Color | `#B34E00` | `#B34E00` | `#FFB04A` |
+| `mistake_mark_ink` | Color | `#FFFFFF` | `#FFFFFF` | `#111111` |
 
 **New tokens in 1.1** (12 colors, rows of the section 1 table; `GameSkin` gets them in table order, grid-cell-artist):
 
@@ -2079,3 +2087,429 @@ timeout 300 godot --headless --path . --script res://tools/design/check_contrast
 4. `GameSkin` gains 12 color tokens (11.1), in the order of the section 1 table.
 5. The Trophies grid is four columns at 304 dp (five columns from 380 dp wide): 17.4's "four rows of five" is the order of the ids only.
 6. The 17.10 additions (`faint_candidates`, `faint_ring`, the Settings row) are as designed in 11.9 and 11.10; no change.
+
+## 12. Version 1.2
+
+Added 2026-12-05 for version 1.2 (CLAUDE.md, GDD sections 22 to 32; contract: ARCHITECTURE section 18), inside the approved Pop direction in all five skins: the same hard shadows, outlines, shapes and numbers, and no image, font or audio file. Everything is drawn in code from the skin and the Theme. Rules of 4.4 (touch targets), 4.5 (safe areas), 4.9 (every other screen) and 4.11 (window shapes) apply. Wording belongs to the GDD (32.9); this section says how it looks.
+
+The windows every screen below is checked on: the smallest stacked window, content box 304 by 491 (a 320 by 507 window), the phone 320 by 568 with a notch and a gesture bar (content 304 by 496), the judged 360 by 800 (content 344 by 728), and the smallest side by side window, content 567 by 264. Text widths and line counts were measured with the real type roles by `tools/design/v12_fit.gd` (headless, `ThemeFactory.role_font`); they are dp.
+
+### 12.1 Tokens and what was reused
+
+Three new color tokens, in the rows of section 1 (after `faint_cross_mark_auto`, in a group "Version 1.2") and of the table in 11.1. `tools/design/write_skins.gd` has written them into all five `.tres` files; the files load today because `GameSkin` ignores a property it does not have yet (as in 1.1). `GameSkin` (grid-cell-artist) adds the three properties at the same place, in this order.
+
+| Token | Type | Light | Dark | Mint | Grape | Ocean | Used for |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `pad_key_held_bg` | Color | `#E5DDFF` | `#2E2552` | `#E5DDFF` | `#E5DDFF` | `#2B2A5C` | Face of a held Place key (12.2). Lilac like the Same digit cells, so the key and the cells it lights agree. |
+| `mistake_mark` | Color | `#B34E00` | `#FFB04A` | `#B34E00` | `#B34E00` | `#FFB04A` | The corner mark of a Mistake cell, and the filled mistake mark in the band and on Puzzle over (12.3, 12.7). Burnt orange in the light skins, amber in the dark ones: not a hue the board already uses (conflict is crimson, hints green, placed digits blue, the hand X magenta). |
+| `mistake_mark_ink` | Color | `#FFFFFF` | `#111111` | `#FFFFFF` | `#FFFFFF` | `#111111` | The X on a filled mistake mark. |
+
+Everything else 1.2 draws reuses a token. Why no more tokens:
+
+- **Held key outline:** `outline`. It is only heavier (3 dp, 12.2).
+- **Filled star:** `medal_gold` with a `medal_ink` ring, as the medals are. **Empty star:** `button_disabled_bg` with `button_disabled_outline` and, when large, the disabled hatch in `button_disabled_hatch`: the look the game already uses for "not available, not earned" (4.2, the locked badge of 11.3). The two differ by shape (the hatch, the missing shadow) and in color; `medal_gold` and `button_disabled_bg` are at least 0.15 apart in color in every skin (a checker rule).
+- **Chart line and dots:** `chart_bar` on `surface_alt_bg` (held at 3:1 already). Each level's own color cannot be used: the level sticker is `sticker_bg`, a light green that is 1.7:1 on white, so a line in it would fail. Each chart carries its level in a `STICKER`, as the stat cards do (7.10).
+- **Saved day mark:** the `SHIELD` icon in the number color of the day cell's state (`text`, `sticker_text`, `celebrate_text`, `mode_toggle_active_text`), all pairs held.
+- **Rank emblem:** `medal_bronze`, `medal_silver`, `medal_gold` and `medal_ink`, checked on `page_bg` too since 1.2 (the medal edge rule now covers `page_bg`, `surface_bg` and `surface_alt_bg`).
+- **Code plate:** `surface_alt_bg` with `text`. **Code field:** `surface_bg`, `text`, hint in `text_muted`. **Copied:** `sticker_bg` with `sticker_text`. **Code screen message:** the existing `BOARD_MESSAGE` panel. **Puzzle over:** `page_bg`, `text`, the filled mistake marks.
+
+Count: 120 tokens, 82 colors and 38 numbers. Contrast pairs added to the checker (12.16): all pass in all five skins.
+
+### 12.2 Number pad: the held key, Redo and the tool row
+
+**Today's pad** (`NumberPad`): digits 1 to 9 in a 3 by 3 block at the left, `group_gap` 20, and a right column of three rows aligned with the digit rows: PLACE, CROSS OUT (each the column's full width) and, in the third row, UNDO and ERASE side by side. At 320 by 568 the right column is 116 wide (`ACTION_MIN`), so UNDO and ERASE are 54 by 40 faces with 62 by 48 touch areas. 3.5 holds the arithmetic for every label.
+
+**The problem with five controls.** Redo "the same size and touch area as Undo" would fill the third row with Undo and Redo and leave Erase nowhere. Three tools in the row need 3 faces of 40 and 2 gaps of 8: **136 dp**, with touch areas of 48 by 48. A digit key may not be narrower than **48** dp (the count's 4 dp clearance from the digit, 11.7: the digit's ink starts at (key - 15) / 2, the count ends at 12.4 dp, so a 47.8 dp key keeps the 4 dp). The column is `col` wide, the faces `col - 4`, the two gaps 16 and `group_gap` 20 leave `rest = col - 40`; keys are (`rest` - R) / 3 for a right column R.
+
+| Column `col` | rest | R = 136 gives keys | So | Right column R, tool faces | Tool touch area |
+| --- | --- | --- | --- | --- | --- |
+| 304 (320 dp wide, the smallest) | 264 | 42.7 (too narrow) | **narrow rule** | **120**, keys 48; faces (120 - 16) / 3 = **34.7** by 40 | 42.7 by 48 |
+| 320 | 280 | 48.0 | **wide rule** | **136**, keys 48; faces **40** | 48 by 48 |
+| 328 (Fold cover, 344 dp wide) | 288 | 50.7 | wide rule | 136, keys 50.7 | 48 by 48 |
+| 344 (360 dp wide, judged) | 304 | 56.0 | wide rule | 136, keys 56 by 64 | 48 by 48 |
+| 395 (411 dp wide) | 355 | 73 | wide rule | 136 to 140, keys about 72 | 48 by 48 |
+| 503 (tablet pad) | | | wide rule | 160, keys 102 | 48 by 48 or more |
+
+**The rule (the Layout constants change together):** `ACTION_MIN` becomes **136**, with a new `ACTION_FLOOR` **116** and `KEY_W_MIN` **48**. The right column is `clamp(ACTION_RATIO x k, ACTION_MIN, ACTION_MAX)` as before; if that would leave a digit key under `KEY_W_MIN`, the column is `max(ACTION_FLOOR, rest - 3 x KEY_W_MIN)` instead. So every column from 320 dp up (a window from 336 dp wide: every phone, the Fold cover, a split screen half of an inner screen) gets full 48 by 48 touch areas for all five controls, and only the **narrow rule at 304 to 319** (the 320 dp phone and a narrow split screen) gets 34.7 dp faces.
+
+**Decision for the narrow rule (a named exception to 4.4, Development Manager to confirm).** At 304 to 319 dp the three tool faces are 34.7 by 40 and their touch areas 42.7 by 48, the same exception as the day cells of 11.5 (41.7 by 48) and for the same reasons: neighbors are the same kind of control, and a wrong tap is harmless: Undo and Redo undo each other exactly, and Erase is one Undo. Why not 48: five 48 dp touch areas in 304 dp would need a digit key under 47 dp (the count and the digit would touch) or a column under 111 dp (CROSS OUT would not fit). The ways out, if Bart refuses any exception: icon only mode buttons (loses the words Place and Cross out, which Bart approved), or a fourth key row (costs 48 dp of board at 320 by 568, 245 to 197). Neither is recommended.
+
+**The tool row.** Three faces of equal width, 8 dp apart, in the order **Undo, Redo, Erase**, under CROSS OUT and level with the bottom digit row. Icon only, 24 dp (the three have no room for a caption: UNDO needs 47). Each is a `PAD_ACTION` (the variation exists: outline, shadow, hatch when disabled, `button_bg`). Redo is the `Icons.REDO` icon, the mirror of `UNDO` left to right (as `NEXT` mirrors `BACK`), which reads clearly: an arrow curling the other way. Redo is disabled (hatched, 4.2) when nothing can be redone. The rest of the pad is unchanged.
+
+```
+Wide rule, 360 by 800: keys 56 by 64, right column 136        Narrow rule, 320 by 568: keys 48 by 40, right column 120
+ [ 1 ][ 2 ][ 3 ]  20  [ PLACE         ]                      [ 1 ][ 2 ][ 3 ]  20  [ PLACE       ]
+ [ 4 ][ 5 ][ 6 ]      [ CROSS OUT     ]                      [ 4 ][ 5 ][ 6 ]      [ CROSS OUT   ]
+ [ 7 ][ 8 ][ 9 ]      [ undo][redo][er]  40 wide, touch 48   [ 7 ][ 8 ][ 9 ]      [un][re][er]  34.7 wide, touch 42.7
+```
+
+**Show candidates off.** The two mode buttons hide and the right column holds the tools in two tall faces, as 7.5 says today, now with three controls: **UNDO and REDO side by side on top, ERASE full width below**, each face 1.5 keys plus half a gap tall. The top faces are (R - 8) / 2 wide: 64 at R 136, 56 at R 120; both fit the icon over the caption (UNDO needs 47) and give touch areas of at least 64 by 72. ERASE keeps the icon left of its caption on one line. Nothing else moves.
+
+**Side by side windows.** The pad is the same `NumberPad` in the side column (304 to 360 wide): the narrow rule from 304 to 319 and the wide rule above, as the table says. The inner top half (side column 306) gets the narrow rule, the inner bottom half (304) too; a 360 wide column the wide rule.
+
+**Lessons.** The pad shows Redo disabled (hatched) in every lesson, because there is never anything to redo (GDD 24.5). A tap on it still reports a wrong tap to the lesson (GDD 15.4); the pad emits `redo_pressed` even while disabled in a lesson, and the lesson player answers.
+
+**What changes in the numbers of 4.10 and 4.11.** Only widths: at 360 by 800 the digit keys are 56 by 64 (were 62.7) and the right column 136 (was 116); at 320 by 568 the keys are 48 by 40 (were 49.3) and the column 120 (was 116); the Fold inner full window's centered pad grows from 344 to 364 wide; boards, bands, info zones, gaps and every height are unchanged, so every breakpoint of 4.11 holds.
+
+**The held key** (GDD 23.5). A held key must differ from a normal key, from a done key (count 0, 11.7: a quiet face and a check) and from a disabled key (4.2: no shadow, hatch), and not by color alone. A held key shows four cues together:
+
+1. **Drawn in:** the face is sunk `shadow_offset` (4) right and down into its shadow, and stays there (the position cue of the active mode buttons). A disabled key stays in place with a hatch; a done key stays in place with a check.
+2. **A heavier outline:** **3 dp** instead of `outline_w` (2), inside the face edge, in `outline`. The count and the check stay where they are (6 dp and 5 dp in), 3 dp clear of the heavy outline.
+3. **An underline under the digit:** a bar **14 dp wide and 2.5 dp thick**, centered, its top edge 2.7 dp below the digit's ink (at a 40 dp key: from 32.0 to 34.5 dp, 2.5 dp above the inner edge of the outline). Drawn in the digit's own color (`pad_key_place_text`, `pad_key_cross_text` or `pad_done_text`), so no new pair. This cue is a shape and survives every skin and every key look.
+4. **The Place face turns lilac** (`pad_key_held_bg`, 0.17 to 0.19 away from `pad_key_place_bg` in color) so it matches the lit cells; a Cross Out key keeps its ink face (the heavy outline is the same ink there, so on those keys the cues are 1, 3 and the stripe that is already there).
+
+The four looks, as `PAD_KEY_PLACE_HELD`, `PAD_KEY_CROSS_HELD`, `PAD_KEY_PLACE_DONE_HELD` and `PAD_KEY_CROSS_DONE_HELD` (12.15):
+
+```
+Place, normal   Place, held     Cross Out, held   Done, normal   Done, held        Disabled
+┌─────────┐     ╔═════════╗     ┌▓▓▓▓▓▓▓▓▓┐▓▓     ┌─────────┐    ╔═════════╗       ╱╱╱╱╱╱╱╱╱ (hatch, flat)
+│ 6       │▓    ║ 6  lilac║     │ 6      ▓▓│       │ (v)     │▓   ║ (v)     ║
+│    4    │▓    ║    4    ║     │    4     │       │    4    │▓   ║    4    ║
+│         │▓    ║    ▔▔   ║     │    ▔▔    │       │         │▓   ║    ▔▔   ║
+└─────────┘▓    ╚═════════╝     └──────────┘       └─────────┘▓   ╚═════════╝
+raised, shadow  sunk, heavy,    sunk, bar, stripe  quiet face,    sunk, quiet face,
+                bar, lilac                         check, raised  check, heavy, bar
+```
+
+- **Held and done** keeps the done face (`pad_done_bg`), the 8 dp check at the top left and the digit in `pad_done_text`; it adds cues 1, 2 and 3. So the player reads "count 0" from the check and "held" from the sunk face and the bar.
+- **Cross Out and Place:** a mode switch keeps the hold and re-skins the key (Place held to Cross held). The stripe stays at the top right in the Cross Out looks; the underline bar is below the digit and does not meet it.
+- **Colors, pairs held:** `pad_key_place_text` and `pad_count_place` on `pad_key_held_bg` (14.5:1 and 8.6:1 in Light), `outline` on `pad_key_held_bg` 3:1, `pad_key_cross_text` on `pad_key_cross_bg`, `pad_done_text` on `pad_done_bg`.
+- **At the smallest key** (48 by 40 at 320): the digit's ink is 15 by 18.5, the bar 14 wide: the bar is as wide as the digit, 17.4 dp from each side edge. The count (6.4 wide from 6 dp) stays 4 dp from the digit as in 11.7 and 3 dp from the heavy outline.
+- **Press and release.** Tapping a digit key that holds it sinks the key with the usual `PRESS_DOWN` and does not spring back. Letting go (the same key tapped again, another digit, Undo or Redo, GDD 23.6) springs it back with `PRESS_UP` and takes the bar away at once. No new constant.
+- The board's side: every cell that holds the digit shows the Same digit fill (`cell_same_digit_bg`), nothing else is lit (GDD 23.5). The held key and the lit cells share the lilac.
+
+### 12.3 Strict mode: the mistake marks and the Mistake cell
+
+**The three marks in the band** (GDD 25.3), a `MistakeMarks` control drawn in code. Each mark is **16 dp** across, the three **4 dp** apart: **56 dp** wide, 16 tall. Only in a strict puzzle; an ordinary puzzle shows nothing and the band is as in 7.5.
+
+```
+empty        filled        three marks: 1 mistake
+ ◯ (ring)     ● with ✕      [ ● ][ ◯ ][ ◯ ]
+```
+
+- **Empty:** a ring, 2 dp `outline`, nothing inside. **Filled:** a solid disc in `mistake_mark` with a 2.2 dp X in `mistake_mark_ink` (arms 3.5 dp from the center, square ends). They differ in shape (a ring against a disc with an X) and in color, never by color alone. Marks fill left to right, one per mistake.
+- **Where (stacked):** on the level sticker's row, `space_s` (8) to the right of the sticker's tilted right edge, the marks' vertical center on the sticker's face center. **Mirrored side by side:** to the left of the sticker (the band is mirrored, 4.11). Never tappable.
+- **Measured budget of the band at 304 wide.** The cup's touch area is the last 48 dp (at 256 to 304). Sticker widths in the button role, measured: "Daily Beginner" 130 dp, "Own Beginner" 123, "Own Beyond" 108, "Daily Expert" 107, "Beginner" about 70. The longest sticker is the daily one: 130 + the 14 dp calendar icon + 4 + the padding (2 + 8) x 2 = 168, 173 with the tilt. So from the left end: `space_s` 8 + sticker 173 + gap 8 + marks 56 = **245 of the 256 dp before the cup, 11 dp to spare**. Side by side, mirrored: cup 48 + 8 + marks 56 + 8 + sticker 173 + 8 = 301 of 304 (3 spare; the side column is at least 304). The sticker and the cup keep their sizes; nothing shrinks. An own puzzle's sticker ("Own Beginner" with its pencil, 161 dp, 12.9) and every ordinary sticker are shorter, so the marks never move more than the sticker's width.
+- **Colors:** `mistake_mark` on `page_bg` 4.4:1 in Light (3:1 held in all five), the ring `outline` on `page_bg` 3:1, `mistake_mark_ink` on `mistake_mark` 5.2:1.
+- **Motion:** `MISTAKE_FILL` 240 ms: the ring is replaced by a disc that scales 0.4 to 1.15 to 1 (BACK, OUT) with the X, from the moment of the placement (12.14).
+
+**The Mistake cell state** (GDD 25.3, a second look beside the conflict look). A cell that holds a counted wrong digit shows a **corner mark: a solid right triangle in the top right corner**, its right angle at the corner, inset **2 dp** from both edges, legs `clamp(0.26 x side, 7, 14)` dp (7.1 at the 27.2 dp cell of 320 by 568, 9.7 at the 37.4 dp judged cell, 11.2 at 43.2), in `mistake_mark`. It is an overlay, not a fill: it never changes the cell's fill, so it has no priority number in 2.6 and a cell can show it with any fill and with the conflict look.
+
+- **Shape, not color, tells it from conflict.** Conflict is a fill, a darker digit and a **bar under the digit** at 0.84 of the cell (2.5). Mistake is a **triangle at the top right corner**. The two never touch: the bar is at the bottom, the triangle at the top. A cell with both shows the bar and the triangle.
+- **It reads on every fill.** `mistake_mark` against the seven cell fills (plain, selected, peer, same digit, conflict, hint target, hint reason), the checker's `DIGIT_FILLS`: 3.5 to 5.2:1 in Light and Mint and Grape (the lowest, 3.51, on the conflict fill), 5.5 to 9.2 in Dark and Ocean. Told apart from `conflict_mark`, `digit_conflict`, `hint_target_mark` and `digit_placed` by at least 0.33 in color distance (a checker rule), so it never fuses with the marks near it.
+- **Where it can sit and not collide.** The selection frame (3 dp centered on the edge) and the hint brackets (3 dp, arm 0.25 of the side, centered on the edge) cover only the first 1.5 dp inside the cell edge: the triangle starts at 2 dp. The digit's ink ends 8.5 dp from the right edge and starts about 7 dp from the top at the 27.2 dp cell, and the triangle's hypotenuse leaves that corner clear (at the digit's top right ink corner the triangle is 5 dp away). A given cell never has it.
+- **Draw order:** after the digit and the conflict bar, before the selection frame and hint marks (which stay outermost). `BoardDrawState.mistakes` lists the cells (like `conflicts`).
+- **Which skins:** all five, same shape, token colors only.
+- **Show candidates off and the hint:** unchanged: a counted wrong digit shows the triangle with or without the ring, and a wrong digit hint's target cell shows its green brackets and the triangle together.
+- **Motion:** `MISTAKE_CELL_IN` 160 ms: the triangle scales from its corner point, 0 to 1 (BACK, OUT), starting with the placement.
+
+### 12.4 Stars
+
+One glyph, drawn by `StarRow.draw_star(canvas, rect, filled, skin, large)` in src/design (ui-motion-artist), the same five point star as the `first_solve` badge (11.4: outer radius 0.50, inner 0.22, center (0.50, 0.53), tip up, mitered).
+
+| | Large (completion) | Small (Top 10 and Daily rows, charts) | Menu and strip |
+| --- | --- | --- | --- |
+| Box | 40 dp | 12 dp | 16 dp |
+| Filled | `medal_gold` face, **2.5 dp** `medal_ink` ring, hard shadow 3 dp in `shadow` | `medal_gold`, 1.5 dp `medal_ink` ring, no shadow | as small |
+| Empty | `button_disabled_bg` face, 2.5 dp `button_disabled_outline` ring, **the disabled hatch** (`hatch_w`, `hatch_gap`, `button_disabled_hatch`, 45 degrees, clipped to the star), **no shadow** | `button_disabled_bg` face, 1 dp `button_disabled_outline` ring, no hatch (too small), no shadow | as small |
+
+- **Filled against empty, without color.** Large: a hard shadow and a solid face against a flat hatched one, the same difference as an available button and a disabled one (4.2) or an earned and a locked badge (11.3). Small: the heavier dark ring and the gold face against a thin grey ring and a pale face. The pairs (all held in all five skins): `button_disabled_outline` on `page_bg` and `surface_bg` at 3:1, the hatch on `button_disabled_bg` at 1.15:1, `medal_gold` 0.15 or more away from `button_disabled_bg` in color. The star's edge: the medal rule (11.4), `medal_ink` or the gold itself 3:1 on `page_bg`, `surface_bg` and `surface_alt_bg`.
+- **The small group** (Top 10 rows, Daily day card rows, and the stats): three 12 dp stars **2 dp apart: 40 dp wide, 12 tall**, filled from the left for the result.
+- **The "{n} stars" text** on the main menu and the strip: a 16 dp filled star, 4 dp, then the count text in `BODY_SMALL` (measured: "1234 stars" 65 dp, "12000 stars" 72, "1 star" 36).
+- **The completion stars row** (`StarRow`, 12.6): three 40 dp stars **12 dp apart: 144 dp wide, 43 tall with the shadow**, centered, the row 48 tall so the pop of a fill (scale 1.15) never touches its neighbors or the next line. A 1 star result shows one filled and two empty from the first frame; a 2 star result two filled and one empty. Only the filled ones animate: each fills in its turn, from left to right, with `STAR_FILL` 260 ms (BACK, OUT, scale 0.6 to 1, the hatch and flat look replaced by the gold face, the ring and the shadow growing from 0 to 3 dp), the first at `STAR_FIRST` 240 ms after the screen opens (after SOLVED! has slammed in), then every `STAR_STAGGER` 220 ms. The last of three finishes at 240 + 2 x 220 + 260 = 940 ms. The empty stars never move. After the fill the row stays; it does not replay after Buy me a coffee or a window shape change (GDD 32.4): the screen keeps a flag, and a rebuilt row is drawn finished.
+- **Own puzzles** show no stars row (GDD 32.4).
+
+### 12.5 Rank: the emblem, the menu row and the strip
+
+**Decision: a small emblem, drawn in code, from one function.** Text only would work, but an emblem gives the ten ranks a visible climb and a place to celebrate on the Rank up line, for the price of one function and no new token. `Badges.draw_rank(canvas, rank_index, rect, skin)` (ui-motion-artist, next to `draw_medal`) draws all ten, `rank_index` 0 (Rookie) to 9 (Grandmaster), in a square `rect`, from the shield silhouette of 11.4:
+
+- **Silhouette:** the `SHIELD` polygon of 11.4, filled with the metal of the rank's tier: ranks 0 to 2 (Rookie, Apprentice, Puzzler) `medal_bronze`, 3 to 5 (Solver, Adept, Specialist) `medal_silver`, 6 to 9 (Veteran, Master, Champion, Grandmaster) `medal_gold`. Outline in `medal_ink` for the light skins and `outline` for the dark ones, as the medals do: **1.5 dp** at 24 dp or less, 2 dp at 56. No shadow below 32 dp, 3 dp from 56.
+- **Chevrons** in `medal_ink`, polylines (0.28, y + 0.12), (0.50, y), (0.72, y + 0.12) in shares of the silhouette box, stroke 0.09 of the box (at least 1.5 dp, square ends, mitered): the count is **(index mod 3) + 1** for ranks 0 to 8: one, two, three, one, two, three, one, two, three. Tip rows for a count c, from the top, at pitch 0.17: centered on 0.44, so c = 1 at y 0.38, c = 2 at 0.30 and 0.47, c = 3 at 0.21, 0.38 and 0.55.
+- **Grandmaster (index 9):** gold, three chevrons at pitch 0.13 (tips at 0.46, 0.59, 0.72, the lowest wing at 0.84 inside the shield) and a `STAR` glyph (the five point shape, `medal_ink`, 0.30 of the box) at (0.50, 0.24).
+- **What it must not do:** carry meaning in color alone. The title is always written beside the emblem (menu row, strip, Rank up line), so the emblem decorates and grows; the chevron count and the star are its shape cues within a tier.
+- **Sizes:** 20 dp on the main menu row, 24 dp on the strip and on the Rank up sticker, 56 and 96 dp are possible later with the 11.4 outline and shadow rules. At 20 dp the chevron stroke is 1.7 dp and three chevrons sit 3.2 dp apart: readable. `medal_ink` on each metal is held at 4.5:1 (all five skins).
+
+**The main menu row** (GDD 32.1): one line under the hero and above the buttons, centered, an `HFlowContainer` with two parts 12 dp apart: the rank part (the 20 dp emblem, 6 dp, "Rank:" in `BODY_MUTED`, 4 dp, the title in `RANK_TITLE`: the button role, `text`) and the stars part (the 16 dp filled star, 4 dp, "{n} stars" in `BODY_SMALL`). Measured: "Rank:" 36, "Grandmaster" 117, "1234 stars" 65: **20 + 6 + 36 + 4 + 117 = 183 and 16 + 4 + 65 = 85, together 183 + 12 + 85 = 280 dp**, against 304. The flow container wraps the stars part under the rank part (a 44 dp tall row) only when the half of a side by side window is narrower (271.5 dp at the smallest). Not tappable. Colors: `text` and `text_muted` on `page_bg`.
+
+**Where the menu row takes its height from** (the 11.2 and 7.1 budget). At the smallest stacked window (content 304 by 491) 1.1 stacked wordmark 66, gap 16, hero, gap 16, then the Continue stack and the coffee button, 312 together (264 and a 48 dp touch area), so the hero got 81. Now: **wordmark 66, gap 12, hero, gap 8, rank row 20, gap 8, stack and coffee 312**:
+
+| Content height | Hero before (7.1) | Hero now | Without Continue (1 row and 1 gap fewer, 68) |
+| --- | --- | --- | --- |
+| 491 (smallest stacked) | 81 | **65** (66 + 12 + 65 + 8 + 20 + 8 + 312 = 491) | 133 |
+| 496 (320 by 568 with notch and gesture bar) | 86 | **70** | 138 |
+| 728 (360 by 800) | 200 | **200** (302 available, capped) | 200 |
+
+So the row takes 16 dp from the hero (the two 16 dp gaps become 12 and 8, and the row's 20 is added) and the buttons keep their size: at the very smallest the hero is 65, one dp over its 64 minimum. Side by side (567 by 264): the left half holds wordmark 66, gap 12, hero, gap 8, row 20 (44 when wrapped), gap 8, coffee 48: hero **102** (82 when wrapped, still above 64); the right half's stack of 264 is unchanged.
+
+**The strip on the Scores screen** (GDD 32.5): flat, no card, no outline, on `page_bg`, under the title row and above the tab row, on every tab. Two lines, 2 dp apart: line 1 is the menu row with a **24 dp emblem** (centered, left aligned to the column, the stars part at the right end); line 2 is "Rank points 21930. 18070 more for Specialist." in `BODY_SMALL`, `text_muted` (measured 284 dp: one line at 304; the longest, for a 150001 gap to Grandmaster, wraps to two lines at 272). **Height 24 + 2 + 17 = 43** (60 with a two line line 2). Stacked, the Scores screen's fixed part above the body grows from 112 to **163** (title row 48, 8, strip 43, 8, tab row 48, 8): at 304 by 491 the Top 10 list view is 253 - 51 = **202** (three rows and a part, was four), the Trophies grid view 272, the Stats scroll 328. At 360 by 800 the Top 10 card is 728 - 163 - 56 = 509, a list view of 443: seven rows of 56 show whole and part of the eighth (was 494, eight whole rows). **Side by side, where the tabs become a rail** (11.3, content 567 by 264): the strip sits **inside the title row, at its right**, right aligned, two lines of 43 in the row's 48: from the title's right end to the content's right edge there are 567 - 48 - 8 - 81 - 16 = 414 dp, enough for line 2 (284). So the rail and the body keep their heights (rail 160, body 208): the strip costs no height there, and it is still on every tab. Wide stacked windows (a 600 column) use the stacked strip.
+
+**The "Rank up: {title}" line** (GDD 29.7): a `CELEBRATE_STICKER` panel, one line, 30 dp tall like a trophy sticker: the 24 dp emblem of the new rank at the left, 8 dp, "Rank up: Grandmaster" in `CELEBRATE_STICKER_LABEL` (button role, `celebrate_text`; measured 196 dp for the longest, so the sticker is 24 + 8 + 196 + 20 = 248 dp, inside the 272 dp column). Tilted `sticker_tilt` counterclockwise like the trophy stickers. Motion: `RANK_IN` 240 ms (alpha 0 to 1 and 8 dp up, SINE, OUT), starting when the last star has filled. Its space is reserved from the first frame. Pair held: `celebrate_text` on `celebrate_bg`.
+
+### 12.6 Completion screen
+
+**The order** (GDD 32.4), all in the scrolling area under the starburst, SOLVED! and the level sticker, which are as in 7.9: 1 the stars row, 2 the Rank up sticker (only when the rank rose), 3 the trophy stickers and "And N more", 4 the receipt (with the Mistakes line, then New best labels), 5 the Top 10 place, 6 the daily lines (both inside the receipt card, as in 11.6), 7 the code block. Fixed at the bottom and never scrolling: PLAY AGAIN and MENU (56 dp faces, 12 apart) and the small Buy me a coffee, as before.
+
+```
+│  [ ★ ][ ★ ][ ☆ ]                       │ stars row, 48 (40 stars, 12 apart, 144 wide)
+│     ╔═[shield] Rank up: Solver ═╗      │ CELEBRATE_STICKER 30, tilted; only when it rose
+│  ╔═[bolt] New trophy: Speedy ═╗         │ trophy stickers, as 11.6 (up to 4)
+│ ┌────────────────────────────────────┐ │ receipt CARD
+│ │ TIME                         22:30 │ │ rows 32 apart
+│ │ POINTS AFTER HINTS             420 │ │
+│ │ TIME BONUS                     175 │ │
+│ │ ────────────────────────────────── │ │
+│ │ SCORE                          595 │ │
+│ │ HINTS USED                       2 │ │
+│ │ MISTAKES                    1 of 3 │ │ strict puzzles only; HINTS USED's row style
+│ │ ────────────────────────────────── │ │
+│ │ TOP 10 PLACE              (3) 3 in Hard │ as 11.6
+│ │ DAILY PUZZLE / DAILY STREAK        │ │ as 11.6
+│ └────────────────────────────────────┘ │
+│ PUZZLE CODE                            │ CAPTION
+│ ┌────────────────────────────────────┐ │ code block (12.8)
+│ │        K7Q2  -  9FXM               │ │
+│ └────────────────────────────────────┘ │
+│ A friend can play this same puzzle:    │ BODY_SMALL, `text_muted`
+│ New puzzle, Enter a code.              │
+│ [ COPY                               ] │ BUTTON_SECONDARY, 48
+│ [ PLAY AGAIN        ] [ MENU         ] │ pinned
+│          [ BUY ME A COFFEE ]           │ pinned
+```
+
+- **Mistakes line:** one more receipt row after HINTS USED, the caption "MISTAKES" and the value "1 of 3" in `VALUE`, 32 dp apart like the others; in a strict puzzle only. (The receipt is 354 dp in 11.6 with every other line; with this row it is **386**.) The three marks of 12.3 are not repeated here.
+- **Stars row first, the Rank up sticker next, the trophy stickers before the receipt:** the headline, the rare news, the trophies. The fills, `STAR_FIRST` 240 ms, then `STAR_STAGGER` 220 ms apart, 940 ms for three; the Rank up sticker `RANK_IN` and the trophy stickers (`TROPHY_IN`, each `TROPHY_STAGGER` 120 ms after the one before) begin when the last star has filled, not when the screen opens (it was the screen's opening in 11.6): so the news arrives one thing at a time. All their room is reserved from the first frame, so nothing jumps.
+- **Own puzzle (the short screen).** No stars row, no Rank up, no trophies, no Top 10, no daily lines, no code, no PLAY AGAIN. The starburst, the SOLVED! sticker (see the open question in the hand-back: GDD 32.4 names the title "Your own puzzle") and the level sticker ("Hard", "Beyond Expert"; it is a `STICKER` as for any level, widest "Beyond Expert" 126 + 20 = 146 dp) stay, with the confetti and the fanfare. The receipt card holds a heading "YOUR OWN PUZZLE" in `HEADING`, TIME and HINTS USED rows, a `RULE`, and the note of GDD 27.5 in `BODY_SMALL` `text_muted` (3 lines at 272 dp, 51 dp). It is about 180 dp tall. MENU is the one button: a full width `BUTTON_PRIMARY` (56 dp), with the small Buy me a coffee under it. At 320 by 568 everything fits the 284 dp scroll area with no scrolling.
+
+**The height budget, with real numbers.** The scroll area (the column between the level sticker and the pinned buttons) is **516 dp at 360 by 800**, **284 at 320 by 568** and 279 at the smallest stacked window, the figures of 11.6 (the starburst shrinks first, then only the receipt scrolls). The parts: stars row 48 + 8 below = **56**; Rank up sticker 30 + 13 of tilt swing = 43, + 8 = **52**; four trophy stickers 132 + 13 swing + 8 = **153** (one sticker 38, two 72); receipt **354**, with the Mistakes row **386**; 8; code block caption 14, 4, plate 48, 8, the line 34 (two lines), 8 and the Copy button 48 + 4 shadow = **168**.
+
+| Case | Sum | At 360 by 800 (516) | At 320 by 568 (284) |
+| --- | --- | --- | --- |
+| Most it can hold: stars, Rank up, 4 trophies, strict receipt, code | 56 + 52 + 153 + 386 + 8 + 168 = **823** | scrolls by 307; the stars, Rank up, the four stickers and the first 255 dp of the receipt show | scrolls by 539; the stars, Rank up and the four stickers show (261 dp), the receipt starts under them |
+| Usual: 3 stars, no Rank up, no trophy, plain receipt, code | 56 + 354 + 8 + 168 = **586** | scrolls by 70: the code plate shows, the Copy button is one short scroll away | scrolls by 302; the stars and 228 dp of receipt (time, points, bonus, score, hints, the New best labels) show |
+| With one trophy and Rank up | 56 + 52 + 38 + 354 + 8 + 168 = 676 | scrolls by 160 | scrolls by 392 |
+
+**Does GDD 32.4's claim hold? Yes, and with room.** "At 320 by 568 dp, the stars row and, when shown, the Rank up line" need 56 + 52 = **108 of 284 dp** (176 spare, the four trophy stickers fit too: 261). "At 360 by 800 dp, the stars row, the Rank up line and the first stickers": 108 + 153 = **261 of 516**, so all four stickers and the first 255 dp of the receipt show. The first stars row also shows at the smallest stacked window (279). Everything under them scrolls, the code block last; the scroll bar shows, and a row cut by the fold is normal.
+
+### 12.7 The Puzzle over screen
+
+Covers the board as the completion screen does (a full screen overlay in `page_bg`, over the play screen, `SCREEN_IN`). **Calm, not a punishment:** no starburst, no confetti, no sticker, no tilt, no sound beyond the click of the placement, no red. A quiet, centered group in the safe area, top to bottom:
+
+```
+        ( ● ✕ )( ● ✕ )( ● ✕ )          three filled mistake marks, 28 dp, 8 apart
+                                       24
+            PUZZLE OVER                TITLE (24 dp), centered, 8 below
+   You made three mistakes.            BODY, centered, two lines at 272
+   This puzzle is over.                (the GDD line is 45 characters: 2 lines)
+                                       24
+ [ TRY AGAIN                         ]  BUTTON_PRIMARY, 56
+ [ NEW PUZZLE                        ]  BUTTON_SECONDARY, 56, 12 apart
+```
+
+- **The marks** are the filled ones of 12.3 at 28 dp (disc, X, `mistake_mark`), a gentle reminder of the three lives, still. They are the only color on the screen. No Buy me a coffee (GDD 32.3).
+- **Height:** marks 28, gap 24, title 26 (24 x 1.1), 8, the line 36 (two lines of 18), 24, buttons 56 + 12 + 56 + 4 = 128: **about 270**, inside 491. Side by side (content 264 tall): two halves as the completion and the pause menu: the marks, the title and the line at the left (about 120, centered), the two buttons (128) at the right, centered.
+- **Try again is the main button** (it is what the player wants), New puzzle the second. Back opens the main menu (GDD 32.3), as everywhere else Back leaves a finished state.
+- **Motion:** the screen arrives with `SCREEN_IN` 200 ms, starting 240 ms after the third mistake, so the wrong digit and the third filled mark (`MISTAKE_FILL`) are seen first. The board locks at once; only the screen waits. If a test needs the screen on the same frame, drop the wait: nothing else depends on it.
+
+### 12.8 Codes: the code block, the code screen and the level select rows
+
+**Code type.** A new role `code` (`ThemeFactory.ROLE_CODE`, 26 dp, Heavy 0.9, capitals, tracking 2, width 0.9, line height 1.0) for the big code, and the `value` role (20 dp) for the compact one. Measured with the value role scaled: four wide letters (WWWW) are 108 dp at 26 dp, a typical group about 75, so the longest two groups with the gap and padding need 260 of the 272 dp column. If a code is ever wider, `CodeLabel` steps the size down 2 dp at a time to 18 and never wraps. Group letters are shown as "K7Q2" and "9FXM" with the hyphen **drawn as a bar** (a 10 by 4 dp rounded bar in `text_muted`, 7 dp each side), so the two groups of four read out as two chunks.
+
+**The code block** (`CodeBlock` in src/ui, built from `CODE_PLATE`, the code label, the copy button), used on the completion screen and in the pause menu:
+
+```
+ PUZZLE CODE                       CAPTION, `text_muted`
+┌──────────────────────────────┐   CODE_PLATE: surface_alt_bg, 2 dp outline, radius_control, no shadow,
+│        K7Q2  ▬  9FXM         │   padding 8 / 12, 48 tall, code role centered
+└──────────────────────────────┘
+ A friend can play this same
+ puzzle: New puzzle, Enter a code.     BODY_SMALL, `text_muted`, completion only (2 lines at 272)
+[ COPY ]  /  [ ✓ COPIED ]          BUTTON_SECONDARY / BUTTON_COPIED, 48 face, full width
+```
+
+- **The plate has no shadow and is not a button,** so it never looks tappable; the Copy button is the only control. `text` on `surface_alt_bg` is held.
+- **Copy and Copied** are one button of one size: the label COPY (41 dp) or the check icon (20 dp), 4 dp, COPIED (58 dp). When tapped, the button flips: `COPY_FLIP` 180 ms, 90 ms to collapse (scale y 1 to 0, SINE, IN) and 90 ms to open again (0 to 1, OUT), and the face is swapped at the middle from `button_bg` to `sticker_bg` with `sticker_text` (`BUTTON_COPIED`). **Copied is told apart by the check, the word, the new face and the flip, not by color alone.** It holds for `COPIED_HOLD` 2000 ms and flips back the same way. A tap while it reads Copied copies again and restarts the two seconds, with no flip. Pair held: `sticker_text` on `sticker_bg`.
+- **In the pause menu** (compact, 12.12) the plate and the button share one row: the plate takes the width the button leaves: the button is 110 dp (the check, 4, COPIED, padding 28), the plate 304 - 8 - 110 = 186 dp, and the code is in the 20 dp `value` role (worst case 182 dp). No line of text.
+- **Completion:** the block as drawn, last in the scroll (168 dp).
+
+**The code screen** (GDD 28.3, 32.2). Title row `UiKit.title_row("Enter a code")` (the title measures 150 dp), then a single column at the top (never centered vertically, so the keyboard never covers it):
+
+```
+│ [<]  ENTER A CODE                     │ title row 48
+│                                       │ 12
+│ ┌───────────────────────────────────┐ │ CODE_FIELD: LineEdit, 64 dp face, 4 dp shadow
+│ │           K7Q2-9FXM               │ │ code role (26 dp), centered, capitals, hyphen after the 4th character
+│ └───────────────────────────────────┘ │
+│ ▌ A code has eight letters and digits.│ message: 4 dp bar in `conflict_mark` + BODY_SMALL, 2 lines reserved (34)
+│ [ START                             ] │ BUTTON_PRIMARY, 56
+```
+
+- **The field** (`CODE_FIELD`, a LineEdit variation): face `surface_bg`, 2 dp `outline`, `radius_control`, the hard shadow, text `text` in the code role, centered; the hint "Eight letters and digits" in `BODY` (152 dp) in `text_muted` shows when it is empty; the caret `text_accent`; a selection `sticker_bg` with `sticker_text`; **focus** sinks the field into its shadow and draws the 3 dp `selection_frame_place` frame (blue in the light skins, light blue in the dark ones) as the Place selection does, so focus shows by position and a frame, not only color. Typing shows capitals and inserts the hyphen after the fourth character as typed; the field takes eight characters, ignores spaces and hyphens in a paste, and shows no keyboard text on its own. Every pair held: `text` and `text_muted` on `surface_bg`.
+- **In every skin** the field is a white (Light, Mint, Grape) or dark navy (Dark, Ocean) card with a heavy outline and a hard shadow, like every Pop control; only the tokens change.
+- **The message** goes under the field, `conflict_mark` bar and `text` in `BODY_SMALL`, always two lines tall (34 dp) so Start never moves. Messages at 304: "A code has eight letters and digits." one line; "That code does not match a puzzle. Check it and try again." two. It goes at the next edit. Pairs held: `conflict_mark` and `text` on `page_bg`.
+- **Height:** 48 + 12 + 68 + 8 + 34 + 12 + 60 = **242 dp** from the top. With the phone's keyboard up (the keyboard takes about 270 dp at 320 by 568, leaving about 266 dp of window under the status bar): the field, the message and Start (down to 242) all stay above it. The screen is a scroll container whose viewport follows the keyboard (`DisplayServer.virtual_keyboard_get_height`), and scrolls to keep the field and Start visible; the content is top aligned. Side by side with a keyboard (a landscape window) the phone shows its own full screen editor; nothing to design.
+- **The message and Start while a puzzle is being made:** Start does nothing (GDD 28.3); the making a puzzle card of 7.14 shows as for any puzzle, with the level sticker left out until the code is read.
+
+**The two rows on level select** (GDD 32.2): "Your own puzzle" and "Enter a code", under the five levels, **less prominent**: a 16 dp gap after the last level row, then two `BUTTON_SECONDARY` faces of **48 dp** (the levels are `LIST_BUTTON`s of 64 with pips and a caption), 8 apart, full width, the label left aligned in the button role (149 and 112 dp) and a 20 dp `NEXT` icon at the right end. No pips, no caption, no color. They open a screen, so the arrow says so.
+
+**Height at 320 by 568** (content 304 by 496; the list scrolls under a fixed title row, 4.9): 5 x 64 + 4 x 12 = 368, 16, 52, 8, 52 = **496 dp** of list against 440 of view: **it scrolls by 56 dp** (61 at the smallest window, view 435). The five levels, the 16 dp gap and "Your own puzzle" (432 dp) show whole and the first 8 dp of "Enter a code" peeks in as the cue that there is more; the scroll bar shows. At 360 by 800 (view 672) everything shows and nothing scrolls. The levels never shrink: a player picking a level must see all five.
+
+### 12.9 The own puzzle entry screen
+
+```
+Stacked, 320 by 568:                          Side by side, 567 by 264:
+│ [<]  YOUR OWN PUZZLE                  │     ┌────────────────┐ [<] YOUR OWN PUZZLE
+│ Tap a cell, then a digit. Erase       │     │                │ Tap a cell, then a digit...
+│ clears a cell.                        │     │     board      │ ▌ message (2 lines)
+│ ┌───────────────────────────────────┐ │     │     257        │ [1][2][3]  [ ERASE ]
+│ │         board 230, no ring        │ │     │                │ [4][5][6]  [ START ]
+│ └───────────────────────────────────┘ │     │                │ [7][8][9]
+│ ▌ message (two lines reserved)        │     └────────────────┘ note (scrolls)
+│ [1][2][3]  [ ERASE ]                  │
+│ [4][5][6]  [ START ]                  │
+│ [7][8][9]                             │
+│ Your own puzzles are for fun...       │ the note, 3 lines, under the fold at 320
+```
+
+- **Title:** `UiKit.title_row("Your own puzzle")` (the title measures 203 dp, 259 with the back button and its gap: it fits one line in 304). **The help line** under it in `BODY_SMALL` `text` (258 dp, one line at 304).
+- **The board** is the play board with no ring and no counts: `BoardDrawState.show_ring = false`, every cell empty or a typed digit. **A typed digit looks like a given**: `digit_given` heavy, plain cell fill. The selection is the Place frame (solid blue). A clash shows the conflict look as it is typed (fill, `digit_conflict`, the bar), in every cell involved. There are no mistakes here, no hints, no Same digit highlight beyond the board's usual (GDD 27.2).
+- **The pad** is `NumberPad` with only the digits and the right column holding **ERASE above START**, each a tall face of 1.5 keys plus half a gap (the layout of the pad with Show candidates off, 12.2, reused, so it needs almost no new code): ERASE a `PAD_ACTION` (icon left of the caption), START a `BUTTON_PRIMARY` 120 to 136 wide and 64 tall at the smallest. No mode buttons, no Undo, Redo or counts. All the keys are 48 dp or more in both directions.
+- **The message** (GDD 27.3) sits under the board, in the 12.8 style (`conflict_mark` bar, `text`, `BODY_SMALL`), two lines reserved (34), so the pad never moves. The longest messages are two lines at 304 ("Two equal digits share a row, column or box. Fix the marked cells."). It goes at the next tap or edit. Side by side the board takes the full height, so the message sits at the top of the right column under the help line instead.
+- **The note** ("Your own puzzles are for fun. They give no points, stars or scores, because you can type in any digits.") in `BODY_SMALL`, `text_muted`, under the pad: 3 lines at 272 dp (51 dp) at 13 dp.
+- **Height at 320 by 568** (content 304 by 496, 491 at the smallest): title row 48, 4, the help line 17, 4, the board, 8, the message 34, 8, the pad (keys 40) 136 = 259 + board: the board is **230 dp (225 at 491)**, cells 25.5, above the lesson floor (`LESSON_BOARD_FLOOR` 220). The note is under the pad: **the screen scrolls by 59 dp** to reach it; the board, the message, the pad and Start show without scrolling. At 360 by 800 (content 728): 259 + 59 = 318 plus the 344 dp width-bound board is 662, so nothing scrolls, and the 66 dp left grow the keys. Side by side (content 567 by 264): the board is 257 (H - 7) at the left; the right column holds, top to bottom, the back button and title (48), the help line (17), the message (34), the pad (136), 4 dp gaps: 251 of 264, the note below it scrolls by about 46.
+- **"Checking your puzzle":** the card of 7.14 with no level sticker: the 64 dp hero rocking (`MAKING_LOOP`) and "Checking your puzzle" in `BODY`, over the `SCRIM`, in the `DIALOG`. Taps do nothing while it shows.
+- **The level sticker of an own puzzle on the play screen:** a `STICKER` with a 14 dp pencil (`MODE_PLACE` icon) in `sticker_text`, 4 dp, then "Own Hard" or "Own Beyond" in `STICKER_LABEL`. The widest, "Own Beginner", is 123 + 18 + 20 = **161 dp** (166 tilted), narrower than "Daily Beginner" (173), so the band budget of 12.3 holds. Green like every level sticker, so it is not mistaken for a daily puzzle's pink. The pause menu says "Your own puzzle: Hard" in the sticker's place (12.12).
+
+### 12.10 The progress chart
+
+`ProgressChart` (src/design, ui-motion-artist): `set_times(times: PackedInt32Array)`, the last 20 final times in seconds, oldest first (GDD 30.2). On the Stats tab, under the stats of 7.10: the heading "Progress" in `HEADING` (83 dp), 12 below it, then five **chart cards**, Beginner to Expert, 12 dp apart. Each is a `CARD` (padding `space_m`):
+
+```
+┌────────────────────────────────────────┐
+│ (EXPERT)                               │ the level's STICKER (as the stat cards), tilted, 34 with the tilt
+│ ┌────────────────────────────────────┐ │
+│ │      ●─────●                    ★  │ │ plot, 56 tall: surface_alt_bg, 1 dp line_cell, radius_control
+│ │ ●───●        ╲   ●───●────●─●╱     │ │ dots 6 dp, line 2 dp, both chart_bar
+│ │                ●                    │ │
+│ └────────────────────────────────────┘ │
+│ Last 20 solved. Fastest 14:55. Newest  │ BODY_SMALL, `text`, up to 2 lines
+│ 1:02:05.                               │
+└────────────────────────────────────────┘
+```
+
+- **Size.** The card is the column wide (304 at the smallest, 600 at most), the plot 272 dp wide at 304 (card inner width), **56 dp tall**. Height of a card with a chart: 14 (outline and padding) + 34 (sticker) + 6 + 56 + 6 + 34 (two caption lines) + 14 = **164** (+4 shadow). Without a chart: 14 + 34 + 6 + 17 + 14 = **85**. Five charts: 5 x 168 + 4 x 12 + the heading 28 + 12 = **about 930 dp** (all with charts), which scrolls with the rest of the Stats tab.
+- **Plot geometry.** Inside the plot a margin of 8 dp on every side, so a dot or the star never touches the plot's edge. With n results the dots are spread evenly from the left margin to the right margin (13.5 dp apart at n = 20 in a 256 dp span, 6 dp dots, 7.5 dp clear). A dot's height is the share of GDD 30.3: **0 at the bottom (the slowest), 1 at the top (the fastest)**, over the 40 dp between the margins. A line goes up when the player is getting faster.
+- **Marks.** The line is 2 dp `chart_bar`, joins and ends round. Each dot is a 6 dp disc in `chart_bar` with a 1.5 dp ring in `surface_alt_bg`, so dots stay apart on the line. The **newest** dot (the right end) is **8 dp** with a 2 dp `outline` ring, so "newest" shows by size and a ring. **The fastest result is marked by shape: a 14 dp star** (12.4: `medal_gold` face, 1.5 dp `medal_ink` ring, no shadow) drawn over its dot. If the fastest time is tied, the star marks the **newest** of them (a recent best is the one to be proud of). When the newest dot is also the fastest the star replaces the big dot.
+- **The cases of GDD 30.3, each drawn:**
+  - **Many dots (2 to 20):** as above; caption "Last {n} solved. Fastest {time}. Newest {time}."
+  - **All times equal:** the line is flat at the middle (height 0.5); the dots sit on it; the star marks the newest.
+  - **One dot:** a single **8 dp** disc with the `outline` ring at the middle of the plot (x 50 percent, y 50 percent), no line, no star; caption "One solved puzzle: {time}."
+  - **None:** no plot; the card is the sticker and the line "No solved puzzles yet." (the 85 dp card).
+- **Colors, all pairs held in all five skins:** `chart_bar` on `surface_alt_bg` 3:1 (the plot), `text` on `surface_bg` (caption), `medal_ink` ring and gold on `surface_alt_bg` (the star's edge rule), `outline` on `surface_alt_bg` 3:1.
+- **At 320 by 568.** Cards are 304 dp wide, no overlap, nothing is cut: the tab scrolls. Charts show their level in the sticker, not in color. Wider columns stretch the plot; the 6 dp dots, the 56 dp plot height and the 14 dp star do not change.
+
+### 12.11 The streak saver and the daily screen
+
+- **The saved day mark** (GDD 31.4): a new 12 dp `Icons.SHIELD` (12.13), drawn in the cell's number color, at the **bottom left** of the day cell, 4 dp from the left and bottom edges. The done check or the all five star stays at the bottom right (11.5, 12 dp, 4 dp from the edges). Both are 12 dp; in a 41.7 dp cell the two sit 9.7 dp apart. **Told apart by shape:** a shield (a pointed shield with a small diamond core) against a check against a five point star; none is a color. A day that was saved and then solved late shows **both** marks, the shield at the left and the check (or the star) at the right, and its face is the done face. A saved day that was not solved late shows the plain past face (`surface_bg`, `text`) with the shield only. The marks follow the number color of the face, `text`, `sticker_text`, `celebrate_text` or `mode_toggle_active_text` when selected, all held at 4.5:1. Today's ring and underline are not affected, and a future day never has a mark. In the state table of 11.5 the new row is: **Saved** | face of its state | its state's number color | the 12 dp shield at the bottom left; with Done, both marks.
+- **The saver line in the streak card** (GDD 31.4): under "Streak" and "Best streak", 8 dp below them, one line in `BODY_SMALL` with a 14 dp `SHIELD` icon at its left (6 dp gap): `text_muted` for "Streak saver: ready" (121 dp) and "Streak saver: back after 5 more days" (228 dp), and `text` for "Yesterday was saved. Solve a puzzle today to keep your streak." (2 lines at 272, with the icon 2 lines at the 252 dp left). So the three texts differ by words, and the shield is the same small mark in all three. The card grows from 76 to **101** (one line) or **118** (two lines).
+- **Stars on the solved rows of the day card** (GDD 32.7): the small group of 12.4 (40 dp wide), at the right end of the name line, 12 dp left of the level pips: BEGINNER 83 + the gap + 40 + 12 + the pips 66 = about 201 of 272. The row's caption line ("Solved: 1000 points, 1:02:05", 172 dp, 190 with its check icon) is unchanged, so no row gets longer. Unsolved and in progress rows show no stars. The row's height stays 64.
+- **At 320 and 360:** the calendar is the one column of 11.5 with the same cell sizes; the saved mark needs the cell's 41.7 dp.
+
+### 12.12 Settings, the play header, the pause menu and the lessons list
+
+**Settings** (GDD 32.8). Two more `CARD` switch rows, in this order: Sound, Show candidates, Light candidates, Auto Cross, **Strict mode, Show timer**, Skin, Reset stats, About, Buy me a coffee. Each is the switch row of 11.10: the name in `HEADING` ("Strict mode" 107 dp, "Show timer" 103), the `SWITCH` with ON or OFF at the right, the line under it in `BODY_MUTED`, 12 dp between rows. The Strict mode line is 3 lines at 272 dp (55 dp) and the Show timer line 2 lines (36 dp), so the rows are about **123** and **104 dp**. The list was about 1,116 dp; it is now about **1,343 dp** and scrolls under the fixed title row (4.9) with the scroll bar, at every window. Where the rows sit (from the top of the list): Sound 0, Show candidates 76, Light candidates 180, Auto Cross 284, **Strict mode 388 to 511, Show timer 523 to 627**, the skin cards from 639. At 360 by 800 (view 672) both new rows show whole without scrolling; at 320 by 568 (view 440) the list shows down to the start of Strict mode and scrolls for the rest. Strict mode off by default, Show timer on. Pairs held. Side by side: unchanged, one column.
+
+**The play screen's header** (GDD 26, 32.8). With **Show timer off** the time block is not drawn: it keeps its width and place (`PlayHud` hides it without removing it from the row: its alpha is 0 and it takes no input), so Hint, the score and Pause do not move. For **an own puzzle** the score place is empty the same way. The empty place is nothing, not a placeholder: at 320 dp the row is Hint 64, the empty time place 80, the score 61 and Pause 48, the same 301 dp. Both empty (an own puzzle with the timer off) leaves Hint and Pause with a gap between them; that is accepted, because the alternative moves Hint, and a Hint that moves is a Hint that is tapped by mistake (Phase 2 finding).
+
+**The pause menu** (GDD 32.8), top to bottom in the safe area: PAUSED, the level sticker with the time beside it, the Mistakes line (strict only), the code block (ordinary, daily, code and Practice puzzles; none for an own puzzle), then the four buttons and the small Buy me a coffee. The sticker and the time share a row (they were two rows): the sticker, 12 dp, the time in `VALUE`; with Show timer off the sticker is alone. An own puzzle shows "Your own puzzle: Hard" in the sticker's place: a `STICKER` whose label may wrap to two lines at 272 ("Your own puzzle: Beyond Expert" does); that row is 17 dp taller, and the group has no code block (66 dp less), so it still fits. The Mistakes line: "Mistakes: 1 of 3" in `BODY` (105 dp) with the three marks of 12.3 at 16 dp beside it, 22 dp tall.
+
+```
+ PAUSED                      DISPLAY 44 (TITLE 24 when short)
+ (MEDIUM)   6:20             STICKER and VALUE on one row, 34
+ Mistakes: 1 of 3  ●◯◯       strict only, 22
+ PUZZLE CODE                 CAPTION 14, 4
+ [ K7Q2-9FXM ] [ COPY    ]   plate 186 and Copy 110, 48, 8 apart
+ [ RESUME ... SETTINGS ... MENU ... ABOUT ]   56 faces, 12 apart
+          [ BUY ME A COFFEE ]
+```
+
+Height budget at 320 by 568 (content 304 by 496; the smallest window 491): the fixed block at the bottom is the four buttons (4 x 56 + 3 x 12 + 4 = 264), 8 and the coffee button 48 = **320**. The group above holds the most in a strict ordinary puzzle: PAUSED 44, 8, sticker row 34, 8, Mistakes 22, 8, code block 14 + 4 + 48 = 66, and `space_xl` 24 above the buttons: **214**, so 214 + 320 = **534** against 496 (491): 38 to 43 dp too much. What gives, in this order, each only while the group still does not fit: 1. PAUSED steps from `DISPLAY` 44 to `TITLE` 24 (26 tall): saves 18 (516); 2. the gap above the buttons goes from 24 to 12: saves 12 (504); 3. **the four buttons take 48 dp faces** (`UiSizes.BUTTON_DIALOG`, the faces dialogs use) instead of 56: saves 32 (472). At 496: 472 fits with 24 spare, and at 491 with 19. Nothing scrolls and nothing is cut. Without the strict row (30 dp less) step 1 is enough; for an own puzzle (no code block, 66 less) nothing is needed. At 360 by 640 (content 584) the 534 fits and no step is taken, and at 360 by 800 nothing shrinks. **Side by side** (content 567 by 264): the left half holds the title (`TITLE`), the sticker row, the Mistakes line, the code block and the coffee button: 26 + 8 + 34 + 8 + 22 + 8 + 66 + 8 + 48 = 228 of 264; the right half keeps the four buttons at 56 (264, exactly). Pairs held; no color is new.
+
+**The lessons list** (GDD 22.2, 32.8). Eight rows, 1 to 8, in the row style of 7.12 (72 dp, the number on a 36 dp `STICKER`, the title, the subtitle, the check on a finished row). Rows 6 to 8 add, **once finished, a second line: a Practice button under the row**, 8 dp below it: a `BUTTON_SECONDARY` with a 40 dp face and a 48 dp touch area, **122 dp wide** (the 20 dp `PLAY` icon, 8, "PRACTICE" 74, padding 20), aligned with the title (44 dp in from the row's left edge, inside the column), left aligned. So a finished row 6 to 8 is 72 + 8 + 44 = **124 dp** (with the shadow) and the list is 5 x 72 + 3 x 124 + 7 x 12 = **816 dp** when all eight are done (660 with none), which scrolls at the smallest windows, and at 360 by 800 (view 672) once all three are done (4.9; the five row list was 464 and fit). Why under the row and not inside it: the row is one button, a button inside a button hides taps and the title would have 92 dp left beside a check and a 90 dp Practice button; below the row the button is a separate 48 dp touch area that never overlaps the row's. An unfinished row, and rows 1 to 5, have no button; Practice does nothing while a puzzle is being made.
+
+**The last lesson screen of lessons 6 to 8** (GDD 22.2): the praise card as 7.13 holds today, but the one full width NEXT is **two buttons side by side in one row** (`BUTTON_HALF` and `BUTTON_HALF_PRIMARY`, 56 dp faces, 12 apart, 146 dp each at 304): **PRACTICE** at the left (secondary, with the `PLAY` icon: 20 + 8 + 74 + 20 = 122 of 142) and **NEXT** at the right (primary: the way on stays the main button). Lessons 1 to 5 keep the one full width NEXT. The card keeps its height.
+
+### 12.13 New icons
+
+Added to `Icons.ALL` (ui-motion-artist), on the 24 unit grid, one color, stroke 3.36 units, square ends, mitered corners (11.11):
+
+| Name | Constant | Drawing |
+| --- | --- | --- |
+| `redo` | `REDO` | The `UNDO` icon mirrored left to right, exactly as `NEXT` mirrors `BACK`. |
+| `shield` | `SHIELD` | Outline stroked, closed: (4, 3), (20, 3), (20, 12), (17, 17), (12, 21.5), (7, 17), (4, 12). Core filled: the diamond (12, 8.5), (15, 12), (12, 15.5), (9, 12). At 12 dp the core may be 2 units larger. Used for the saved day and the saver line. |
+
+Drawn outside `Icons` (they carry fills, outlines or hatches, not one color): the star glyph (`StarRow.draw_star`, 12.4), the rank emblem (`Badges.draw_rank`, 12.5), the mistake marks (`MistakeMarks`, 12.3), the progress chart (`ProgressChart`, 12.10) and the code bar. The set is 21 icons.
+
+### 12.14 Motion
+
+Added to the table of section 6 (`Motion` constants, ms). Nothing waits for any of them, and none comes with a sound (GDD: no new sound).
+
+| Constant | Time | Transition, ease | What moves |
+| --- | --- | --- | --- |
+| `STAR_FILL` | 260 | BACK, OUT | One star of the completion row: scale 0.6 to 1 (overshoot to about 1.15), the hatched flat look replaced by the gold face, the ring and the shadow growing from 0 to 3 dp |
+| `STAR_FIRST` | 240 | | The first star starts this long after the screen opens (SOLVED! has landed, `SOLVED_IN` 220) |
+| `STAR_STAGGER` | 220 | | Start to start between stars; three stars are done at 940 ms |
+| `RANK_IN` | 240 | SINE, OUT | The Rank up sticker: alpha 0 to 1 and 8 dp up; starts when the last star has filled |
+| `COPY_FLIP` | 180 | SINE, IN then OUT | The Copy button collapses (scale y 1 to 0, 90 ms), swaps its face and label, opens (0 to 1, 90 ms); the same back |
+| `COPIED_HOLD` | 2000 | | How long the button reads Copied |
+| `MISTAKE_FILL` | 240 | BACK, OUT | One mistake mark: ring to disc, scale 0.4 to 1 (overshoot 1.15) with the X, from the placement |
+| `MISTAKE_CELL_IN` | 160 | BACK, OUT | The cell's corner triangle: scale 0 to 1 from the corner point |
+| `PUZZLE_OVER_WAIT` | 240 | | The Puzzle over screen arrives this long after the third mistake (then `SCREEN_IN`) |
+
+The held key uses `PRESS_DOWN` and `PRESS_UP` (it sinks and stays, 12.2). Redo has no motion beyond a key's press. The 400 ms rule of section 6 holds: the longest new motion is 260 ms, and the run of three stars (940 ms) is three motions of 260 ms, not one. Everything else of 1.2 is instant: the Redo enable change, the chart, the saved mark, the Show timer switch.
+
+### 12.15 Theme styles
+
+`ThemeFactory` (ui-motion-artist) adds these, in the form of section 5 and 11.12. Colors are tokens; sizes dp.
+
+| Constant | Variation | Base | Look |
+| --- | --- | --- | --- |
+| `PAD_KEY_PLACE_HELD` | "PadKeyPlaceHeld" | Button | `PAD_KEY_PLACE` drawn sunk (the pressed look held), outline 3 dp, face `pad_key_held_bg`, label `pad_key_place_text` |
+| `PAD_KEY_CROSS_HELD` | "PadKeyCrossHeld" | Button | `PAD_KEY_CROSS` (with its stripe) drawn sunk, outline 3 dp |
+| `PAD_KEY_PLACE_DONE_HELD` | "PadKeyPlaceDoneHeld" | Button | `PAD_KEY_PLACE_DONE` sunk with outline 3 dp |
+| `PAD_KEY_CROSS_DONE_HELD` | "PadKeyCrossDoneHeld" | Button | `PAD_KEY_CROSS_DONE` sunk with outline 3 dp. The underline bar of the four is drawn by `NumberPad` on the overlay that draws the counts |
+| `BUTTON_COPIED` | "ButtonCopied" | Button | as `BUTTON_SECONDARY` with face `sticker_bg` and label `sticker_text` (the Copied face) |
+| `CODE_PLATE` | "CodePlate" | PanelContainer | face `surface_alt_bg`, outline 2 dp `outline`, `radius_control`, no shadow, padding 8 top and bottom and 12 at the sides |
+| `CODE_FIELD` | "CodeField" | LineEdit | face `surface_bg`, outline 2 dp `outline`, hard shadow, `radius_control`; text `text` in the `code` role; caret `text_accent`; selection `sticker_bg` with `sticker_text`; hint `text_muted`; focus: sunk and a 3 dp `selection_frame_place` frame; content margins 12 and 8, face height 64 |
+| `RANK_TITLE` | "RankTitle" | Label | the button role in `text` (the rank's name beside its emblem) |
+
+New role `ROLE_CODE`: 26 dp, Heavy 0.9, capitals, tracking 2, width 0.9, line height 1.0 (`code`), measured in `v12_fit.gd`. Reused as they are: `PAD_ACTION` for Redo, `CELEBRATE_STICKER` and `CELEBRATE_STICKER_LABEL` for the Rank up line, `STICKER` and `STICKER_LABEL`, `CARD`, `BODY_SMALL`, `BODY_MUTED`, `CAPTION`, `BUTTON_HALF`, `BUTTON_HALF_PRIMARY`, `BUTTON_PRIMARY`, `BUTTON_SECONDARY`, `SWITCH`, `RULE`.
+
+### 12.16 Checks
+
+`check_contrast.gd` covers the new pairs in all five skins (the group marked "Version 1.2" in `SKIN_RULES`): the digit, count and outline on a held Place key; the held underline on a Cross Out and a done key; `mistake_mark` on the seven cell fills and on `page_bg`, `surface_bg` and `surface_alt_bg` at 3:1; `mistake_mark_ink` on `mistake_mark` 4.5:1; the empty star's outline on `page_bg` and `surface_bg` and its hatch; `chart_bar` on `surface_alt_bg`; `text` on the code plate; `text_muted` on `surface_bg` (the code hint); `sticker_text` on `sticker_bg` (Copied); `conflict_mark` and `text` on `page_bg` (the messages); the rank emblem's `medal_ink` on the three metals. Told apart: `mistake_mark` from `conflict_mark`, `digit_conflict`, `hint_target_mark` and `digit_placed` (0.3); the held Place face from the normal one (0.1); `medal_gold` from `button_disabled_bg` (0.15, the filled and the empty star). The medal edge rule covers `page_bg` as well as the cards. The tables of section 1 and 11.1 must match the five files (120 tokens).
+
+`tools/design/v12_fit.gd` measures every text of this section (widths and line counts) with the real type roles; it exits 0.
+
+```
+timeout 300 godot --headless --path . --script res://tools/design/write_skins.gd
+timeout 300 godot --headless --path . --script res://tools/design/check_contrast.gd
+timeout 300 godot --headless --path . --script res://tools/design/v12_fit.gd
+```
+
+### 12.17 Where this changes ARCHITECTURE section 18
+
+For the Development Manager to paste into the contract, by owner:
+
+1. **GameSkin** (grid-cell-artist): three Color properties, `pad_key_held_bg`, `mistake_mark`, `mistake_mark_ink`, after `faint_cross_mark_auto` and before `line_cell_w`, in that order (the five skin files already hold them; `tests/skins/test_game_skin.gd` and the checker's token note go quiet when the class has them).
+2. **BoardDrawState** (grid-cell-artist): `mistakes: PackedInt32Array` (cells that show the Mistake corner mark, like `conflicts`). `BoardPainter` draws the triangle of 12.3 after the digit and the conflict bar. A held digit needs no field: the cells that hold it are `same_digit` and nothing is `selected`.
+3. **Icons** (ui-motion-artist): `REDO` and `SHIELD` (12.13), `Icons.ALL` 21 icons.
+4. **Badges** (ui-motion-artist): `Badges.draw_rank(canvas, rank_index, rect, skin)` for ranks 0 to 9 (12.5); `BadgeView` may show it with a `rank_index` property.
+5. **New controls in src/design** (ui-motion-artist): `StarRow` (a Control: `set_stars(filled: int, large: bool, animate: bool)`, a `finished` signal, and `static draw_star(canvas, rect, filled, skin, large)`; 12.4 and 12.6), `MistakeMarks` (`set_count(n: int, animate: bool)`, 56 by 16 dp, 12.3; a second size 28 dp for Puzzle over), `ProgressChart` (`set_times(times: PackedInt32Array)`, 12.10), and `CodeLabel` (the code text in the `code` role with the drawn hyphen, steps down to fit, 12.8).
+6. **ThemeFactory** (ui-motion-artist): the variations and `ROLE_CODE` of 12.15.
+7. **Motion** (ui-motion-artist): the constants of 12.14.
+8. **Layout** (ui-motion-artist, with a matching change in `tools/design/layout_model.gd`, mine, in the same change because `tests/design/test_layout.gd` compares the two): `ACTION_MIN` 116 to **136**, new `ACTION_FLOOR` **116**, `KEY_W_MIN` **48**; the right column rule of 12.2 in `Layout.pad_faces_width` and in `NumberPad._layout`.
+9. **NumberPad** (board-input-dev): `redo_pressed()` signal and `&"redo"` control (face and touch rect names), `set_redo_enabled(bool)`, the third row of three faces (Undo, Redo, Erase, icon only) and the hidden mode buttons layout with Undo and Redo on top (12.2), `set_held_digit(d: int)` (0 for none) with the four held variations and the underline bar on the overlay, and a held digit key that sinks and stays (`Motion.press` without the release). In a lesson Redo is disabled and still emits `redo_pressed`.
+10. **PlayHud** (ui-systems-dev): `set_time_visible(bool)` and `set_score_visible(bool)` that keep the row's geometry (12.12); the band shows `MistakeMarks` beside the level sticker (12.3) and the own puzzle sticker with its pencil (12.9).
+11. **UI screens** (ui-systems-dev): main menu rank row with `HFlowContainer` and the hero budget of 12.5; Scores strip (stacked above the tabs, inside the title row at the right when the tabs are a rail); completion order, Mistakes row, Rank up sticker, `StarRow`, code block and the short own puzzle screen (12.6); the Puzzle over screen (12.7); the code screen and `CODE_FIELD` (12.8); the level select rows and its scroll (12.8); the own puzzle entry screen (12.9); the chart cards on the Stats tab (12.10); the saved mark and the saver line (12.11); the two Settings rows, the pause menu group with its three compact steps and the code block (12.12); Practice buttons on the lessons list and the two button last lesson screen (lessons-dev, 12.12).
+12. **Own puzzle in BoardController** (board-input-dev): entry mode is a board with `show_ring = false`, Erase and Start in the right column, no modes; typed digits draw as givens.
+

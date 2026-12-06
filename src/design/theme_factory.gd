@@ -76,6 +76,20 @@ const BADGE_BUTTON: StringName = &"BadgeButton"
 const PAD_KEY_PLACE_DONE: StringName = &"PadKeyPlaceDone"
 const PAD_KEY_CROSS_DONE: StringName = &"PadKeyCrossDone"
 
+# Version 1.2 (DESIGN_SYSTEM.md 12.15)
+## The held digit key in Place and in Cross Out, and each of them done: sunk, with a
+## heavier outline. NumberPad draws the underline bar on its overlay.
+const PAD_KEY_PLACE_HELD: StringName = &"PadKeyPlaceHeld"
+const PAD_KEY_CROSS_HELD: StringName = &"PadKeyCrossHeld"
+const PAD_KEY_PLACE_DONE_HELD: StringName = &"PadKeyPlaceDoneHeld"
+const PAD_KEY_CROSS_DONE_HELD: StringName = &"PadKeyCrossDoneHeld"
+## The Copy button while it reads Copied.
+const BUTTON_COPIED: StringName = &"ButtonCopied"
+const CODE_PLATE: StringName = &"CodePlate"
+const CODE_FIELD: StringName = &"CodeField"
+## A rank's name beside its emblem.
+const RANK_TITLE: StringName = &"RankTitle"
+
 ## Every type variation and the Godot class it is based on.
 const VARIATIONS: Dictionary[StringName, StringName] = {
 	DISPLAY: &"Label", DISPLAY_ACCENT: &"Label", TITLE: &"Label", HEADING: &"Label",
@@ -97,6 +111,9 @@ const VARIATIONS: Dictionary[StringName, StringName] = {
 	TAB_BUTTON: &"Button", BUTTON_HALF: &"Button", BUTTON_HALF_PRIMARY: &"Button",
 	DAY_BUTTON: &"Button", DAY_BUTTON_DONE: &"Button", DAY_BUTTON_ALL: &"Button",
 	BADGE_BUTTON: &"Button", PAD_KEY_PLACE_DONE: &"Button", PAD_KEY_CROSS_DONE: &"Button",
+	PAD_KEY_PLACE_HELD: &"Button", PAD_KEY_CROSS_HELD: &"Button", PAD_KEY_PLACE_DONE_HELD: &"Button",
+	PAD_KEY_CROSS_DONE_HELD: &"Button", BUTTON_COPIED: &"Button", CODE_PLATE: &"PanelContainer",
+	CODE_FIELD: &"LineEdit", RANK_TITLE: &"Label",
 }
 
 # Type roles (DESIGN_SYSTEM.md section 3.2)
@@ -117,6 +134,8 @@ const ROLE_PAD_DIGIT: StringName = &"pad_digit"
 ## The remaining count on a pad key (DESIGN_SYSTEM.md 11.7, 11.12). It has no
 ## variation: NumberPad draws it through role_font.
 const ROLE_PAD_COUNT: StringName = &"pad_count"
+## The big puzzle code (DESIGN_SYSTEM.md 12.8). CodeLabel and CODE_FIELD set it.
+const ROLE_CODE: StringName = &"code"
 
 ## Weights (section 3.1) as variation_embolden on the built-in font.
 const SEMIBOLD: float = 0.0
@@ -141,6 +160,7 @@ const ROLES: Dictionary[StringName, Array] = {
 	ROLE_HUD_VALUE: [20, HEAVY, false, 0.0, 0.86, 1.0],
 	ROLE_PAD_DIGIT: [26, HEAVY, false, 0.0, 1.0, 1.0],
 	ROLE_PAD_COUNT: [11, HEAVY, false, 0.0, 1.0, 1.0],
+	ROLE_CODE: [26, HEAVY, true, 2.0, 0.9, 1.0],
 }
 
 ## Roles whose line box is trimmed by this many dp at the top and at the
@@ -164,7 +184,9 @@ const VARIATION_ROLES: Dictionary[StringName, StringName] = {
 	CELEBRATE_STICKER_LABEL: ROLE_BUTTON, TAB_BUTTON: ROLE_BUTTON, BUTTON_HALF: ROLE_BUTTON,
 	BUTTON_HALF_PRIMARY: ROLE_BUTTON, DAY_BUTTON: ROLE_HEADING, DAY_BUTTON_DONE: ROLE_HEADING,
 	DAY_BUTTON_ALL: ROLE_HEADING, BADGE_BUTTON: ROLE_CAPTION, PAD_KEY_PLACE_DONE: ROLE_PAD_DIGIT,
-	PAD_KEY_CROSS_DONE: ROLE_PAD_DIGIT,
+	PAD_KEY_CROSS_DONE: ROLE_PAD_DIGIT, PAD_KEY_PLACE_HELD: ROLE_PAD_DIGIT, PAD_KEY_CROSS_HELD: ROLE_PAD_DIGIT,
+	PAD_KEY_PLACE_DONE_HELD: ROLE_PAD_DIGIT, PAD_KEY_CROSS_DONE_HELD: ROLE_PAD_DIGIT, BUTTON_COPIED: ROLE_BUTTON,
+	CODE_FIELD: ROLE_CODE, RANK_TITLE: ROLE_BUTTON,
 }
 
 ## Condensing pulls the letters back together by this share of the size
@@ -184,6 +206,10 @@ const PAD_ACTION_PAD_Y: float = 2.0
 const STRIPE_NEAR: float = 10.0
 const STRIPE_FAR: float = 20.0
 const STAT_BAR_H: float = 16.0
+## A held digit key's outline, dp (12.2): heavier than the skin's outline_w.
+const HELD_OUTLINE_W: float = 3.0
+## The code field's focus frame, dp (12.8).
+const CODE_FRAME_W: float = 3.0
 ## Calendar cell padding on every side, wide enough for the 3 dp selected frame.
 const DAY_PAD: float = 3.0
 ## Calendar cell lines, dp (the board's cell line weight).
@@ -207,6 +233,7 @@ static func build(skin: GameSkin) -> Theme:
 	_add_labels(theme, skin)
 	_add_panels(theme, skin)
 	_add_buttons(theme, skin)
+	_add_v12(theme, skin)
 	_add_switch(theme, skin)
 	_add_rule(theme, skin)
 	_add_stat_bar(theme, skin)
@@ -475,6 +502,85 @@ static func _add_buttons_v11(theme: Theme, skin: GameSkin) -> void:
 	held.radius = skin.radius_control
 	held.refresh()
 	_install_button(theme, BADGE_BUTTON, still, held, still, skin.text_muted, skin.text_muted, ROLE_CAPTION, skin)
+
+
+## The styles of version 1.2 (DESIGN_SYSTEM.md 12.15).
+static func _add_v12(theme: Theme, skin: GameSkin) -> void:
+	var s: float = skin.space_s
+	_label(theme, RANK_TITLE, ROLE_BUTTON, skin.text)
+
+	# The four held keys: the key's pressed look kept, with a heavier outline.
+	_held_key(theme, PAD_KEY_PLACE_HELD, skin, skin.pad_key_held_bg, skin.pad_key_place_text, false)
+	_held_key(theme, PAD_KEY_CROSS_HELD, skin, skin.pad_key_cross_bg, skin.pad_key_cross_text, true)
+	_held_key(theme, PAD_KEY_PLACE_DONE_HELD, skin, skin.pad_done_bg, skin.pad_done_text, false)
+	_held_key(theme, PAD_KEY_CROSS_DONE_HELD, skin, skin.pad_done_bg, skin.pad_done_text, true)
+
+	# Copied: the secondary button on the sticker face.
+	_button(theme, BUTTON_COPIED, skin, skin.sticker_bg, skin.sticker_text, skin.sticker_text, ROLE_BUTTON, Vector4(skin.space_m, s, skin.space_m, s))
+	theme.set_constant(&"h_separation", BUTTON_COPIED, roundi(s))
+	theme.set_constant(&"icon_max_width", BUTTON_COPIED, roundi(Icons.SIZE_BUTTON))
+
+	# The code plate: a quiet face with an outline, no shadow, never a button.
+	var plate: PopBox = PopBox.new()
+	plate.face = skin.surface_alt_bg
+	plate.outline = skin.outline
+	plate.outline_w = skin.outline_w
+	plate.radius = skin.radius_control
+	_pad(plate, skin, skin.space_m, s, skin.space_m, s)
+	plate.refresh()
+	theme.set_stylebox(&"panel", CODE_PLATE, plate)
+
+	_add_code_field(theme, skin)
+
+
+## One held digit key. Every state shows the sunk, heavy outlined face; only
+## the disabled look is the usual one.
+static func _held_key(theme: Theme, type: StringName, skin: GameSkin, face: Color, text: Color, striped: bool) -> void:
+	var xs: float = skin.space_xs
+	_button(theme, type, skin, face, text, text, ROLE_PAD_DIGIT, Vector4(xs, xs, xs, xs))
+	var held: PopBox = _raised(skin, face, skin.radius_control)
+	_pad(held, skin, xs, xs, xs, xs)
+	held.outline_w = HELD_OUTLINE_W
+	held.press = 1.0
+	if striped:
+		held.stripe = skin.pad_key_cross_mark
+		held.stripe_near = STRIPE_NEAR
+		held.stripe_far = STRIPE_FAR
+	held.refresh()
+	for item: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
+		theme.set_stylebox(item, type, held)
+
+
+## The code entry field (12.8): a white card with a heavy outline and a hard
+## shadow; focus sinks it into its shadow and frames it in the Place selection
+## color. A LineEdit draws its focus look over its normal one, so the focus
+## look first paints the field's whole rect in page_bg.
+static func _add_code_field(theme: Theme, skin: GameSkin) -> void:
+	var m: float = skin.space_m
+	var s: float = skin.space_s
+	var normal: PopBox = _raised(skin, skin.surface_bg, skin.radius_control)
+	_pad(normal, skin, m, s, m, s)
+	normal.refresh()
+	var focus: PopBox = normal.duplicate() as PopBox
+	focus.set_padding(normal.pad_left, normal.pad_top, normal.pad_right, normal.pad_bottom)
+	focus.outline = skin.selection_frame_place
+	focus.outline_w = CODE_FRAME_W
+	focus.press = 1.0
+	focus.underlay = skin.page_bg
+	focus.refresh()
+	theme.set_stylebox(&"normal", CODE_FIELD, normal)
+	theme.set_stylebox(&"read_only", CODE_FIELD, normal)
+	theme.set_stylebox(&"focus", CODE_FIELD, focus)
+	theme.set_font(&"font", CODE_FIELD, role_font(ROLE_CODE))
+	theme.set_font_size(&"font_size", CODE_FIELD, role_size(ROLE_CODE))
+	for item: StringName in [&"font_color", &"font_uneditable_color"]:
+		theme.set_color(item, CODE_FIELD, skin.text)
+	theme.set_color(&"font_placeholder_color", CODE_FIELD, skin.text_muted)
+	theme.set_color(&"font_selected_color", CODE_FIELD, skin.sticker_text)
+	theme.set_color(&"selection_color", CODE_FIELD, skin.sticker_bg)
+	theme.set_color(&"caret_color", CODE_FIELD, skin.text_accent)
+	theme.set_constant(&"caret_width", CODE_FIELD, 2)
+	theme.set_constant(&"outline_size", CODE_FIELD, 0)
 
 
 ## A calendar cell: flat, no shadow. Pressed is the selected look.

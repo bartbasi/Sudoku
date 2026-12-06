@@ -5,7 +5,7 @@ extends UiScreen
 ## nothing and returns to the puzzle.
 ## Owner: ui-systems-dev.
 
-const CONFIRM_TEXT: String = "Your %s puzzle is in progress. Start a new %s puzzle? The current one will count as started, not completed."
+const QUESTION: String = "Start a new %s puzzle?"
 
 var level_buttons: Array[Button] = []
 var confirm: ConfirmDialog = null
@@ -55,7 +55,7 @@ func choose(level: int) -> void:
 		app.start_new_puzzle(level)
 		return
 	_chosen = level
-	UiKit.set_text(confirm.body, CONFIRM_TEXT % [Levels.name_of(app.session.level), Levels.name_of(level)])
+	UiKit.set_text(confirm.body, app.in_progress_text(QUESTION % Levels.name_of(level)))
 	confirm.show_dialog()
 
 

@@ -30,6 +30,10 @@ class_name PlayArea extends Control
 ## TOO_SMALL: laid out stacked with every size clamped at zero or above. The
 ## App covers it with the too small layer.
 ##
+## footer_height reserves a strip at the bottom of the content box that the
+## layout leaves free (the entry screen's Start button); the arrangement and
+## the sizes are worked out for the box without it.
+##
 ## Scene: scenes/board/play_area.tscn. Owner: board-input-dev.
 
 const Support := preload("res://src/board/board_support.gd")
@@ -56,9 +60,18 @@ var header_height: float = 0.0:
 		header_height = maxf(0.0, value)
 		_layout()
 
+## Height of a strip at the bottom of the content box that the layout leaves
+## free (the entry screen's Start button, GDD 27.2). Zero on the play screen and
+## in lessons. Below zero counts as zero.
+var footer_height: float = 0.0:
+	set(value):
+		footer_height = maxf(0.0, value)
+		_layout()
+
 var _band_height: float = -1.0
 var _band: Rect2 = Rect2()
 var _header: Rect2 = Rect2()
+var _footer: Rect2 = Rect2()
 var _watched_service: Node = null
 
 
@@ -90,13 +103,25 @@ func setup(session: GameSession) -> void:
 	controller.setup(session, view, pad)
 
 
+## The entry screen's board (GDD 27.2) instead of a session: the entry
+## controller takes the view and the pad, with no ring and the pad in entry
+## mode. The controller becomes a child of this area when it has no parent. The
+## screen then calls entry.set_givens() with the digits it kept.
+func setup_entry(entry: EntryController) -> void:
+	if entry == null:
+		return
+	if entry.get_parent() == null:
+		add_child(entry, false, Node.INTERNAL_MODE_FRONT)
+	entry.setup(view, pad)
+
+
 ## The Layout.Arrangement for the current rect: STACKED, SIDE or TOO_SMALL.
 ## STACKED when there is no skin yet.
 func arrangement() -> int:
 	var current: GameSkin = Support.skin_for(self, skin)
 	if current == null:
 		return Layout.Arrangement.STACKED
-	return Layout.arrangement(_content(current), current)
+	return Layout.arrangement(_layout_box(current), current)
 
 
 ## Where the play screen puts its header row (the HUD). Zero height when
@@ -128,6 +153,15 @@ func set_faint_candidates(on: bool) -> void:
 ## there; the lesson player puts its lesson card there.
 func band_rect_global() -> Rect2:
 	return get_global_transform() * _band
+
+
+## The footer strip in local coordinates (zero height when footer_height is 0).
+func footer_rect() -> Rect2:
+	return _footer
+
+
+func footer_rect_global() -> Rect2:
+	return get_global_transform() * _footer
 
 
 ## The info zone: the header row and the band together, minus space_s at the
@@ -169,15 +203,29 @@ func _content(current: GameSkin) -> Rect2:
 	return Rect2(margin, margin, maxf(0.0, size.x - 2.0 * margin), maxf(0.0, size.y - 2.0 * margin))
 
 
+## The content box less the footer strip and, above it, the half key gap the
+## pad's touch areas reach past its faces, so no touch area enters the footer.
+func _layout_box(current: GameSkin) -> Rect2:
+	var full: Rect2 = _content(current)
+	var reserve: float = footer_height + current.space_s * 0.5 if footer_height > 0.0 else 0.0
+	return Rect2(full.position, Vector2(full.size.x, maxf(0.0, full.size.y - reserve)))
+
+
 func _layout() -> void:
 	var current: GameSkin = Support.skin_for(self, skin)
 	if current == null or view == null:
 		return
-	var content: Rect2 = _content(current)
+	var full: Rect2 = _content(current)
+	var content: Rect2 = _layout_box(current)
 	if Layout.arrangement(content, current) == Layout.Arrangement.SIDE:
 		_layout_side(current, content)
 	else:
 		_layout_stacked(current, content)
+	# The strip sits at the bottom of the content box, under the column the
+	# pad is in.
+	_footer = Rect2()
+	if footer_height > 0.0:
+		_footer = Rect2(_header.position.x, full.end.y - footer_height, _header.size.x, footer_height)
 
 
 func _layout_stacked(current: GameSkin, content: Rect2) -> void:

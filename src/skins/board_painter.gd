@@ -54,6 +54,14 @@ const F_TARGET: int = 4
 const F_REASON: int = 8
 const F_SAME: int = 16
 const F_PEER: int = 32
+const F_MISTAKE: int = 64
+
+## The Mistake corner mark (DESIGN_SYSTEM.md 12.3): inset from both cell edges
+## in dp, legs clamp(share x side, min, max) in dp.
+const MISTAKE_INSET: float = 2.0
+const MISTAKE_LEG_SHARE: float = 0.26
+const MISTAKE_LEG_MIN: float = 7.0
+const MISTAKE_LEG_MAX: float = 14.0
 
 ## Cell fills by priority (DESIGN_SYSTEM.md 2.6).
 enum Fill { SELECTED, CONFLICT, HINT_TARGET, HINT_REASON, SAME_DIGIT, PEER, PLAIN }
@@ -152,6 +160,7 @@ func draw_board(canvas: CanvasItem, square: Rect2, state: BoardDrawState, skin: 
 	for cell: int in CELLS:
 		_draw_cell_content(cell)
 	_draw_conflict_bars()
+	_draw_mistake_marks()
 	_draw_selection()
 	_draw_hint_marks()
 	_pop_pixels()
@@ -293,6 +302,10 @@ func _read_state(state: BoardDrawState) -> void:
 		# A conflict shows only on a cell holding a digit (DESIGN_SYSTEM.md 2.6).
 		if cell >= 0 and cell < CELLS and _digit(cell) != 0:
 			_flags[cell] |= F_CONFLICT
+	for cell: int in state.mistakes:
+		# An overlay on any fill, never on a given (DESIGN_SYSTEM.md 12.3).
+		if cell >= 0 and cell < CELLS and _digit(cell) != 0 and not _is_given(cell):
+			_flags[cell] |= F_MISTAKE
 	if state.selected >= 0 and state.selected < CELLS:
 		_flags[state.selected] |= F_SELECTED
 
@@ -516,6 +529,30 @@ func _draw_conflict_bar(cell: int) -> void:
 	var half: float = s.conflict_bar_len * _pitch * 0.5
 	var left: float = _snap_x(center.x - half)
 	_canvas.draw_rect(Rect2(left, _snap_y(center.y - w * 0.5), _snap_x(center.x + half) - left, w), s.conflict_mark)
+
+
+func _draw_mistake_marks() -> void:
+	for cell: int in CELLS:
+		if _flags[cell] & F_MISTAKE:
+			_draw_mistake_mark(cell)
+
+
+## A solid right triangle in the cell's top right corner, its right angle at
+## the corner (DESIGN_SYSTEM.md 12.3). An overlay: no fill of its own.
+func _draw_mistake_mark(cell: int) -> void:
+	_canvas.draw_colored_polygon(_mistake_triangle(cell), _skin.mistake_mark)
+
+
+## The triangle's three points in pixels: the right angle first, then the end
+## of the leg along the top edge, then the end of the leg down the right edge.
+func _mistake_triangle(cell: int) -> PackedVector2Array:
+	var inset: float = MISTAKE_INSET * _scale
+	var leg: float = clampf(MISTAKE_LEG_SHARE * _pitch / _scale, MISTAKE_LEG_MIN, MISTAKE_LEG_MAX) * _scale
+	var origin: Vector2 = _cell_origin(cell)
+	var corner: Vector2 = Vector2(_snap_x(origin.x + _pitch - inset), _snap_y(origin.y + inset))
+	if _snap:
+		leg = roundf(leg)
+	return PackedVector2Array([corner, corner + Vector2(-leg, 0.0), corner + Vector2(0.0, leg)])
 
 
 ## The selection frame, centered on the cell edge: solid in Place mode,
@@ -776,9 +813,13 @@ func _draw_ring_faded(cell: int, alpha: float) -> void:
 		_draw_candidate(cell, d, corner, fill, alpha)
 
 
+## An effect that covers a cell must not hide what the cell shows on top of
+## its digit: the conflict bar and the Mistake mark.
 func _redraw_conflict_bar(cell: int) -> void:
 	if _flags[cell] & F_CONFLICT:
 		_draw_conflict_bar(cell)
+	if _flags[cell] & F_MISTAKE:
+		_draw_mistake_mark(cell)
 
 
 # Helpers

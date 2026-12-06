@@ -177,6 +177,19 @@ func test_the_praise_card_covers_the_pad_at_every_window() -> void:
 				praise.size += Vector2(player.skin.shadow_offset, player.skin.shadow_offset)
 				assert_true(_inside(praise, window.safe), "%s: the praise %s is inside the safe rect" % [where, praise])
 				assert_false(_overlap(praise, board), "%s: the praise %s does not cover the board %s" % [where, praise, board])
+				var buttons: Array[Button] = [player.next_button]
+				if player.practice_button.visible:
+					buttons.append(player.practice_button)
+				assert_eq(buttons.size(), 2 if lesson.practice_technique() != &"" and i == lesson.screens.size() - 1 else 1, "%s: the buttons shown" % where)
+				# Containers do not sort outside the tree, so the fit is read from
+				# the minimum sizes: each button is a touch height, and the row of
+				# buttons is no wider than the card's content.
+				for button: Button in buttons:
+					assert_true(button.get_combined_minimum_size().y >= Layout.TOUCH_MIN - SLACK, "%s: %s is a touch height" % [where, button.name])
+				var row: Control = player.next_button.get_parent() as Control
+				var box: StyleBox = player.praise_card.get_theme_stylebox(&"panel")
+				var inner: float = praise.size.x - player.skin.shadow_offset - box.get_content_margin(SIDE_LEFT) - box.get_content_margin(SIDE_RIGHT)
+				assert_true(row.get_combined_minimum_size().x <= inner + SLACK, "%s: the buttons %s fit the card %s" % [where, row.get_combined_minimum_size().x, inner])
 		_free()
 
 
@@ -275,6 +288,25 @@ func test_the_lessons_list_scrolls_at_every_window() -> void:
 		list.safe_rect_override = window.safe
 		list.notification(Control.NOTIFICATION_RESIZED)
 		var where: String = window.label
+		# All eight finished: Practice shows under rows 6 to 8, and the list
+		# still scrolls to its end.
+		list.progress = LessonProgress.new()
+		for number: int in range(1, 9):
+			list.progress.mark_finished("lesson_%02d" % number)
+		list.refresh()
+		list.notification(Control.NOTIFICATION_RESIZED)
+		for i: int in 8:
+			var practice: Button = list.practice_button_of(i)
+			if i < 5:
+				assert_eq(practice, null, "%s: no Practice on row %d" % [where, i + 1])
+				continue
+			assert_ne(practice, null, "%s: Practice on row %d" % [where, i + 1])
+			var area: Control = practice.get_parent() as Control
+			assert_true(area.get_combined_minimum_size().y >= Layout.TOUCH_MIN - SLACK, "%s: Practice has a 48 dp touch area" % where)
+			assert_true(practice.get_combined_minimum_size().y >= Layout.ICON_FACE - SLACK, "%s: Practice face" % where)
+			assert_true(area.get_parent().get_index() > list.rows[i].get_index(), "%s: Practice comes under its row" % where)
+			assert_true(area.get_parent().get_parent() == list.rows[i].get_parent(), "%s: Practice shares its row's item" % where)
+		list.progress = null
 		for pair: Array in [["back", list.back_area.get_rect()], ["title", list.title_label.get_rect()], ["list", list.scroll.get_rect()]]:
 			assert_true(_inside(pair[1] as Rect2, window.safe), "%s: the %s is inside the safe rect" % [where, pair[0]])
 		assert_true(list.scroll.size.x <= Layout.COLUMN_MAX + SLACK, "%s: one column" % where)

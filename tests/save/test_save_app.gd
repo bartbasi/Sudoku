@@ -153,7 +153,7 @@ func test_wrong_typed_and_out_of_range_puzzle_fields_give_no_puzzle() -> void:
 		assert_eq(app.load_session_file(), null, "%s = %s" % [change[0], str(change[1])])
 	# Every field but the hint is required; a missing hint means none on screen.
 	for key: String in good.keys():
-		if key == "hint" or key == "daily":
+		if key == "hint" or key == "daily" or key == "strict" or key == "mistakes":
 			continue
 		var data: Dictionary = good.duplicate(true)
 		data.erase(key)

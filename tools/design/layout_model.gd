@@ -24,7 +24,9 @@ const BOARD_GAP_MAX: float = 40.0
 const KEY_MIN: float = 40.0 ## Key face height; with the 8 dp row gap the touch area is 48.
 const KEY_MAX: float = 64.0
 const ACTION_RATIO: float = 1.8 ## Right column width as a multiple of a digit key's width.
-const ACTION_MIN: float = 116.0
+const ACTION_MIN: float = 136.0 ## Three tool faces of 40 and two gaps of 8 (12.2).
+const ACTION_FLOOR: float = 116.0 ## The column when ACTION_MIN would leave a digit key under KEY_W_MIN.
+const KEY_W_MIN: float = 48.0
 const ACTION_MAX: float = 160.0
 ## A digit key's face is never wider than this many times its height. When
 ## the column would make it wider, the pad narrows and is centered in its
@@ -396,6 +398,9 @@ static func _pad_and_checks(out: StackLayout, skin: GameSkin, zone_min: float) -
 	if out.action_w < ACTION_MIN or out.action_w > ACTION_MAX:
 		out.action_w = clampf(out.action_w, ACTION_MIN, ACTION_MAX)
 		out.key_w = (rest - out.action_w) / 3.0
+		if out.key_w < KEY_W_MIN - 0.01:
+			out.action_w = maxf(ACTION_FLOOR, rest - 3.0 * KEY_W_MIN)
+			out.key_w = (rest - out.action_w) / 3.0
 	var full_w: float = 3.0 * out.key_w + 2.0 * skin.space_s + skin.group_gap + out.action_w
 	out.pad_w = pad_faces_width(out.content_w, out.key_h, skin)
 	if out.pad_w < full_w - 0.01:
@@ -407,6 +412,9 @@ static func _pad_and_checks(out: StackLayout, skin: GameSkin, zone_min: float) -
 		if out.action_w < ACTION_MIN or out.action_w > ACTION_MAX:
 			out.action_w = clampf(out.action_w, ACTION_MIN, ACTION_MAX)
 			out.key_w = (narrow_rest - out.action_w) / 3.0
+			if out.key_w < KEY_W_MIN - 0.01:
+				out.action_w = maxf(ACTION_FLOOR, narrow_rest - 3.0 * KEY_W_MIN)
+				out.key_w = (narrow_rest - out.action_w) / 3.0
 	if out.key_w > KEY_ASPECT_MAX * out.key_h + 0.01:
 		out.problems.append("digit keys %.1f x %.1f, flatter than %.1f" % [out.key_w, out.key_h, KEY_ASPECT_MAX])
 	if out.pad_w > faces + 0.01:

@@ -124,7 +124,7 @@ func apply_skin(new_skin: GameSkin) -> void:
 	fade.queue_redraw()
 
 
-## The top row and title: "Lesson 2 of 5", "Step 5 of 8", the lesson title.
+## The top row and title: "Lesson 2 of 8", "Step 5 of 8", the lesson title.
 func set_header(lesson_text: String, step_text: String, title: String) -> void:
 	lesson_label.text = ThemeFactory.display_text(ThemeFactory.STICKER_LABEL, lesson_text)
 	step_label.text = ThemeFactory.display_text(ThemeFactory.CAPTION, step_text)

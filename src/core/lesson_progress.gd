@@ -24,6 +24,16 @@ func finished_count() -> int:
 	return _finished.size()
 
 
+## How many of lesson_<first> to lesson_<last> are finished. The numbers are
+## held to 1 to 99, the only ones an id can name (Graduate asks for 1 to 5).
+func finished_among(first: int, last: int) -> int:
+	var count: int = 0
+	for number: int in range(maxi(first, 1), mini(last, 99) + 1):
+		if _finished.has("lesson_%02d" % number):
+			count += 1
+	return count
+
+
 func to_dict() -> Dictionary:
 	return {"finished": Array(_finished)}
 

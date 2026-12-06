@@ -293,7 +293,7 @@ func test_stats_tab_shows_the_old_stats_numbers() -> void:
 	assert_eq((easy["average_time"] as Label).text, "5:51")
 	assert_eq((easy["best_score"] as Label).text, "276")
 	assert_eq((body.values[Levels.HARD]["best_time"] as Label).text, "-")
-	assert_eq(body.lessons_value.text, "1 of 5")
+	assert_eq(body.lessons_value.text, "1 of 8")
 	app.stats.record_start(Levels.HARD)
 	app.stats_changed.emit()
 	assert_eq((body.values[Levels.HARD]["started"] as Label).text, "1", "stats_changed refreshes the tab")
@@ -310,7 +310,7 @@ func test_the_old_stats_screen_still_hosts_the_body() -> void:
 	var values: Array[Dictionary] = screen.get(&"values")
 	assert_eq(values.size(), Levels.COUNT)
 	assert_eq((screen.get(&"bars") as Array).size(), Levels.COUNT)
-	assert_eq((screen.get(&"lessons_value") as Label).text, "0 of 5")
+	assert_eq((screen.get(&"lessons_value") as Label).text, "0 of 8")
 	assert_true(screen.get(&"lesson_squares") is LessonSquares)
 	app.stats.record_start(Levels.EASY)
 	screen.call(&"refresh")
@@ -326,7 +326,7 @@ func test_the_stats_entry_opens_the_stats_tab_with_the_same_members() -> void:
 	var screen: UiScreen = app.current_screen_node() as UiScreen
 	assert_eq(screen.get(&"tab"), &"stats")
 	assert_eq((screen.get(&"values") as Array).size(), Levels.COUNT)
-	assert_eq((screen.get(&"lessons_value") as Label).text, "0 of 5")
+	assert_eq((screen.get(&"lessons_value") as Label).text, "0 of 8")
 	_teardown(parts)
 
 

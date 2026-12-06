@@ -28,7 +28,7 @@ const TABLE: Array = [
 	[&"streak_7", "Full week", "Reach a daily streak of 7 days."],
 	[&"streak_30", "Thirty days", "Reach a daily streak of 30 days."],
 	[&"full_month", "Whole month", "Solve a daily puzzle on every day of one month."],
-	[&"graduate", "Graduate", "Finish all five lessons."],
+	[&"graduate", "Graduate", "Finish lessons 1 to 5."],
 ]
 
 ## The ids, in display order.

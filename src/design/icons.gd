@@ -25,10 +25,14 @@ const FLAME: StringName = &"flame"
 const STAR: StringName = &"star"
 const MEDAL: StringName = &"medal"
 const NEXT: StringName = &"next"
+## UNDO mirrored left to right, as NEXT mirrors BACK (DESIGN_SYSTEM.md 12.13).
+const REDO: StringName = &"redo"
+## The saved day mark and the streak saver line's mark (12.13).
+const SHIELD: StringName = &"shield"
 
 const ALL: Array[StringName] = [
 	UNDO, ERASE, MODE_PLACE, MODE_CROSS_OUT, HINT, PAUSE, PLAY, SETTINGS, BACK, CLOSE, CHECK, LOCK, COFFEE,
-	TROPHY, CALENDAR, FLAME, STAR, MEDAL, NEXT,
+	TROPHY, CALENDAR, FLAME, STAR, MEDAL, NEXT, REDO, SHIELD,
 ]
 
 ## Stroke weight as a share of the icon side.
@@ -247,6 +251,17 @@ static func _parts(icon: StringName) -> Array[Part]:
 			# BACK mirrored: an arrow pointing right.
 			parts.append(Part.new(_OPEN, PackedVector2Array([Vector2(0.20, 0.5), Vector2(0.74, 0.5)])))
 			parts.append(Part.new(_OPEN, PackedVector2Array([Vector2(0.52, 0.26), Vector2(0.76, 0.5), Vector2(0.52, 0.74)])))
+		REDO:
+			# UNDO mirrored left to right.
+			for part: Part in _parts(UNDO):
+				var mirrored: PackedVector2Array = PackedVector2Array()
+				for point: Vector2 in part.points:
+					mirrored.append(Vector2(1.0 - point.x, point.y))
+				parts.append(Part.new(part.kind, mirrored))
+		SHIELD:
+			# A shield outline with a diamond core.
+			parts.append(Part.new(_CLOSED, _grid([4, 3, 20, 3, 20, 12, 17, 17, 12, 21.5, 7, 17, 4, 12])))
+			parts.append(Part.new(_FILL, _grid([12, 8.5, 15, 12, 12, 15.5, 9, 12])))
 	return parts
 
 

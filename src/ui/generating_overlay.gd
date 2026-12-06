@@ -12,10 +12,13 @@ extends Container
 ## Owner: ui-systems-dev.
 
 const TEXT: String = "Making your puzzle."
+## The card while an own puzzle is checked (GDD 27.3): level -1, no sticker.
+const CHECKING_TEXT: String = "Checking your puzzle"
 ## The hero's box on the card (7.14).
 const HERO_SIDE: float = 64.0
 
 ## The level being made, shown on the sticker. Set before it enters the tree.
+## -1 is the check of an own puzzle: no sticker, and CHECKING_TEXT.
 var level: int = Levels.BEGINNER
 ## The skin in use. App sets it before the overlay enters the tree.
 var skin: GameSkin = null
@@ -58,10 +61,11 @@ func ensure_built() -> void:
 	var stack: VBoxContainer = UiKit.vbox(s.space_m)
 	stack.alignment = BoxContainer.ALIGNMENT_CENTER
 	_card.add_child(stack)
-	var sticker: Control = UiKit.sticker(ThemeFactory.STICKER, ThemeFactory.STICKER_LABEL, Levels.name_of(level), s.sticker_tilt)
-	sticker.name = "LevelSticker"
-	sticker.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	stack.add_child(sticker)
+	if Levels.is_valid(level):
+		var sticker: Control = UiKit.sticker(ThemeFactory.STICKER, ThemeFactory.STICKER_LABEL, Levels.name_of(level), s.sticker_tilt)
+		sticker.name = "LevelSticker"
+		sticker.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		stack.add_child(sticker)
 	_hero = HeroIcon.new()
 	_hero.name = "Hero"
 	_hero.gap = 0.0
@@ -69,7 +73,7 @@ func ensure_built() -> void:
 	_hero.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_hero.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	stack.add_child(_hero)
-	var line: Label = UiKit.label(ThemeFactory.BODY, TEXT)
+	var line: Label = UiKit.label(ThemeFactory.BODY, TEXT if Levels.is_valid(level) else CHECKING_TEXT)
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stack.add_child(line)
 	add_child(_card)

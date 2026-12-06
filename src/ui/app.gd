@@ -21,6 +21,9 @@ signal records_changed()
 ## The app came back to the front (resumed or regained focus). Screens that
 ## show the date refresh on it, because midnight may have passed.
 signal app_resumed()
+## The check of start_own() finished. status is a CustomPuzzle status;
+## conflict_cells are the cells that clash (ARCHITECTURE 18.7).
+signal own_checked(status: int, conflict_cells: PackedInt32Array)
 
 const SETTINGS_FILE: String = "settings.json"
 const STATS_FILE: String = "stats.json"
@@ -29,8 +32,11 @@ const PUZZLE_FILE: String = "puzzle.json"
 const SCORES_FILE: String = "scores.json"
 const DAILY_FILE: String = "daily.json"
 const TROPHIES_FILE: String = "trophies.json"
-## How many lessons v1.1 ships (the Graduate trophy needs all of them).
-const LESSON_COUNT: int = 5
+const CAREER_FILE: String = "career.json"
+const HISTORY_FILE: String = "history.json"
+## How many lessons the game ships. The Graduate trophy needs only lessons 1
+## to 5 (TrophyRules.GRADUATE_LESSONS).
+const LESSON_COUNT: int = 8
 
 const TITLE: StringName = &"title"
 const INFO: StringName = &"info"
@@ -46,6 +52,16 @@ const LESSONS: StringName = &"lessons"
 const LESSON: StringName = &"lesson"
 const RECORDS: StringName = &"records"
 const DAILY: StringName = &"daily"
+const OWN_ENTRY: StringName = &"own_entry"
+const CODE: StringName = &"code"
+const PUZZLE_OVER: StringName = &"puzzle_over"
+
+## check_code() answers.
+const CODE_OK: int = 0
+## After removing spaces and hyphens, not exactly eight ASCII letters or digits.
+const CODE_SHAPE: int = 1
+## Eight of them, but they do not make a puzzle.
+const CODE_NO_MATCH: int = 2
 
 const SCREEN_PATHS: Dictionary[StringName, String] = {
 	TITLE: "res://scenes/ui/title_screen.tscn",
@@ -62,16 +78,24 @@ const SCREEN_PATHS: Dictionary[StringName, String] = {
 	LESSON: "res://scenes/lessons/lesson_player.tscn",
 	RECORDS: "res://scenes/ui/records_screen.tscn",
 	DAILY: "res://scenes/ui/daily_screen.tscn",
+	OWN_ENTRY: "res://scenes/ui/own_entry_screen.tscn",
+	CODE: "res://scenes/ui/code_screen.tscn",
+	PUZZLE_OVER: "res://scenes/ui/puzzle_over_screen.tscn",
 }
 ## Screens that start a fresh stack: nothing sits under them, so Back on
 ## them never uncovers an old screen. The first launch offer, Info and About
 ## go over the title screen.
-const ROOT_SCREENS: Array[StringName] = [TITLE, MAIN_MENU, PLAY, COMPLETION]
+const ROOT_SCREENS: Array[StringName] = [TITLE, MAIN_MENU, PLAY, COMPLETION, PUZZLE_OVER]
 const FIRST_LESSON_ID: String = "lesson_01"
 ## The "Buy me a coffee" page, opened in the phone's web browser.
 const SUPPORT_URL: String = "https://buymeacoffee.com/playinc"
 
 const GeneratingOverlay := preload("res://src/ui/generating_overlay.gd")
+const JOB_MAKE: int = 0
+const JOB_CHECK: int = 1
+const JOB_PROVE: int = 2
+const PRACTICE_QUESTION: String = "Start a new Medium puzzle?"
+const IN_PROGRESS_TEXT: String = "Your %s puzzle is in progress. %s The current one will count as started, not completed."
 
 var settings: Settings = Settings.new()
 var stats: Stats = Stats.new()
@@ -80,6 +104,16 @@ var session: GameSession = null
 var scoreboard: Scoreboard = Scoreboard.new()
 var daily: DailyLog = DailyLog.new()
 var trophies: Trophies = Trophies.new()
+## Lifetime points and stars (GDD 29). Reset stats keeps it.
+var career: Career = Career.new()
+## The last 20 solved times of each level (GDD 30). Reset stats clears it.
+var history: SolveHistory = SolveHistory.new()
+## The half typed own puzzle, 81 values or empty. Kept only while the app
+## runs, never saved (GDD 27.2).
+var own_entry: PackedInt32Array = PackedInt32Array()
+## Puts text on the clipboard. Nothing ever reads the clipboard. Tests swap in
+## a recorder.
+var clipboard_setter: Callable = Callable(DisplayServer, &"clipboard_set")
 ## Returns today's "YYYY-MM-DD" from the device clock. Tests replace it.
 var date_source: Callable = Callable()
 
@@ -102,10 +136,26 @@ var _host: Control = null
 var _stack: Array[Control] = []
 var _names: Array[StringName] = []
 var _thread: Thread = null
-## A puzzle made while the making a puzzle card must still show
-## (Motion.MAKING_MIN); it opens once the card has shown long enough.
-var _ready_puzzle: Puzzle = null
+## What the worker thread does: JOB_MAKE a puzzle, JOB_CHECK an own puzzle
+## or JOB_PROVE a saved own puzzle (see _process).
+var _job: int = JOB_MAKE
+## What a finished job gave (a Puzzle or a CustomCheck), held while the making
+## a puzzle card must still show (Motion.MAKING_MIN); it is used once the card
+## has shown long enough.
+var _ready_result: Variant = null
 var _holding: bool = false
+## The own puzzle that passed the check, waiting for start_checked_own().
+var _checked_own: Puzzle = null
+## The saved own puzzle being proved on the worker thread; it is dropped when
+## the proof fails (18.7, "Loading an own puzzle").
+var _proving: GameSession = null
+## The session that ended with the third mistake, kept for Try again.
+var _over_session: GameSession = null
+## The seed of the last Practice puzzle, so the next one is never the same.
+var _last_practice_seed: int = -1
+## The confirm dialog of a Practice tap, over the lesson screens.
+var _practice_dialog: ConfirmDialog = null
+var _practice_technique: StringName = &""
 var _overlay: Control = null
 var _fallback_skins: Dictionary[StringName, GameSkin] = {}
 var _writer: SaveWriter = SaveWriter.new()
@@ -156,15 +206,26 @@ func _exit_tree() -> void:
 
 func _process(_delta: float) -> void:
 	if _thread != null and not _thread.is_alive():
-		_ready_puzzle = _thread.wait_to_finish() as Puzzle
+		_ready_result = _thread.wait_to_finish()
 		_thread = null
 		_holding = true
 	if _holding and _overlay_hold_left() <= 0.0:
-		var puzzle: Puzzle = _ready_puzzle
-		_ready_puzzle = null
+		var result: Variant = _ready_result
+		_ready_result = null
 		_holding = false
 		set_process(false)
-		_finish_generation(puzzle)
+		_finish_job(result)
+
+
+## A worker job is done (and its card has shown long enough).
+func _finish_job(result: Variant) -> void:
+	match _job:
+		JOB_CHECK:
+			_finish_check(result as CustomCheck)
+		JOB_PROVE:
+			_finish_proof(result as Puzzle)
+		_:
+			_finish_generation(result as Puzzle)
 
 
 ## Seconds the making a puzzle card must still show (7.14).
@@ -192,7 +253,7 @@ func _notification(what: int) -> void:
 
 # Loading and saving -----------------------------------------------------------
 
-## Reads all four files. Each part that is missing or fails validation takes
+## Reads every save file. Each part that is missing or fails validation takes
 ## its default (for the puzzle: none in progress); the others load as saved.
 func load_all() -> void:
 	# A completion that was cut short is finished first (SaveTransaction).
@@ -204,6 +265,8 @@ func load_all() -> void:
 	var scores_data: Variant = SaveStore.read(path_of(SCORES_FILE), SaveStore.MAX_BYTES_OTHER)
 	var daily_data: Variant = SaveStore.read(path_of(DAILY_FILE), SaveStore.MAX_BYTES_OTHER)
 	var trophies_data: Variant = SaveStore.read(path_of(TROPHIES_FILE), SaveStore.MAX_BYTES_OTHER)
+	var career_data: Variant = SaveStore.read(path_of(CAREER_FILE), SaveStore.MAX_BYTES_OTHER)
+	var history_data: Variant = SaveStore.read(path_of(HISTORY_FILE), SaveStore.MAX_BYTES_OTHER)
 	scoreboard = Scoreboard.from_dict(scores_data)
 	daily = DailyLog.from_dict(daily_data)
 	trophies = Trophies.from_dict(trophies_data)
@@ -213,7 +276,13 @@ func load_all() -> void:
 		_on_disk[DAILY_FILE] = _text_of(daily.to_dict())
 	if trophies_data != null:
 		_on_disk[TROPHIES_FILE] = _text_of(trophies.to_dict())
+	_load_career(career_data)
+	history = SolveHistory.from_dict(history_data)
+	if history_data != null:
+		_on_disk[HISTORY_FILE] = _text_of(history.to_dict())
 	_award_met_trophies()
+	_over_session = null
+	_proving = null
 	var loaded: GameSession = load_session_file()
 	_set_session(loaded)
 	if loaded != null:
@@ -227,23 +296,82 @@ func load_all() -> void:
 		# change.
 		if not settings.show_candidates and loaded.mode == GameSession.Mode.CROSS_OUT:
 			loaded.set_mode(GameSession.Mode.PLACE)
+		if loaded.is_own():
+			_start_proof(loaded)
 	session_changed.emit(session)
+
+
+## The lifetime career (GDD 29.6). A missing or damaged file starts from the
+## scoreboard's total and 0 stars, and is written at once, so the first start
+## of 1.2 and the next completion agree and no Rank up shows.
+func _load_career(data: Variant) -> void:
+	var total: int = scoreboard.total_score()
+	career = Career.from_dict(data, total)
+	# from_dict answers the fallback for a missing or damaged file. Asking
+	# again with another fallback tells that case from a file that was good.
+	var good: bool = Career.from_dict(data, total + 1).lifetime_points() == career.lifetime_points()
+	var text: String = _text_of(career.to_dict())
+	if good:
+		_on_disk[CAREER_FILE] = text
+	elif SaveStore.write(path_of(CAREER_FILE), career.to_dict(), SaveStore.MAX_BYTES_OTHER):
+		_on_disk[CAREER_FILE] = text
 
 
 ## The saved puzzle in progress, or null when there is none or it does not
 ## validate. Beyond GameSession.from_dict, the id must parse and name the
-## same level.
+## same level; a custom id (an own puzzle) names a grade 0 to 5 instead. An
+## own puzzle is proved afterwards by load_all (_start_proof).
 func load_session_file() -> GameSession:
 	var data: Variant = SaveStore.read(path_of(PUZZLE_FILE), SaveStore.MAX_BYTES_PUZZLE)
 	if data == null:
 		return null
 	var loaded: GameSession = GameSession.from_dict(data)
-	if loaded == null or loaded.is_completed:
+	if loaded == null or loaded.is_completed or loaded.is_over():
 		return null
+	if loaded.is_own():
+		return loaded if Levels.is_grade(loaded.level) else null
 	var parsed: Dictionary = PuzzleId.parse(loaded.puzzle_id)
 	if parsed.is_empty() or int(parsed.get("level", -1)) != loaded.level:
 		return null
 	return loaded
+
+
+## Proves a saved own puzzle with CustomPuzzle.from_id, off the main thread
+## (it may take as long as CustomPuzzle.MAX_NODES allows). Until it answers,
+## is_generating() is true, so PLAY, Continue and New puzzle do nothing.
+func _start_proof(loaded: GameSession) -> void:
+	_proving = loaded
+	_job = JOB_PROVE
+	var id: String = loaded.puzzle_id
+	if not use_thread:
+		_finish_proof(CustomPuzzle.from_id(id))
+		return
+	_thread = Thread.new()
+	var prove: Callable = func() -> Puzzle:
+		return CustomPuzzle.from_id(id)
+	if _thread.start(prove) != OK:
+		_thread = null
+		_finish_proof(CustomPuzzle.from_id(id))
+		return
+	set_process(true)
+
+
+## The saved own puzzle is kept only when the proof found the same solution
+## and grade. Anything else drops it and deletes the file as a damaged save
+## (GDD 27.7).
+func _finish_proof(proof: Puzzle) -> void:
+	var checked: GameSession = _proving
+	_proving = null
+	_job = JOB_MAKE
+	_pause_on_arrival = false
+	if checked == null or session != checked:
+		return
+	if proof != null and proof.solution == checked.solution and proof.level == checked.level:
+		return
+	_save_queued = false
+	_writer.remove(path_of(PUZZLE_FILE))
+	_set_session(null)
+	session_changed.emit(null)
 
 
 func path_of(file_name: String) -> String:
@@ -255,7 +383,8 @@ func path_of(file_name: String) -> String:
 ## a finished puzzle cannot come back as Continue (GDD 12, AT-51).
 func save_session() -> void:
 	_save_queued = false
-	if not has_puzzle_in_progress():
+	# A saved own puzzle that is still being proved is not written back.
+	if not has_puzzle_in_progress() or _proving != null:
 		return
 	_writer.write_now(path_of(PUZZLE_FILE), session.to_dict(), SaveStore.MAX_BYTES_PUZZLE)
 
@@ -280,7 +409,7 @@ func _queued_session_save() -> void:
 	if not _save_queued:
 		return
 	_save_queued = false
-	if has_puzzle_in_progress():
+	if has_puzzle_in_progress() and _proving == null:
 		_writer.queue(path_of(PUZZLE_FILE), session.save_snapshot(), SaveStore.MAX_BYTES_PUZZLE, GameSession.snapshot_to_dict)
 
 
@@ -325,6 +454,14 @@ func _save_trophies() -> void:
 	_write_if_changed(TROPHIES_FILE, trophies.to_dict())
 
 
+func _save_career() -> void:
+	_write_if_changed(CAREER_FILE, career.to_dict())
+
+
+func _save_history() -> void:
+	_write_if_changed(HISTORY_FILE, history.to_dict())
+
+
 static func _text_of(data: Dictionary) -> String:
 	return JSON.stringify(data, "", true, true)
 
@@ -348,7 +485,7 @@ func _write_if_changed(file_name: String, data: Dictionary) -> void:
 ## adds nothing.
 func _award_met_trophies() -> void:
 	var added: bool = false
-	for id: StringName in TrophyRules.earned_now(stats, daily, lessons.finished_count(), LESSON_COUNT, null):
+	for id: StringName in _earned_now(null):
 		if trophies.award(id, today()):
 			added = true
 	if added:
@@ -359,6 +496,14 @@ func _save_records() -> void:
 	_save_scores()
 	_save_daily()
 	_save_trophies()
+	_save_career()
+	_save_history()
+
+
+## The trophies the stores earn now. Graduate counts lessons 1 to 5 only
+## (ARCHITECTURE 18.2), whatever the lesson file says about 6 to 8.
+func _earned_now(result: CompletionResult) -> Array[StringName]:
+	return TrophyRules.earned_now(stats, daily, lessons.finished_among(1, TrophyRules.GRADUATE_LESSONS), TrophyRules.GRADUATE_LESSONS, result)
 
 
 # Dates ------------------------------------------------------------------------------
@@ -383,8 +528,10 @@ func _save_lessons() -> void:
 
 # The puzzle in progress -------------------------------------------------------
 
+## False for a completed session and for one that ended with the third
+## mistake, so nothing can save it back (18.7).
 func has_puzzle_in_progress() -> bool:
-	return session != null and not session.is_completed
+	return session != null and not session.is_completed and not session.is_over()
 
 
 ## True from the tap that starts a new puzzle until its play screen opens,
@@ -425,8 +572,220 @@ func is_daily_in_progress(date: String, level: int) -> bool:
 	return has_puzzle_in_progress() and date != "" and session.daily_date == date and session.level == level
 
 
+## The puzzle with a code (GDD 28.5): an ordinary puzzle, so Started counts and
+## the score, stars and records work as for any puzzle, but it is not chosen
+## from level select, so last_level does not change. Ignored unless
+## check_code(text) is CODE_OK and no puzzle is being made.
+func start_code(text: String) -> void:
+	if is_generating() or check_code(text) != CODE_OK:
+		return
+	var parsed: Dictionary = PuzzleId.parse(PuzzleCode.decode(text))
+	if parsed.is_empty():
+		return
+	_begin_generation(int(parsed["level"]), int(parsed["seed"]), "")
+
+
+## What a typed code is (GDD 28.3). Pure, so the screen can show the message.
+## Spaces and hyphens are dropped; what is left must be exactly eight ASCII
+## letters or digits (CODE_SHAPE), and must make a puzzle (CODE_NO_MATCH).
+static func check_code(text: String) -> int:
+	if text.length() > PuzzleCode.MAX_INPUT:
+		return CODE_SHAPE
+	var count: int = 0
+	for i: int in text.length():
+		var c: int = text.unicode_at(i)
+		if c == 32 or c == 45:
+			continue
+		var is_letter_or_digit: bool = (c >= 48 and c <= 57) or (c >= 65 and c <= 90) or (c >= 97 and c <= 122)
+		if not is_letter_or_digit:
+			return CODE_SHAPE
+		count += 1
+	if count != PuzzleCode.LENGTH:
+		return CODE_SHAPE
+	return CODE_OK if PuzzleCode.decode(text) != "" else CODE_NO_MATCH
+
+
+## A Practice puzzle (GDD 22.2): a Medium puzzle that needs the technique,
+## never the same seed twice in a row. Like start_new_puzzle it makes Medium
+## the last level started. An unknown technique is ignored.
+func start_practice(technique: StringName) -> void:
+	if is_generating():
+		return
+	var table: PackedInt64Array = PracticePuzzle.seeds_for(technique)
+	if table.is_empty():
+		return
+	var start: int = randi()
+	var seed_value: int = PracticePuzzle.seed_for(technique, start)
+	var tries: int = 0
+	while seed_value == _last_practice_seed and tries < table.size():
+		start += 1
+		seed_value = PracticePuzzle.seed_for(technique, start)
+		tries += 1
+	if seed_value < 0:
+		return
+	_last_practice_seed = seed_value
+	settings.last_level = PracticePuzzle.LEVEL
+	_save_settings()
+	_begin_generation(PracticePuzzle.LEVEL, seed_value, "")
+
+
+## Checks 81 typed digits (0 for empty) on the worker thread and emits
+## own_checked. Starts nothing: the screen asks about a puzzle in progress,
+## then calls start_checked_own() (GDD 27.8).
+func start_own(givens: PackedInt32Array) -> void:
+	if is_generating():
+		return
+	_checked_own = null
+	_job = JOB_CHECK
+	var typed: PackedInt32Array = givens.duplicate()
+	if not use_thread:
+		_finish_check(CustomPuzzle.check(typed))
+		return
+	_show_overlay(-1)
+	_thread = Thread.new()
+	var check: Callable = func() -> CustomCheck:
+		return CustomPuzzle.check(typed)
+	if _thread.start(check) != OK:
+		_thread = null
+		_finish_check(CustomPuzzle.check(typed))
+		return
+	set_process(true)
+
+
+func _finish_check(check: CustomCheck) -> void:
+	var leaving: Control = _overlay
+	_overlay = null
+	_pause_on_arrival = false
+	_job = JOB_MAKE
+	var status: int = CustomPuzzle.BAD_INPUT
+	var cells: PackedInt32Array = PackedInt32Array()
+	if check != null:
+		status = check.status
+		cells = check.conflict_cells
+		if status == CustomPuzzle.OK and check.puzzle != null:
+			_checked_own = check.puzzle
+	_leave_overlay(leaving)
+	own_checked.emit(status, cells)
+
+
+## Starts the own puzzle that start_own() checked: abandons any session first,
+## counts no Started, leaves last_level alone, saves the puzzle, clears the
+## typed entry and opens the play screen (GDD 27).
+func start_checked_own() -> void:
+	if is_generating() or _checked_own == null:
+		return
+	var puzzle: Puzzle = _checked_own
+	var created: GameSession = GameSession.create_own(puzzle.id, puzzle.level, puzzle.givens, puzzle.solution, settings.auto_cross, settings.strict_mode)
+	if created == null:
+		push_error("App: the own puzzle could not be started")
+		return
+	_checked_own = null
+	own_entry = PackedInt32Array()
+	_open_session(created)
+	if _host != null:
+		goto(PLAY)
+		if _too_small:
+			_pause_play_screen()
+
+
+func has_over_puzzle() -> bool:
+	return _over_session != null
+
+
+## Try again (GDD 25.5): the same puzzle as a fresh session, with no dialog.
+## Counts Started like any new board, except for an own puzzle, and leaves the
+## last level started alone. Needs the session on_puzzle_over() kept.
+func retry_puzzle() -> void:
+	if is_generating() or _over_session == null:
+		return
+	var fresh: GameSession = _over_session.fresh_copy(settings.auto_cross)
+	if fresh == null:
+		return
+	_open_session(fresh)
+	if _host != null:
+		goto(PLAY)
+		if _too_small:
+			_pause_play_screen()
+
+
+## The third mistake (GDD 25.4). The session is kept for Try again, its save
+## is deleted and nothing is recorded: Started was counted when the board
+## appeared.
+func on_puzzle_over() -> void:
+	if session == null or not session.is_over():
+		return
+	_over_session = session
+	_save_queued = false
+	_writer.remove(path_of(PUZZLE_FILE))
+	_set_session(null)
+	session_changed.emit(null)
+
+
+## "own" for an own puzzle in progress, else the level's name.
+func in_progress_name() -> String:
+	if session == null:
+		return ""
+	return "own" if session.is_own() else Levels.name_of(session.level)
+
+
+## The words of every confirm dialog that starts a puzzle (GDD 22.2, 27.8, 28.4).
+func in_progress_text(question: String) -> String:
+	return IN_PROGRESS_TEXT % [in_progress_name(), question]
+
+
+## Copy buttons call this (GDD 28.2). Only writes; nothing is ever read back.
+func copy_text(text: String) -> void:
+	if clipboard_setter.is_valid():
+		clipboard_setter.call(text)
+
+
+## Practice was tapped on a lesson screen or the lessons list (GDD 22.2).
+## Nothing in progress: the puzzle starts. Otherwise a dialog asks first, over
+## the screen that asked; Keep playing, Back or a tap outside leaves the
+## player there. Ignored while a puzzle is being made.
+func request_practice(technique: StringName) -> void:
+	if is_generating() or PracticePuzzle.seeds_for(technique).is_empty():
+		return
+	if not has_puzzle_in_progress():
+		start_practice(technique)
+		return
+	if _host == null or (_practice_dialog != null and is_instance_valid(_practice_dialog)):
+		return
+	_practice_technique = technique
+	_practice_dialog = ConfirmDialog.new()
+	_practice_dialog.name = "PracticeConfirm"
+	_practice_dialog.setup(current_skin(), in_progress_text(PRACTICE_QUESTION), "Keep playing", "Start new", ThemeFactory.BUTTON_DANGER)
+	_practice_dialog.confirmed.connect(_on_practice_confirmed)
+	_practice_dialog.cancelled.connect(_close_practice_dialog)
+	_host.add_child(_practice_dialog)
+	_practice_dialog.show_dialog()
+	_keep_overlay_on_top()
+
+
+## True while the Practice dialog is open.
+func is_practice_dialog_open() -> bool:
+	return _practice_dialog != null and is_instance_valid(_practice_dialog) and _practice_dialog.is_open()
+
+
+func _on_practice_confirmed() -> void:
+	var technique: StringName = _practice_technique
+	_close_practice_dialog()
+	abandon_puzzle()
+	start_practice(technique)
+
+
+func _close_practice_dialog() -> void:
+	_practice_technique = &""
+	if _practice_dialog != null and is_instance_valid(_practice_dialog):
+		if _practice_dialog.get_parent() != null:
+			_practice_dialog.get_parent().remove_child(_practice_dialog)
+		_practice_dialog.queue_free()
+	_practice_dialog = null
+
+
 func _begin_generation(level: int, seed_value: int, daily_date: String) -> void:
 	_making_daily = daily_date
+	_job = JOB_MAKE
 	generation_started.emit(level)
 	if not use_thread:
 		_finish_generation(PuzzleSource.get_puzzle(level, seed_value))
@@ -467,12 +826,30 @@ func on_puzzle_completed() -> CompletionResult:
 	if session == null or not session.is_completed:
 		return null
 	var result: CompletionResult = CompletionResult.new()
-	result.level = session.level
 	result.seconds = session.elapsed_seconds()
+	result.hints_used = session.hints_bought
+	result.strict = session.strict
+	result.mistakes = session.mistakes
+	result.code = PuzzleCode.encode(session.puzzle_id)
+	if not session.counts_for_records():
+		# An own puzzle changes nothing but its own file (GDD 27.5): no stats,
+		# scores, daily, career, history or trophy function is called.
+		if session.is_own():
+			result.own = true
+			result.own_level = session.level
+		result.level = -1
+		_save_queued = false
+		_writer.remove(path_of(PUZZLE_FILE))
+		_set_session(null)
+		session_changed.emit(null)
+		return result
+	result.level = session.level
 	result.points_after_hints = session.score()
 	result.time_bonus = session.time_bonus()
 	result.final_score = session.final_score()
-	result.hints_used = session.hints_bought
+	result.stars = Stars.for_result(result.level, result.seconds, result.hints_used)
+	result.rank_before = career.rank()
+	result.rank_after = result.rank_before
 	# A puzzle that comes back after a kill between the stats write and the
 	# delete was counted already: it adds nothing anywhere.
 	var repeat: bool = stats.has_completed(session.puzzle_id)
@@ -491,7 +868,10 @@ func on_puzzle_completed() -> CompletionResult:
 			result.daily_date = session.daily_date
 			result.first_solve_of_day = daily.record(session.daily_date, result.level, result.seconds, result.final_score, day)
 			result.streak = daily.current_streak(day)
-		for id: StringName in TrophyRules.earned_now(stats, daily, lessons.finished_count(), LESSON_COUNT, result):
+		career.add(result.final_score, result.stars)
+		result.rank_after = career.rank()
+		history.add(result.level, result.seconds)
+		for id: StringName in _earned_now(result):
 			if trophies.award(id, day):
 				result.new_trophies.append(id)
 	elif session.daily_date != "":
@@ -525,6 +905,8 @@ func _commit_completion(repeat: bool) -> bool:
 			SCORES_FILE: scoreboard.to_dict(),
 			DAILY_FILE: daily.to_dict(),
 			TROPHIES_FILE: trophies.to_dict(),
+			CAREER_FILE: career.to_dict(),
+			HISTORY_FILE: history.to_dict(),
 		}
 		for file_name: String in records:
 			var text: String = _text_of(records[file_name] as Dictionary)
@@ -556,22 +938,15 @@ func _finish_generation(puzzle: Puzzle) -> void:
 	_making_daily = ""
 	var created: GameSession = null
 	if puzzle != null:
-		created = GameSession.create(puzzle.id, puzzle.level, puzzle.givens, puzzle.solution, settings.auto_cross)
+		created = GameSession.create(puzzle.id, puzzle.level, puzzle.givens, puzzle.solution, settings.auto_cross, settings.strict_mode)
 	if created == null:
 		push_error("App: the puzzle could not be made")
 		_pause_on_arrival = false
 		_leave_overlay(leaving)
 		generation_finished.emit(null)
 		return
-	if session != null:
-		abandon_puzzle()
 	created.daily_date = made_daily
-	_set_session(created)
-	stats.record_start(created.level)
-	_save_stats()
-	save_session()
-	stats_changed.emit()
-	session_changed.emit(created)
+	_open_session(created)
 	generation_finished.emit(created)
 	if _host != null:
 		goto(PLAY)
@@ -583,7 +958,27 @@ func _finish_generation(puzzle: Puzzle) -> void:
 	_leave_overlay(leaving)
 
 
+## Makes created the puzzle in progress, abandoning any other first (there is
+## never more than one). A board that counts for records counts as Started;
+## an own puzzle does not. Saves it and tells the screens.
+func _open_session(created: GameSession) -> void:
+	if session != null:
+		abandon_puzzle()
+	_set_session(created)
+	var counts: bool = created.counts_for_records()
+	if counts:
+		stats.record_start(created.level)
+		_save_stats()
+	save_session()
+	if counts:
+		stats_changed.emit()
+	session_changed.emit(created)
+
+
 func _set_session(new_session: GameSession) -> void:
+	# The over session is dropped when any other session is set (18.7).
+	if new_session != null:
+		_over_session = null
 	if session != null:
 		for pair: Array in _session_links():
 			if session.is_connected(pair[0], pair[1]):
@@ -600,6 +995,7 @@ func _session_links() -> Array[Array]:
 		[&"board_changed", _on_board_changed],
 		[&"mode_changed", _on_mode_changed],
 		[&"hint_changed", _on_hint_changed],
+		[&"puzzle_over", on_puzzle_over],
 	]
 
 
@@ -663,13 +1059,33 @@ func set_show_candidates(on: bool) -> void:
 	settings_changed.emit()
 
 
-## Clears every level's stats; the level of a puzzle in progress keeps
-## Started at 1. Lesson progress is kept (Bart, Hard Stop 1).
+## Strict mode (GDD 25.1). Only puzzles made afterwards use it: a session
+## keeps the mode it started with.
+func set_strict_mode(on: bool) -> void:
+	settings.strict_mode = on
+	_save_settings()
+	settings_changed.emit()
+
+
+## Show timer (GDD 26). The play screen and the pause menu apply it at once.
+func set_show_timer(on: bool) -> void:
+	settings.show_timer = on
+	_save_settings()
+	settings_changed.emit()
+
+
+## Clears every level's stats, the Top 10 and the progress chart; the level
+## of a puzzle in progress keeps Started at 1 (an own puzzle has no Started to
+## keep). Lesson progress, the career and the trophies are kept (Bart, Hard
+## Stop 1; GDD 29.5).
 func reset_stats() -> void:
-	stats.reset(session.level if has_puzzle_in_progress() else -1)
+	var counted: bool = has_puzzle_in_progress() and session.counts_for_records()
+	stats.reset(session.level if counted else -1)
 	scoreboard.reset()
+	history.clear()
 	_save_stats()
 	_save_scores()
+	_save_history()
 	stats_changed.emit()
 	records_changed.emit()
 
@@ -679,7 +1095,7 @@ func record_lesson_finished(lesson_id: String) -> void:
 		_save_lessons()
 		stats_changed.emit()
 		var earned: bool = false
-		for id: StringName in TrophyRules.earned_now(stats, daily, lessons.finished_count(), LESSON_COUNT, null):
+		for id: StringName in _earned_now(null):
 			if trophies.award(id, today()):
 				earned = true
 		if earned:
@@ -822,6 +1238,8 @@ func goto(screen: StringName, payload: Variant = null) -> void:
 	_names.append(screen)
 	if screen == LESSON:
 		_wire_lesson(node, payload)
+	elif screen == LESSONS and node.has_signal(&"practice_requested"):
+		node.connect(&"practice_requested", request_practice)
 	_keep_overlay_on_top()
 	_animate_in(node)
 
@@ -833,6 +1251,10 @@ func goto(screen: StringName, payload: Variant = null) -> void:
 ## app, after saving (GDD 15.0).
 func go_back() -> void:
 	if is_generating() or _stack.is_empty():
+		return
+	# The Practice dialog sits over the screens: Back means Keep playing.
+	if is_practice_dialog_open():
+		_practice_dialog.cancel()
 		return
 	var top: Control = _stack.back()
 	# Under the too small message, Back in the pause menu does nothing: it
@@ -909,6 +1331,8 @@ func _wire_lesson(node: Control, payload: Variant) -> void:
 		node.connect(&"finished", record_lesson_finished)
 	if node.has_signal(&"closed"):
 		node.connect(&"closed", go_back)
+	if node.has_signal(&"practice_requested"):
+		node.connect(&"practice_requested", request_practice)
 	if payload != null and node.has_method(&"start"):
 		node.call(&"start", payload)
 

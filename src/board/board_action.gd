@@ -4,7 +4,9 @@ class_name BoardAction extends RefCounted
 ## shows it to the gate (lessons) before mapping it to a GameSession call.
 ## Owner: board-input-dev.
 
-enum Kind { CELL, PAD, MODE, ERASE, UNDO }
+## REDO is new in 1.2. A tap on a cell with a digit held is a CELL action that
+## never reaches a gate (lessons never hold a digit).
+enum Kind { CELL, PAD, MODE, ERASE, UNDO, REDO }
 
 var kind: int
 ## The tapped cell, 0 to 80, for CELL. -1 for every other kind.

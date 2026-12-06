@@ -8,8 +8,14 @@ extends "res://tests/unit_test.gd"
 ## placement step's cell and digit are found by NextStep.placements_by for
 ## the technique the screen names. Preset crosses are not checked against
 ## the rules (lesson 2 sets a wrong one on purpose).
+## Lessons 6 to 8 (version 1.2) are held to the same checks, with two honest
+## differences: a cross is also right when the lesson's technique (pointing,
+## claiming, naked pair) removes it from the ring the screen shows, and the
+## final placement is a naked single in that ring, after the crosses. The
+## proofs for those lessons are in test_lesson_techniques.gd.
 
 const Lx := preload("res://tests/lessons/lesson_fixtures.gd")
+const Proof := preload("res://tests/lessons/lesson_proof.gd")
 
 ## GDD 11.2 and LESSONS.md section 4: lessons 3 to 5 carry the titles hints name.
 const TITLES: Dictionary[int, String] = {
@@ -18,20 +24,23 @@ const TITLES: Dictionary[int, String] = {
 	3: "Last empty cell",
 	4: "Hidden single",
 	5: "Naked single",
+	6: "Pointing",
+	7: "Claiming",
+	8: "Naked pair",
 }
 
 
 func test_every_file_parses() -> void:
 	var names: PackedStringArray = Lx.data_file_names()
-	assert_eq(names.size(), 5, "v1 has lessons 1 to 5")
+	assert_eq(names.size(), 8, "version 1.2 has lessons 1 to 8")
 	for file_name: String in names:
 		var reason: String = LessonLibrary.check(Lx.read(file_name))
 		assert_eq(reason, "", "%s is valid" % file_name)
 
 
-func test_load_all_gives_lessons_one_to_five_in_order() -> void:
+func test_load_all_gives_lessons_one_to_eight_in_order() -> void:
 	var lessons: Array[Lesson] = LessonLibrary.load_all()
-	assert_eq(lessons.size(), 5)
+	assert_eq(lessons.size(), 8)
 	for i: int in lessons.size():
 		var lesson: Lesson = lessons[i]
 		assert_eq(lesson.number, i + 1)
@@ -50,8 +59,9 @@ func test_hint_lesson_titles_name_real_lessons() -> void:
 
 
 func test_screen_counts_match_lessons_md() -> void:
-	var expected: Array[int] = [6, 8, 5, 6, 6]
+	var expected: Array[int] = [6, 8, 5, 6, 6, 6, 6, 5]
 	var lessons: Array[Lesson] = LessonLibrary.load_all()
+	assert_eq(lessons.size(), expected.size())
 	for i: int in mini(lessons.size(), expected.size()):
 		assert_eq(lessons[i].screens.size(), expected[i], "screens in lesson %d" % (i + 1))
 
@@ -192,8 +202,15 @@ func _check_pad_step(lesson: Lesson, screen: LessonScreen, session: GameSession,
 		var grid: PackedInt32Array = session.board.digits.duplicate()
 		assert_eq(grid[cell], 0, label + ": places into an empty cell")
 		assert_eq(d, lesson.solution[cell], label + ": the placed digit is the solution's")
-		var found: Array[Vector2i] = NextStep.placements_by(grid, screen.technique)
-		assert_true(found.has(Vector2i(cell, d)), "%s: %s finds %d in %s" % [label, screen.technique, d, LessonLibrary.cell_name(cell)])
+		if lesson.number >= 6:
+			# The ring decides: the cell is a naked single once the lesson's
+			# crosses are in it (docs/LESSONS.md section 9, item 2).
+			assert_eq(screen.technique, &"naked_single", label + ": lessons 6 to 8 place a naked single")
+			var ring: PackedInt32Array = Proof.ring(session.board)
+			assert_eq(ring[cell], 1 << (d - 1), "%s: %s has only %d left in its ring" % [label, LessonLibrary.cell_name(cell), d])
+		else:
+			var found: Array[Vector2i] = NextStep.placements_by(grid, screen.technique)
+			assert_true(found.has(Vector2i(cell, d)), "%s: %s finds %d in %s" % [label, screen.technique, d, LessonLibrary.cell_name(cell)])
 		var result: ActionResult = session.press_digit(d)
 		assert_true(result.applied, label + " places the digit")
 		assert_eq(session.board.digit(cell), d)
@@ -202,11 +219,25 @@ func _check_pad_step(lesson: Lesson, screen: LessonScreen, session: GameSession,
 	var ruled_out: bool = session.board.is_ruled_out(cell, d)
 	if was_crossed:
 		assert_false(ruled_out, "%s: restores %d, which nothing rules out in %s" % [label, d, LessonLibrary.cell_name(cell)])
+	elif lesson.number >= 6 and not ruled_out:
+		# Lessons 6 to 8: the technique rules it out, not a digit in a peer.
+		assert_true(_technique_removes(lesson, screen, cell, d),
+			"%s: %s removes %d from %s" % [label, Proof.TECHNIQUE_OF[lesson.number], d, LessonLibrary.cell_name(cell)])
 	else:
 		assert_true(ruled_out, "%s: crosses %d, which is ruled out in %s" % [label, d, LessonLibrary.cell_name(cell)])
 	var applied: ActionResult = session.press_digit(d)
 	assert_true(applied.applied, label + " changes the ring")
 	assert_eq(session.board.is_crossed(cell, d), not was_crossed)
+
+
+## Whether the lesson's technique, on the ring the screen starts with, gives
+## the elimination of d from cell.
+func _technique_removes(lesson: Lesson, screen: LessonScreen, cell: int, d: int) -> bool:
+	var ring: PackedInt32Array = Proof.ring_of(screen)
+	for pattern: Proof.Pattern in Proof.patterns(Proof.TECHNIQUE_OF[lesson.number], ring):
+		if pattern.gives(cell, d):
+			return true
+	return false
 
 
 ## Whether playing the answer places a digit: a pad step while the mode is

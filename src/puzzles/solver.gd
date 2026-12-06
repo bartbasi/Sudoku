@@ -20,6 +20,11 @@ var _empties: PackedInt32Array = PackedInt32Array()
 var _limit: int = 1
 var _count: int = 0
 var _first: PackedInt32Array = PackedInt32Array()
+## Work cap: the search stops once it has visited this many nodes. 0 means no
+## cap, which is what every caller before the custom puzzle check gets.
+var _max_nodes: int = 0
+var _nodes: int = 0
+var _aborted: bool = false
 
 
 ## Counts solutions, stopping at limit. limit 2 answers "exactly one?".
@@ -42,6 +47,23 @@ static func solve(grid: PackedInt32Array) -> PackedInt32Array:
 	solver._limit = 1
 	solver._search()
 	return solver._first
+
+
+## Like count_solutions(), but gives up after max_nodes search nodes (one node
+## is one call of the search, about one guess). Returns the count, or -1 if the
+## cap was hit before the search could tell: fewer than limit solutions found
+## and the tree not fully searched. Reaching limit always returns limit, even
+## when the cap hit afterwards. max_nodes below 1 means no cap.
+static func count_solutions_capped(grid: PackedInt32Array, limit: int, max_nodes: int) -> int:
+	var solver: Solver = Solver.new()
+	if not solver._load(grid):
+		return 0
+	solver._limit = maxi(limit, 1)
+	solver._max_nodes = maxi(max_nodes, 0)
+	solver._search()
+	if solver._aborted and solver._count < solver._limit:
+		return -1
+	return solver._count
 
 
 func _load(grid: PackedInt32Array) -> bool:
@@ -75,6 +97,11 @@ func _load(grid: PackedInt32Array) -> bool:
 
 
 func _search() -> void:
+	if _max_nodes > 0:
+		_nodes += 1
+		if _nodes > _max_nodes:
+			_aborted = true
+			return
 	var cells: PackedInt32Array = _cells
 	var row_used: PackedInt32Array = _row_used
 	var col_used: PackedInt32Array = _col_used
@@ -123,5 +150,5 @@ func _search() -> void:
 		col_used[c] &= ~bit
 		box_used[b] &= ~bit
 		cells[best] = 0
-		if _count >= _limit:
+		if _count >= _limit or _aborted:
 			return

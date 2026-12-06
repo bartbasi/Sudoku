@@ -257,19 +257,21 @@ func test_text_pointing() -> void:
 		targets.append(cell(5, c))
 	assert_eq(hint.eliminations, expected)
 	assert_eq(hint.targets, targets)
-	assert_eq(hint.lesson_title, "")
+	assert_eq(hint.lesson_title, "Lesson: Pointing")
 
 
 func test_text_claiming() -> void:
 	var hint: Hint = NextStep.find(PackedInt32Array(), Board.create(Boards.claiming_board(false)))
 	var reasons: Array[int] = [cell(1, 1), cell(1, 2), cell(1, 3)]
 	expect_text(hint, &"claiming", "In this row, 3 can only go in one box. So cross 3 out in the rest of that box.", reasons)
+	assert_eq(hint.lesson_title, "Lesson: Claiming")
 
 
 func test_text_naked_pair() -> void:
 	var hint: Hint = hint_for_candidates(Boards.naked_pair_board(false))
 	var reasons: Array[int] = [cell(9, 1), cell(9, 2)]
 	expect_text(hint, &"naked_pair", "These two cells can only hold 2 and 9. So cross 2 and 9 out in the rest of this box.", reasons)
+	assert_eq(hint.lesson_title, "Lesson: Naked pair")
 
 
 func test_text_hidden_pair() -> void:
@@ -278,6 +280,7 @@ func test_text_hidden_pair() -> void:
 	expect_text(hint, &"hidden_pair", "In this column, 1 and 8 can only go in these two cells. So cross out every other digit in them.", reasons)
 	assert_eq(hint.targets, PackedInt32Array([cell(2, 4), cell(7, 4)]))
 	assert_eq(hint.eliminations, PackedInt32Array([mark_index(2, 4, 3), mark_index(7, 4, 5), mark_index(7, 4, 9)]))
+	assert_eq(hint.lesson_title, "")
 
 
 func test_text_naked_triple() -> void:
@@ -381,3 +384,29 @@ func test_placements_by_other_techniques_and_bad_grids() -> void:
 	clash[1] = 5
 	clash[2] = 5
 	assert_eq(NextStep.placements_by(clash, &"hidden_single"), none)
+
+
+func test_no_fallback_gives_the_none_hint() -> void:
+	# A full board has no step at all.
+	var board: Board = Board.create(KnownPuzzles.EXPERT_SOLUTION)
+	var hint: Hint = NextStep.find(KnownPuzzles.EXPERT_SOLUTION, board, false)
+	assert_eq(hint.technique, &"none")
+	assert_eq(hint.technique_name, "")
+	assert_eq(hint.text, "There is no simple step here. This puzzle needs a technique beyond Expert.")
+	assert_eq(hint.targets, PackedInt32Array())
+	assert_eq(hint.reasons, PackedInt32Array())
+	assert_eq(hint.eliminations, PackedInt32Array())
+	assert_eq(hint.placement_cell, -1)
+	assert_eq(hint.placement_digit, 0)
+	assert_eq(hint.lesson_title, "")
+	# The default still gives the fallback, or a step.
+	assert_ne(NextStep.find(KnownPuzzles.EXPERT_SOLUTION, board).technique, &"none")
+
+
+func test_no_fallback_changes_nothing_when_a_step_exists() -> void:
+	var board: Board = Board.create(Boards.hidden_single_board(false))
+	var a: Hint = NextStep.find(PackedInt32Array(), board)
+	var b: Hint = NextStep.find(PackedInt32Array(), board, false)
+	assert_eq(a.technique, b.technique)
+	assert_eq(a.text, b.text)
+	assert_eq(a.targets, b.targets)

@@ -7,7 +7,7 @@ extends "res://tests/unit_test.gd"
 const CONTRACT: Array[StringName] = [
 	&"undo", &"erase", &"mode_place", &"mode_cross_out", &"hint", &"pause",
 	&"play", &"settings", &"back", &"close", &"check", &"lock", &"coffee",
-	&"trophy", &"calendar", &"flame", &"star", &"medal", &"next",
+	&"trophy", &"calendar", &"flame", &"star", &"medal", &"next", &"redo", &"shield",
 ]
 const SIDES: Array[float] = [10.0, 20.0, 24.0, 48.0, 96.0, 512.0]
 const SKIN_PATHS: Array[String] = [
@@ -24,7 +24,7 @@ func _skins() -> Array[GameSkin]:
 
 
 func test_icon_list_matches_the_contract() -> void:
-	assert_eq(Icons.ALL.size(), CONTRACT.size(), "nineteen icons")
+	assert_eq(Icons.ALL.size(), CONTRACT.size(), "twenty-one icons")
 	for icon: StringName in CONTRACT:
 		assert_true(Icons.has_icon(icon), "has %s" % icon)
 
@@ -177,3 +177,50 @@ func test_star_is_one_pointed_shape_with_the_tip_up() -> void:
 			bottom = maxf(bottom, point.y)
 	assert_true(absf(top - 26.0) < 1.0, "the tip is 2.6 units from the top, at %.1f" % top)
 	assert_true(bottom > 200.0 and bottom < 215.0, "two feet near 20.7 units, at %.1f" % bottom)
+
+
+func test_redo_is_undo_mirrored() -> void:
+	assert_eq(Icons.REDO, &"redo", "constant")
+	assert_eq(Icons.ALL.size(), 21, "21 icons since 1.2")
+	for side: float in [24.0, 96.0]:
+		var rect: Rect2 = Rect2(0.0, 0.0, side, side)
+		var undo: Array[PackedVector2Array] = Icons.polygons(Icons.UNDO, rect)
+		var redo: Array[PackedVector2Array] = Icons.polygons(Icons.REDO, rect)
+		assert_eq(undo.size(), redo.size(), "same number of strokes at %d" % side)
+		var undo_left: float = side
+		var redo_right: float = 0.0
+		var undo_area: float = 0.0
+		var redo_area: float = 0.0
+		for shape: PackedVector2Array in undo:
+			undo_area += absf(_area(shape))
+			for point: Vector2 in shape:
+				undo_left = minf(undo_left, point.x)
+		for shape: PackedVector2Array in redo:
+			redo_area += absf(_area(shape))
+			for point: Vector2 in shape:
+				redo_right = maxf(redo_right, point.x)
+		assert_true(absf((side - redo_right) - undo_left) < 0.01 * side, "the arrow curls the other way at %d" % side)
+		assert_true(absf(undo_area - redo_area) < 0.01 * side * side, "same ink at %d" % side)
+
+
+func test_shield_is_an_outline_with_a_diamond_core() -> void:
+	assert_eq(Icons.SHIELD, &"shield", "constant")
+	var rect: Rect2 = Rect2(0.0, 0.0, 240.0, 240.0)
+	var shapes: Array[PackedVector2Array] = Icons.polygons(Icons.SHIELD, rect)
+	# Seven strokes of the closed outline and the core.
+	assert_eq(shapes.size(), 8, "seven outline segments and one core")
+	var core: PackedVector2Array = shapes[shapes.size() - 1]
+	assert_eq(core.size(), 4, "the core is a diamond")
+	assert_true(absf(absf(_area(core)) - 0.5 * 6.0 * 7.0 * 100.0) < 1.0, "the diamond of 6 by 7 units")
+
+
+func test_new_icons_draw_in_all_five_skins() -> void:
+	var item: RID = RenderingServer.canvas_item_create()
+	for skin: GameSkin in _skins():
+		for icon: StringName in [Icons.REDO, Icons.SHIELD]:
+			for color: Color in [skin.button_text, skin.text, skin.sticker_text, skin.celebrate_text, skin.mode_toggle_active_text, skin.button_disabled_text]:
+				for side: float in SIDES:
+					assert_true(Icons.polygons(icon, Rect2(0, 0, side, side)).size() > 0, "%s has shapes at %d in %s" % [icon, side, skin.id])
+					Icons.draw_rid(item, icon, Rect2(0, 0, side, side), color)
+		RenderingServer.canvas_item_clear(item)
+	RenderingServer.free_rid(item)

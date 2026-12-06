@@ -22,8 +22,14 @@ const KEY_MIN: float = 40.0
 const KEY_MAX: float = 64.0
 ## Width of the pad's right column, as a multiple of a digit key's width.
 const ACTION_RATIO: float = 1.8
-## Narrowest right column (CROSS OUT must fit).
-const ACTION_MIN: float = 116.0
+## Narrowest right column by the ratio rule: three tool faces of 40 and two
+## gaps of 8 (DESIGN_SYSTEM.md 12.2).
+const ACTION_MIN: float = 136.0
+## Narrowest right column at all, used only when ACTION_MIN would leave a digit
+## key under KEY_W_MIN (CROSS OUT must fit: it needs 111, 3.5).
+const ACTION_FLOOR: float = 116.0
+## Narrowest digit key before the right column gives way to ACTION_FLOOR.
+const KEY_W_MIN: float = 48.0
 ## Widest right column.
 const ACTION_MAX: float = 160.0
 ## A digit key's face is never wider than this many times its height. When
@@ -118,8 +124,22 @@ static func arrangement(content: Rect2, skin: GameSkin) -> int:
 static func pad_faces_width(column_w: float, key_h: float, skin: GameSkin) -> float:
 	var full: float = maxf(0.0, column_w - skin.shadow_offset)
 	var key_w: float = KEY_ASPECT_MAX * key_h
+	# A key this wide is far over KEY_W_MIN, so the floor of action_width never applies here.
 	var widest: float = 3.0 * key_w + 2.0 * skin.space_s + skin.group_gap + clampf(ACTION_RATIO * key_w, ACTION_MIN, ACTION_MAX)
 	return minf(full, widest)
+
+
+## The width of the pad's right column when the three digit columns and the
+## column share rest (the pad's faces minus its two key gaps and group_gap),
+## by the rule of DESIGN_SYSTEM.md 12.2: ACTION_RATIO times a key, clamped to
+## ACTION_MIN and ACTION_MAX; when that would leave a digit key under
+## KEY_W_MIN, the larger of ACTION_FLOOR and what the keys leave at KEY_W_MIN.
+## A digit key is then (rest - action_width(rest)) / 3.
+static func action_width(rest: float) -> float:
+	var action: float = clampf(ACTION_RATIO * rest / (3.0 + ACTION_RATIO), ACTION_MIN, ACTION_MAX)
+	if (rest - action) / 3.0 < KEY_W_MIN - 0.01:
+		action = maxf(ACTION_FLOOR, rest - 3.0 * KEY_W_MIN)
+	return action
 
 
 ## What the board block adds past the cells: the outer line and the shadow.

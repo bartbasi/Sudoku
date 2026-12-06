@@ -20,12 +20,16 @@ extends Control
 
 signal finished(lesson_id: String)             # the last step's answer is done (GDD 15.4)
 signal closed()
+## Practice on the last screen of lessons 6 to 8 (GDD 22.2): the technique to
+## practice. App starts the practice puzzle; the player stays where it is.
+signal practice_requested(technique: StringName)
 
 const Card := preload("res://src/lessons/lesson_card.gd")
 const ControlMarks := preload("res://src/lessons/control_marks.gd")
 const TouchArea := preload("res://src/lessons/touch_area.gd")
 
 const NEXT_TEXT: String = "Next"
+const PRACTICE_TEXT: String = "Practice"
 ## The body text steps down through these label variations on short
 ## screens (4.8): 14, 13, then 12 dp.
 const STEP_DOWN: Array[StringName] = [ThemeFactory.BODY, ThemeFactory.BODY_SMALL, ThemeFactory.BODY_SMALL_12]
@@ -39,7 +43,7 @@ const PRAISE_RISE: float = 16.0
 ## The skin for layout and drawing. Null means the Skins autoload's current
 ## skin, which is what the game uses; tests and captures set one.
 var skin: GameSkin = null
-## How many lessons there are, for "Lesson 2 of 5". 0 means count the
+## How many lessons there are, for "Lesson 2 of 8". 0 means count the
 ## lessons LessonLibrary loads.
 var lesson_total: int = 0
 ## The safe area in this control's coordinates. No area means
@@ -60,6 +64,8 @@ var marks: ControlMarks = null
 var praise_card: PanelContainer = null
 var praise_label: Label = null
 var next_button: Button = null
+## Shown beside Next on the last screen of lessons 6 to 8, once answered.
+var practice_button: Button = null
 
 var _finished_sent: bool = false
 var _card_x: float = 0.0
@@ -95,6 +101,7 @@ func ensure_built() -> void:
 	area.header_height = 0.0
 	add_child(area)
 	area.controller.gate = _gate
+	area.controller.allow_digit_first = false
 	area.controller.action_applied.connect(_on_action_applied)
 	area.pad.gui_input.connect(_on_pad_input)
 	marks = ControlMarks.new()
@@ -132,6 +139,8 @@ func show_screen(index: int) -> void:
 	session = screen.build_session()
 	goal = LessonGoal.create(screen)
 	area.setup(session)
+	# Cell first only (GDD 23.7): no digit is ever held in a lesson.
+	area.controller.allow_digit_first = false
 	area.view.lesson_marks = screen.marked_cells
 	marks.controls = screen.marked_controls
 	card.set_header("Lesson %d of %d" % [lesson.number, maxi(lesson_total, lesson.number)],
@@ -180,6 +189,15 @@ func close() -> void:
 	closed.emit()
 
 
+## Practice: asks App for a practice puzzle of this lesson's technique. The
+## player stays on the last screen. Does nothing unless the button shows.
+func press_practice() -> void:
+	if lesson == null or practice_button == null or not practice_button.visible or not is_praise_showing():
+		return
+	Motion.press(practice_button)
+	practice_requested.emit(lesson.practice_technique())
+
+
 # The gate ---------------------------------------------------------------------
 
 ## BoardController asks before every tap reaches the session.
@@ -216,6 +234,8 @@ func dropped_pad_tap(control: StringName) -> void:
 	var kind: int = -1
 	if control == NumberPad.UNDO and not pad.is_undo_enabled():
 		kind = BoardAction.Kind.UNDO
+	elif control == NumberPad.REDO and not pad.is_redo_enabled():
+		kind = BoardAction.Kind.REDO
 	elif (control == NumberPad.PLACE and pad.mode() == GameSession.Mode.PLACE) 			or (control == NumberPad.CROSS_OUT and pad.mode() == GameSession.Mode.CROSS_OUT):
 		kind = BoardAction.Kind.MODE
 	if kind < 0 or goal.is_complete():
@@ -266,6 +286,7 @@ func _show_praise() -> void:
 	card.show_step()
 	marks.clear()
 	praise_label.text = current_screen().praise
+	_set_buttons()
 	praise_card.visible = true
 	_layout_praise()
 	_stop(_praise_in)
@@ -279,9 +300,20 @@ func _show_praise() -> void:
 	_praise_in.tween_property(praise_card, ^"position:y", _praise_y, Motion.PRAISE_IN).set_trans(Motion.trans(&"PRAISE_IN")).set_ease(Motion.ease_of(&"PRAISE_IN"))
 
 
+## One full width Next, or Practice and Next side by side on the last screen
+## of a lesson with a practice (DESIGN_SYSTEM.md 12.12).
+func _set_buttons() -> void:
+	var two: bool = is_last_screen() and lesson != null and lesson.practice_technique() != &""
+	practice_button.visible = two
+	var variation: StringName = ThemeFactory.BUTTON_HALF_PRIMARY if two else ThemeFactory.BUTTON_PRIMARY
+	next_button.theme_type_variation = variation
+	next_button.text = ThemeFactory.display_text(variation, NEXT_TEXT)
+
+
 func _hide_praise() -> void:
 	_stop(_praise_in)
 	praise_card.visible = false
+	practice_button.visible = false
 	praise_card.modulate.a = 1.0
 
 
@@ -325,14 +357,30 @@ func _build_praise() -> void:
 	praise_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	praise_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line.add_child(praise_label)
+	var buttons: HBoxContainer = HBoxContainer.new()
+	buttons.name = "Buttons"
+	buttons.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rows.add_child(buttons)
+	practice_button = Button.new()
+	practice_button.name = "Practice"
+	practice_button.theme_type_variation = ThemeFactory.BUTTON_HALF
+	practice_button.text = ThemeFactory.display_text(ThemeFactory.BUTTON_HALF, PRACTICE_TEXT)
+	practice_button.icon = Icons.texture(Icons.PLAY, Icons.SIZE_BUTTON)
+	practice_button.custom_minimum_size.y = Layout.BUTTON_TALL
+	practice_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	practice_button.focus_mode = Control.FOCUS_NONE
+	practice_button.visible = false
+	practice_button.pressed.connect(press_practice)
+	buttons.add_child(practice_button)
 	next_button = Button.new()
 	next_button.name = "Next"
 	next_button.theme_type_variation = ThemeFactory.BUTTON_PRIMARY
 	next_button.text = ThemeFactory.display_text(ThemeFactory.BUTTON_PRIMARY, NEXT_TEXT)
 	next_button.custom_minimum_size.y = Layout.BUTTON_TALL
+	next_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	next_button.focus_mode = Control.FOCUS_NONE
 	next_button.pressed.connect(press_next)
-	rows.add_child(next_button)
+	buttons.add_child(next_button)
 
 
 func _current_skin() -> GameSkin:
@@ -352,7 +400,7 @@ func _apply_skin() -> void:
 	card.apply_skin(current)
 	if current == null:
 		return
-	for box: BoxContainer in [praise_card.get_node(^"Rows") as BoxContainer, praise_card.get_node(^"Rows/Line") as BoxContainer]:
+	for box: BoxContainer in [praise_card.get_node(^"Rows") as BoxContainer, praise_card.get_node(^"Rows/Line") as BoxContainer, praise_card.get_node(^"Rows/Buttons") as BoxContainer]:
 		box.add_theme_constant_override(&"separation", roundi(current.space_s))
 
 

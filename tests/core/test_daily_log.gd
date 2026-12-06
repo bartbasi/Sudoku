@@ -80,7 +80,9 @@ func test_streaks() -> void:
 	_on_time(daily, "2026-12-03")
 	assert_eq(daily.current_streak("2026-12-03"), 3)
 	assert_eq(daily.current_streak("2026-12-04"), 3, "today not done yet: count from yesterday")
-	assert_eq(daily.current_streak("2026-12-05"), 0, "a missed day breaks it")
+	# One missed day is saved (GDD 31): 4 Dec is saved and 5 Dec is still open.
+	assert_eq(daily.current_streak("2026-12-05"), 3, "one missed day is saved")
+	assert_eq(daily.current_streak("2026-12-06"), 0, "two missed days break it")
 	assert_eq(daily.best_streak(), 3)
 	assert_eq(daily.current_streak("junk"), 0)
 	assert_eq(daily.current_streak(""), 0)
@@ -106,8 +108,9 @@ func test_old_day_played_late_does_not_count() -> void:
 	_on_time(daily, "2026-12-03")
 	daily.record("2026-12-02", Levels.EASY, 300, 150, "2026-12-03")
 	assert_true(daily.is_done("2026-12-02"))
-	assert_eq(daily.current_streak("2026-12-03"), 1, "the late day does not join the run")
-	assert_eq(daily.best_streak(), 1)
+	# 2 Dec is not on time, so it is a missed day; the saver covers it (GDD 31.2).
+	assert_eq(daily.current_streak("2026-12-03"), 2, "the late day does not join the run; the saver covers it")
+	assert_eq(daily.best_streak(), 2)
 	assert_eq(daily.days_done(), 3)
 
 

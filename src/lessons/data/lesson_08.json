@@ -1,0 +1,114 @@
+{
+  "format": 1,
+  "id": "lesson_08",
+  "number": 8,
+  "title": "Naked pair",
+  "subtitle": "Two cells with the same two digits",
+  "solution": "314752698968431257527896134836145972792683541451279386289364715175928463643517829",
+  "screens": [
+    {
+      "board": ".14.......68......527........614..727.............93....93........9....3..3.....9",
+      "start": { "selected": null, "mode": "place", "placed": {}, "crossed": { "r1c1": [1, 2, 4, 5, 6, 7, 8], "r2c1": [1, 2, 4, 5, 6, 7, 8], "r4c1": [1, 2, 4, 5, 6, 7] } },
+      "marked_cells": ["r1c1", "r2c1"],
+      "marked_controls": [],
+      "text": "Look at the two marked cells. Each has only two digits left in its ring: 3 and 9. Two cells with the same two digits is called a naked pair. Tap the upper marked cell.",
+      "goal": {
+        "order": "any",
+        "steps": [ { "action": "cell", "cell": "r1c1" } ],
+        "technique": ""
+      },
+      "praise": "Good. This cell can only be 3 or 9.",
+      "wrong": [
+        { "match": { "action": "cell", "cells": ["r2c1"] }, "text": "That one is marked too, but tap the upper one first." },
+        { "match": { "action": "cell", "cells": "other" }, "text": "That is not one of the marked cells. Tap the upper marked cell." },
+        { "match": { "action": "pad" }, "text": "First pick a cell. Tap the upper marked cell." },
+        { "match": { "action": "mode" }, "text": "That switch is for later. Tap the upper marked cell." }
+      ],
+      "fallback": "Tap the upper marked cell."
+    },
+    {
+      "board": ".14.......68......527........614..727.............93....93........9....3..3.....9",
+      "start": { "selected": "r1c1", "mode": "place", "placed": {}, "crossed": { "r1c1": [1, 2, 4, 5, 6, 7, 8], "r2c1": [1, 2, 4, 5, 6, 7, 8], "r4c1": [1, 2, 4, 5, 6, 7] } },
+      "marked_cells": ["r2c1"],
+      "marked_controls": [],
+      "text": "Now tap the other marked cell. It has the same two digits, 3 and 9.",
+      "goal": {
+        "order": "any",
+        "steps": [ { "action": "cell", "cell": "r2c1" } ],
+        "technique": ""
+      },
+      "praise": "The same two digits again. One of these two cells is 3 and the other is 9. We cannot say which is which, but these two cells use up both digits.",
+      "wrong": [
+        { "match": { "action": "cell", "cells": ["r1c1"] }, "text": "This cell is ready. Tap the other marked cell." },
+        { "match": { "action": "cell", "cells": "other" }, "text": "That is not the marked cell. Tap the other marked cell." },
+        { "match": { "action": "pad" }, "text": "First pick the other marked cell." },
+        { "match": { "action": "mode" }, "text": "That switch is for later. Tap the other marked cell." }
+      ],
+      "fallback": "Tap the other marked cell."
+    },
+    {
+      "board": ".14.......68......527........614..727.............93....93........9....3..3.....9",
+      "start": { "selected": "r2c1", "mode": "place", "placed": {}, "crossed": { "r1c1": [1, 2, 4, 5, 6, 7, 8], "r2c1": [1, 2, 4, 5, 6, 7, 8], "r4c1": [1, 2, 4, 5, 6, 7] } },
+      "marked_cells": ["r4c1"],
+      "marked_controls": [],
+      "text": "The pair uses up 3 and 9 in this column. So no other cell in the column can be 3 or 9. The marked cell still shows both. Tap it.",
+      "goal": {
+        "order": "any",
+        "steps": [ { "action": "cell", "cell": "r4c1" } ],
+        "technique": ""
+      },
+      "praise": "Yes. This cell still shows 3 and 9, but the pair means it cannot be either one.",
+      "wrong": [
+        { "match": { "action": "cell", "cells": ["r1c1", "r2c1"] }, "text": "That is one of the pair. Tap the other marked cell, lower in the column." },
+        { "match": { "action": "cell", "cells": "other" }, "text": "That is not the marked cell. Tap the marked cell." },
+        { "match": { "action": "pad" }, "text": "First pick the marked cell." },
+        { "match": { "action": "mode" }, "text": "That switch is for later. Tap the marked cell." }
+      ],
+      "fallback": "Tap the marked cell."
+    },
+    {
+      "board": ".14.......68......527........614..727.............93....93........9....3..3.....9",
+      "start": { "selected": "r4c1", "mode": "place", "placed": {}, "crossed": { "r1c1": [1, 2, 4, 5, 6, 7, 8], "r2c1": [1, 2, 4, 5, 6, 7, 8], "r4c1": [1, 2, 4, 5, 6, 7] } },
+      "marked_cells": ["r4c1"],
+      "marked_controls": ["mode"],
+      "text": "Cross out 3 and 9 in the marked cell. Switch to Cross Out mode, then tap 3 and 9 on the number pad.",
+      "goal": {
+        "order": "sequence",
+        "steps": [ { "action": "mode" }, { "action": "pad", "digit": 3 }, { "action": "pad", "digit": 9 } ],
+        "technique": ""
+      },
+      "next": { "start": "Switch to Cross Out mode.", "after": { "mode": "Now cross out 3.", "pad:3": "Now cross out 9." } },
+      "praise": "Well done. The pair took 3 and 9 out of the rest of the column.",
+      "wrong": [
+        { "match": { "action": "pad", "digits": [3, 9] }, "text": "Not yet. {next}" },
+        { "match": { "action": "pad", "digits": [1, 2, 4, 5, 6, 7, 8] }, "text": "We are crossing out 3 and 9 here, not {d}. {next}" },
+        { "match": { "action": "mode" }, "text": "Stay in Cross Out mode. {next}" },
+        { "match": { "action": "cell", "cells": ["r4c1"] }, "text": "This cell is ready. {next}" },
+        { "match": { "action": "cell", "cells": "other" }, "text": "Keep this cell selected. {next}" }
+      ],
+      "fallback": "{next}"
+    },
+    {
+      "board": ".14.......68......527........614..727.............93....93........9....3..3.....9",
+      "start": { "selected": "r4c1", "mode": "cross_out", "placed": {}, "crossed": { "r1c1": [1, 2, 4, 5, 6, 7, 8], "r2c1": [1, 2, 4, 5, 6, 7, 8], "r4c1": [1, 2, 3, 4, 5, 6, 7, 9] } },
+      "marked_cells": ["r4c1"],
+      "marked_controls": ["mode"],
+      "text": "Only 8 is left in the marked cell. The naked pair uncovered a single. Switch to Place mode, then place the 8.",
+      "goal": {
+        "order": "sequence",
+        "steps": [ { "action": "mode" }, { "action": "pad", "digit": 8 } ],
+        "technique": "naked_single"
+      },
+      "next": { "start": "Switch to Place mode, then place the 8.", "after": { "mode": "Now place the 8." } },
+      "praise": "A naked pair led to a single. Now try it in a real puzzle.",
+      "wrong": [
+        { "match": { "action": "pad", "digits": [8], "crossed": false }, "text": "In Cross Out mode, that would cross out 8. Switch to Place mode first." },
+        { "match": { "action": "pad", "digits": [1, 2, 3, 4, 5, 6, 7, 9], "crossed": true }, "text": "{d} has an X, so this cell cannot be {d}. {next}" },
+        { "match": { "action": "mode" }, "text": "Stay in Place mode. {next}" },
+        { "match": { "action": "cell", "cells": ["r4c1"] }, "text": "This cell is ready. {next}" },
+        { "match": { "action": "cell", "cells": "other" }, "text": "Keep this cell selected. {next}" }
+      ],
+      "fallback": "{next}"
+    }
+  ]
+}

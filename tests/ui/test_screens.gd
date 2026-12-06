@@ -288,7 +288,7 @@ func test_stats_show_dashes_then_values() -> void:
 	assert_eq((values[Levels.EASY]["best_time"] as Label).text, "5:00")
 	assert_eq((values[Levels.EASY]["average_time"] as Label).text, "5:51")
 	assert_eq((values[Levels.EASY]["best_score"] as Label).text, "276")
-	assert_eq((screen.get(&"lessons_value") as Label).text, "1 of 5")
+	assert_eq((screen.get(&"lessons_value") as Label).text, "1 of 8")
 	_teardown(parts)
 
 

@@ -9,8 +9,12 @@ const Model := preload("res://tools/design/layout_model.gd")
 
 const PAD_CONTROLS: Array[StringName] = [
 	&"pad:1", &"pad:2", &"pad:3", &"pad:4", &"pad:5", &"pad:6", &"pad:7", &"pad:8", &"pad:9",
-	&"place", &"cross_out", &"undo", &"erase",
+	&"place", &"cross_out", &"undo", &"redo", &"erase",
 ]
+## The accepted exception of ARCHITECTURE.md 18.4: on the smallest phone only
+## (a column under 320 dp) the three tools have touch areas 42.7 by 48.
+const NARROW_TOOL_TOUCH: float = 42.6
+const TOOLS: Array[StringName] = [&"undo", &"redo", &"erase"]
 const TOLERANCE: float = 0.5
 
 var area: PlayArea
@@ -154,16 +158,45 @@ func test_nothing_overlaps_and_everything_is_inside_the_safe_rect() -> void:
 	_free()
 
 
+## Every touch area is 48 by 48, except the one accepted exception: the three
+## tools on a column under 320 dp, where they are 42.7 by 48 (never narrower).
 func test_every_touch_area_is_48_on_every_window() -> void:
 	var skin: GameSkin = Fx.light()
+	var narrow_windows: int = 0
 	for screen: Model.Screen in Model.supported_windows(skin) + Model.screens():
 		_build_screen(screen)
+		var faces: Rect2 = _pad_faces()
+		var narrow: bool = faces.size.x < 316.0 - 0.01
+		if narrow:
+			narrow_windows += 1
+		assert_eq(area.pad.control_rect_global(&"erase").size.x < 39.99, narrow, "tool faces shrink only in a column under 320 at " + _name(screen))
 		for control: StringName in PAD_CONTROLS:
 			var touch: Rect2 = area.pad.touch_rect_global(control)
-			assert_true(touch.size.x >= Layout.TOUCH_MIN - 0.001 and touch.size.y >= Layout.TOUCH_MIN - 0.001,
+			var min_x: float = NARROW_TOOL_TOUCH if narrow and control in TOOLS else Layout.TOUCH_MIN
+			assert_true(touch.size.x >= min_x - 0.001 and touch.size.y >= Layout.TOUCH_MIN - 0.001,
 				"%s at %s: %s" % [control, _name(screen), touch.size])
 			assert_true(_contains(_safe(screen), touch), "%s touch area inside the safe rect at %s" % [control, _name(screen)])
+	assert_true(narrow_windows > 0, "the narrow windows were seen")
 	_free()
+
+
+## 320 by 568 and 336 by 600 (the smallest phone and the one above it), with
+## the mode buttons shown and hidden: the measured sizes of DESIGN_SYSTEM.md 12.2.
+func test_touch_areas_at_320_by_568_and_hidden() -> void:
+	for hidden: bool in [false, true]:
+		for w: float in [320.0, 336.0, 360.0]:
+			_build(w, 568.0 if w < 360.0 else 800.0, 32.0, 24.0)
+			area.set_show_candidates(not hidden)
+			var label: String = "%.0f wide, mode buttons %s" % [w, "hidden" if hidden else "shown"]
+			for control: StringName in PAD_CONTROLS:
+				if hidden and (control == &"place" or control == &"cross_out"):
+					continue
+				var touch: Rect2 = area.pad.touch_rect_global(control)
+				var narrow_tool: bool = w < 336.0 and not hidden and control in TOOLS
+				var min_x: float = NARROW_TOOL_TOUCH if narrow_tool else Layout.TOUCH_MIN
+				assert_true(touch.size.x >= min_x - 0.001 and touch.size.y >= Layout.TOUCH_MIN - 0.001,
+					"%s touch area %s at %s" % [control, touch.size, label])
+		_free()
 
 
 func test_stacked_at_320_by_568() -> void:
@@ -200,15 +233,16 @@ func test_stacked_on_a_tablet() -> void:
 
 
 func test_pad_narrowed_on_the_full_inner_screen() -> void:
-	# DESIGN_SYSTEM.md 4.7 and 4.11: at 690 by 829 the keys stop at
-	# KEY_ASPECT_MAX (64 by 40), so the faces are 344 wide, centered in the column.
+	# DESIGN_SYSTEM.md 4.7, 4.11 and 12.2: at 690 by 829 the keys stop at
+	# KEY_ASPECT_MAX (64 by 40) and the right column is 136, so the faces are
+	# 3 x 64 + 16 + 20 + 136 = 364 wide, centered in the column.
 	var skin: GameSkin = Fx.light()
 	_build(690.0, 829.0, 32.0, 24.0)
 	assert_eq(area.arrangement(), Layout.Arrangement.STACKED)
 	var key: Vector2 = area.pad.control_rect_global(&"pad:1").size
 	assert_true(absf(key.x - 64.0) < TOLERANCE and absf(key.y - 40.0) < TOLERANCE, "keys %s" % key)
 	var faces: Rect2 = _pad_faces()
-	assert_true(absf(faces.size.x - 344.0) < TOLERANCE, "pad faces %.2f wide" % faces.size.x)
+	assert_true(absf(faces.size.x - 364.0) < TOLERANCE, "pad faces %.2f wide" % faces.size.x)
 	var column: Rect2 = area.band_rect_global()
 	var left: float = faces.position.x - column.position.x
 	var right: float = column.end.x - (faces.end.x + skin.shadow_offset)
@@ -382,8 +416,9 @@ func _pad_point(control: StringName) -> Vector2:
 
 
 ## Show candidates off on one window: the board, the pad rect and the digit
-## keys do not move, UNDO and ERASE fill the right column with faces of at
-## least 71 by 28 (DESIGN_SYSTEM.md 7.5), every touch area is 48 dp, inside
+## keys do not move, UNDO and REDO on top (faces of at least 47 by 28) and ERASE
+## below (at least 71 by 28) fill the right column (DESIGN_SYSTEM.md 12.2),
+## every touch area is 48 dp, inside
 ## the safe rect and clear of the others, and nothing reaches the board, the
 ## header row or the info zone.
 func _check_candidates_off(w: float, h: float, top: float, bottom: float, expected: int) -> void:
@@ -417,8 +452,9 @@ func _check_candidates_off(w: float, h: float, top: float, bottom: float, expect
 		for other: Rect2 in rects:
 			assert_false(touch.grow(-0.01).intersects(other), "%s overlaps another touch area at %s" % [control, label])
 		rects.append(touch)
-		if control == &"undo" or control == &"erase":
-			assert_true(face.size.x >= 71.0 and face.size.y >= 28.0, "%s face %s at %s" % [control, face.size, label])
+		var needs: Vector2 = Vector2(71.0, 28.0) if control == &"erase" else Vector2(47.0, 28.0)
+		if control in TOOLS:
+			assert_true(face.size.x >= needs.x and face.size.y >= needs.y, "%s face %s at %s" % [control, face.size, label])
 	area.set_show_candidates(true)
 	assert_true(area.view.show_ring and area.pad.is_mode_visible(), label)
 	assert_true(area.pad.control_rect_global(&"mode").has_area(), "mode buttons back at " + label)

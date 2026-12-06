@@ -16,6 +16,11 @@ var last_level: int = Levels.EASY
 var show_candidates: bool = true
 ## True draws crossed candidates faint instead of struck through (ARCHITECTURE 17.10).
 var faint_candidates: bool = false
+## A wrong digit is a mistake and the third ends the puzzle (GDD 25.1). Read
+## when a puzzle starts; a puzzle keeps the mode it started with.
+var strict_mode: bool = false
+## False hides the running time on the play screen (GDD 26).
+var show_timer: bool = true
 
 
 func to_dict() -> Dictionary:
@@ -27,6 +32,8 @@ func to_dict() -> Dictionary:
 		"last_level": last_level,
 		"show_candidates": show_candidates,
 		"faint_candidates": faint_candidates,
+		"strict_mode": strict_mode,
+		"show_timer": show_timer,
 	}
 
 
@@ -56,6 +63,12 @@ static func from_dict(data: Variant) -> Settings:
 	var faint_value: Variant = dict.get("faint_candidates")
 	if typeof(faint_value) == TYPE_BOOL:
 		settings.faint_candidates = faint_value
+	var strict_value: Variant = dict.get("strict_mode")
+	if typeof(strict_value) == TYPE_BOOL:
+		settings.strict_mode = strict_value
+	var timer_value: Variant = dict.get("show_timer")
+	if typeof(timer_value) == TYPE_BOOL:
+		settings.show_timer = timer_value
 	return settings
 
 

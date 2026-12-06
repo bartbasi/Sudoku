@@ -5,7 +5,7 @@ extends UiScreen
 ## body's members.
 ## Owner: ui-systems-dev.
 
-## Lessons in v1 (GDD 13.1: "M is the number of lessons, 5 in v1").
+## Lessons the game ships (GDD 13.1: "M is the number of lessons").
 const LESSON_COUNT: int = AppService.LESSON_COUNT
 
 var body: StatsBody = null

@@ -347,3 +347,146 @@ func test_badge_view_is_a_passive_control() -> void:
 	view.skin = skin
 	assert_eq(view.current_skin(), skin, "a given skin wins")
 	view.free()
+
+
+# Version 1.2: the rank emblem (DESIGN_SYSTEM.md 12.5)
+
+func _filled_ops(ops: Array[Badges.Op]) -> Array[Badges.Op]:
+	var fills: Array[Badges.Op] = []
+	for op: Badges.Op in ops:
+		if op.kind == 0:
+			fills.append(op)
+	return fills
+
+
+## The chevron and star fills: every fill after the shield's own (shadow, if any, and the metal).
+func _marks(ops: Array[Badges.Op], skin: GameSkin) -> Array[Badges.Op]:
+	var marks: Array[Badges.Op] = []
+	var metals: Array[Color] = [skin.medal_bronze, skin.medal_silver, skin.medal_gold]
+	var after_metal: bool = false
+	for op: Badges.Op in _filled_ops(ops):
+		if after_metal and op.color == skin.medal_ink:
+			marks.append(op)
+		if metals.has(op.color):
+			after_metal = true
+	return marks
+
+
+func test_all_ten_ranks_have_a_plan_in_every_skin_and_size() -> void:
+	assert_eq(Badges.RANK_COUNT, 10, "ten ranks")
+	for skin: GameSkin in _skins():
+		for rank: int in 10:
+			for side: float in [20.0, 24.0, 56.0, 96.0]:
+				var ops: Array[Badges.Op] = Badges.rank_plan(rank, Rect2(1.0, 2.0, side, side), skin)
+				assert_true(ops.size() >= 3, "rank %d at %d has steps in %s" % [rank, side, skin.id])
+		for rank: int in [-1, 10, 99]:
+			assert_eq(Badges.rank_plan(rank, Rect2(0, 0, 24, 24), skin).size(), 0, "nothing for rank %d" % rank)
+		assert_eq(Badges.rank_plan(3, Rect2(0, 0, 0, 24), skin).size(), 0, "nothing for an empty rect")
+
+
+func test_ranks_use_the_metal_of_their_tier() -> void:
+	for skin: GameSkin in _skins():
+		var tiers: Array[Color] = [skin.medal_bronze, skin.medal_silver, skin.medal_gold]
+		for rank: int in 10:
+			var expected: Color = tiers[0] if rank < 3 else (tiers[1] if rank < 6 else tiers[2])
+			var fills: Array[Badges.Op] = _filled_ops(Badges.rank_plan(rank, Rect2(0, 0, 56, 56), skin))
+			var found: bool = false
+			for op: Badges.Op in fills:
+				if op.color == expected:
+					found = true
+			assert_true(found, "rank %d is in its metal in %s" % [rank, skin.id])
+
+
+func test_chevron_counts_climb_and_the_grandmaster_has_a_star() -> void:
+	var skin: GameSkin = _skins()[0]
+	for rank: int in 9:
+		var marks: Array[Badges.Op] = _marks(Badges.rank_plan(rank, Rect2(0, 0, 56, 56), skin), skin)
+		assert_eq(marks.size(), rank % 3 + 1, "rank %d has %d chevron(s)" % [rank, rank % 3 + 1])
+	var grand: Array[Badges.Op] = _marks(Badges.rank_plan(9, Rect2(0, 0, 56, 56), skin), skin)
+	assert_eq(grand.size(), 4, "three chevrons and a star")
+	var top_most: float = 1000.0
+	for op: Badges.Op in grand:
+		top_most = minf(top_most, _extent(op).position.y)
+	assert_true(_extent(grand[grand.size() - 1]).position.y == top_most, "the star is above the chevrons")
+
+
+func test_every_rank_draws_differently() -> void:
+	for skin: GameSkin in _skins():
+		for side: float in [20.0, 24.0, 56.0]:
+			var seen: Dictionary[String, int] = {}
+			for rank: int in 10:
+				var key: String = ""
+				for op: Badges.Op in Badges.rank_plan(rank, Rect2(0, 0, side, side), skin):
+					key += "%s|%s|%s;" % [op.kind, op.color, op.points]
+				assert_false(seen.has(key), "rank %d looks like rank %d at %d in %s" % [rank, seen.get(key, -1), side, skin.id])
+				seen[key] = rank
+
+
+## Ranks within a tier differ by shape alone (chevron count), not by color.
+func test_ranks_of_one_tier_differ_by_shape_not_color() -> void:
+	var skin: GameSkin = _skins()[0]
+	for tier_start: int in [0, 3, 6]:
+		var counts: Dictionary[int, bool] = {}
+		for rank: int in range(tier_start, mini(tier_start + 3, 9)):
+			counts[_marks(Badges.rank_plan(rank, Rect2(0, 0, 24, 24), skin), skin).size()] = true
+		assert_eq(counts.size(), 3, "three different chevron counts in the tier from %d" % tier_start)
+	var champion: Array[Badges.Op] = _marks(Badges.rank_plan(8, Rect2(0, 0, 24, 24), skin), skin)
+	var grandmaster: Array[Badges.Op] = _marks(Badges.rank_plan(9, Rect2(0, 0, 24, 24), skin), skin)
+	assert_ne(champion.size(), grandmaster.size(), "Champion and Grandmaster are both gold and still differ")
+
+
+func test_the_marks_stay_inside_the_shield() -> void:
+	for skin: GameSkin in _skins():
+		for rank: int in 10:
+			for side: float in [20.0, 24.0, 56.0, 96.0]:
+				var ops: Array[Badges.Op] = Badges.rank_plan(rank, Rect2(0, 0, side, side), skin)
+				var sil: PackedVector2Array = PackedVector2Array()
+				for op: Badges.Op in ops:
+					if op.color == skin.medal_bronze or op.color == skin.medal_silver or op.color == skin.medal_gold:
+						sil = op.points
+				assert_true(sil.size() > 3, "the shield is found")
+				var frame: Rect2 = Rect2(0, 0, side, side).grow(0.01)
+				for op: Badges.Op in _marks(ops, skin):
+					for p: Vector2 in op.points:
+						assert_true(Geometry2D.is_point_in_polygon(p, sil) or _near_edge(p, sil), "a mark point %s is inside the shield, rank %d at %d" % [p, rank, side])
+						assert_true(frame.has_point(p), "and inside the square")
+
+
+func _near_edge(p: Vector2, poly: PackedVector2Array) -> bool:
+	for i: int in poly.size():
+		var a: Vector2 = poly[i]
+		var b: Vector2 = poly[(i + 1) % poly.size()]
+		if Geometry2D.get_closest_point_to_segment(p, a, b).distance_to(p) < 0.05:
+			return true
+	return false
+
+
+func test_rank_outline_and_shadow_follow_12_5() -> void:
+	assert_eq(Badges.rank_metrics(20.0)[&"outline"], 1.5, "1.5 dp at 20")
+	assert_eq(Badges.rank_metrics(24.0)[&"outline"], 1.5, "1.5 dp at 24")
+	assert_eq(Badges.rank_metrics(56.0)[&"outline"], 2.0, "2 dp at 56")
+	assert_eq(Badges.rank_metrics(24.0)[&"shadow"], 0.0, "no shadow under 32")
+	assert_eq(Badges.rank_metrics(31.9)[&"shadow"], 0.0, "no shadow just under 32")
+	assert_eq(Badges.rank_metrics(56.0)[&"shadow"], 3.0, "3 dp from 56")
+	var skin: GameSkin = _skins()[0]
+	var small: Array[Badges.Op] = Badges.rank_plan(4, Rect2(0, 0, 24, 24), skin)
+	var big: Array[Badges.Op] = Badges.rank_plan(4, Rect2(0, 0, 56, 56), skin)
+	# A shadow is a fill before the shield's own metal fill.
+	assert_eq(small[0].color, skin.medal_silver, "no shadow step at 24 dp: the metal comes first")
+	assert_eq(big[0].color, skin.shadow, "a shadow step comes first at 56 dp")
+	assert_eq(big[1].color, skin.medal_silver, "then the metal")
+
+
+func test_ranks_draw_without_error_and_badge_view_shows_them() -> void:
+	var item: RID = RenderingServer.canvas_item_create()
+	for skin: GameSkin in _skins():
+		for rank: int in range(-1, 11):
+			for side: float in [20.0, 24.0, 56.0, 96.0]:
+				Badges.draw_rank_rid(item, rank, Rect2(3.0, 3.0, side, side), skin)
+		RenderingServer.canvas_item_clear(item)
+	RenderingServer.free_rid(item)
+	var view: BadgeView = BadgeView.new()
+	assert_eq(view.rank_index, -1, "a trophy view by default")
+	view.rank_index = 4
+	assert_eq(view.rank_index, 4, "rank_index is kept")
+	view.free()

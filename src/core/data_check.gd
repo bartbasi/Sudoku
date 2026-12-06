@@ -8,6 +8,7 @@ extends RefCounted
 
 const MAX_EXACT := 9007199254740991  # 2^53 - 1
 const MAX_PUZZLE_ID_LENGTH := 32
+const CUSTOM_ID_LENGTH := 82
 
 
 static func is_int(value: Variant) -> bool:
@@ -93,6 +94,21 @@ static func int_list(value: Variant, low: int, high: int, max_size: int) -> Vari
 			return null
 		out[i] = int(items[i])
 	return out
+
+
+## An own puzzle's id: "c" and exactly 81 ASCII digits (GDD 27.7). Shape only;
+## CustomPuzzle in the puzzles area checks that the puzzle itself is valid.
+static func is_custom_id(value: Variant) -> bool:
+	if typeof(value) != TYPE_STRING:
+		return false
+	var text: String = value
+	if text.length() != CUSTOM_ID_LENGTH or text.unicode_at(0) != 99:
+		return false
+	for i: int in range(1, CUSTOM_ID_LENGTH):
+		var code: int = text.unicode_at(i)
+		if code < 48 or code > 57:
+			return false
+	return true
 
 
 ## A puzzle id is 1 to 32 characters of ASCII digits and dots, like "1.0.42".

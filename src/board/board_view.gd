@@ -46,6 +46,18 @@ var faint_ring: bool = false:
 		faint_ring = value
 		_request_redraw()
 
+## The digit held from the pad (GDD 23), 0 for none. BoardController sets it.
+## While it is 1 to 9 draw_state() lights every cell holding it (Same digit,
+## givens included) and shows no selection, row, column or box. Setting it
+## redraws.
+var held_digit: int = 0:
+	set(value):
+		var next: int = value if value >= 1 and value <= 9 else 0
+		if held_digit == next:
+			return
+		held_digit = next
+		_request_redraw()
+
 ## Cells a lesson screen points at, drawn in the hint reason look.
 var lesson_marks: PackedInt32Array = PackedInt32Array():
 	set(value):
@@ -142,6 +154,11 @@ func cell_rect_global(cell: int) -> Rect2:
 	return get_global_transform() * local
 
 
+## Redraws now. The entry screen calls it after it changes the board itself.
+func refresh() -> void:
+	_request_redraw()
+
+
 ## What the painter draws, built from the session now. Copies of the board's
 ## arrays, never the live ones.
 func draw_state() -> BoardDrawState:
@@ -155,12 +172,20 @@ func draw_state() -> BoardDrawState:
 	state.digits = board.digits.duplicate()
 	state.givens = board.givens.duplicate()
 	state.marks = board.marks.duplicate()
-	state.selected = session.selected
 	state.mode = session.mode
-	if Sudoku.is_cell(session.selected):
-		state.peers = session.peer_cells()
-		state.same_digit = session.same_digit_cells()
+	if held_digit != 0:
+		# Digit first (GDD 23.5): no selection, no peers, every cell holding the digit.
+		state.selected = -1
+		for cell: int in Sudoku.CELLS:
+			if board.digits[cell] == held_digit:
+				state.same_digit.append(cell)
+	else:
+		state.selected = session.selected
+		if Sudoku.is_cell(session.selected):
+			state.peers = session.peer_cells()
+			state.same_digit = session.same_digit_cells()
 	state.conflicts = board.conflict_cells()
+	state.mistakes = session.mistake_cells()
 	var hint: Hint = session.hint
 	if hint != null:
 		state.hint_targets = hint.targets.duplicate()
@@ -241,6 +266,10 @@ func _on_cell_changed(_cell: int) -> void:
 	_request_redraw()
 
 
+func _on_mistakes_changed(_count: int) -> void:
+	_request_redraw()
+
+
 func _on_hint_changed(_hint: Hint) -> void:
 	_request_redraw()
 
@@ -261,6 +290,7 @@ func _watch(target: GameSession, on: bool) -> void:
 		[target.selection_changed, _on_cell_changed],
 		[target.mode_changed, _on_cell_changed],
 		[target.hint_changed, _on_hint_changed],
+		[target.mistakes_changed, _on_mistakes_changed],
 		[target.completed, _on_completed],
 	]
 	for link: Array in links:

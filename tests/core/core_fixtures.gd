@@ -96,3 +96,12 @@ class SignalLog extends RefCounted:
 		session.undo_available_changed.connect(func(available: bool) -> void: events.append("undo:%s" % available))
 		session.full_board_conflict.connect(func() -> void: events.append("full_conflict"))
 		session.completed.connect(func(seconds: int, score: int) -> void: events.append("completed:%d:%d" % [seconds, score]))
+
+
+## SignalLog plus the 1.2 signals: redo, mistakes and puzzle over.
+class SignalLogV12 extends SignalLog:
+	func watch(session: GameSession) -> void:
+		super.watch(session)
+		session.redo_available_changed.connect(func(available: bool) -> void: events.append("redo:%s" % available))
+		session.mistakes_changed.connect(func(count: int) -> void: events.append("mistakes:%d" % count))
+		session.puzzle_over.connect(func() -> void: events.append("over"))

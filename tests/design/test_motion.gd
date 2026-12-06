@@ -85,7 +85,7 @@ func test_constants_match_section_6() -> void:
 func test_nothing_runs_longer_than_allowed() -> void:
 	var map: Dictionary = (Motion as Script).get_script_constant_map()
 	for constant: String in map:
-		if map[constant] is float and constant not in ["DIALOG_FROM_SCALE", "MAKING_ROCK_DEG", "SCORE_COUNT", "LESSON_PULSE", "MAKING_LOOP", "CONFETTI"]:
+		if map[constant] is float and constant not in ["DIALOG_FROM_SCALE", "MAKING_ROCK_DEG", "SCORE_COUNT", "LESSON_PULSE", "MAKING_LOOP", "CONFETTI", "COPIED_HOLD"]:
 			assert_true((map[constant] as float) <= 0.4, "%s is at most 400 ms" % constant)
 
 
@@ -363,3 +363,48 @@ func test_trophy_timings() -> void:
 	assert_false(Motion.CURVES.has(&"CONFETTI"), "the confetti has its own physics, no curve")
 	assert_false(Motion.CURVES.has(&"GROUP_STAGGER"), "a wait has no curve")
 	assert_false(Motion.CURVES.has(&"TROPHY_STAGGER"), "a wait has no curve")
+
+
+## The nine constants of section 12.14 and their curves.
+func test_version_1_2_constants_match_section_12_14() -> void:
+	var rows: Array[PackedStringArray] = DesignDoc.rows("### 12.14")
+	assert_eq(rows.size(), 9, "12.14 lists nine timings")
+	var map: Dictionary = (Motion as Script).get_script_constant_map()
+	for cells: PackedStringArray in rows:
+		var constant: String = DesignDoc.code(cells[0])
+		assert_true(map.has(constant), "Motion.%s exists" % constant)
+		if not map.has(constant):
+			continue
+		assert_true(is_equal_approx(map[constant] as float, cells[1].to_float() / 1000.0), "Motion.%s is %s ms" % [constant, cells[1]])
+		var curve: String = cells[2].strip_edges()
+		if curve.is_empty():
+			assert_false(Motion.CURVES_V12.has(StringName(constant)), "%s has no easing" % constant)
+			continue
+		assert_true(Motion.CURVES_V12.has(StringName(constant)), "%s has easing" % constant)
+		var parts: PackedStringArray = curve.replace(" then OUT", "").split(",")
+		var trans: int = ClassDB.class_get_integer_constant(&"Tween", StringName("TRANS_" + parts[0].strip_edges()))
+		var ease: int = ClassDB.class_get_integer_constant(&"Tween", StringName("EASE_" + parts[1].strip_edges()))
+		assert_eq(int(Motion.trans(StringName(constant))), trans, "%s transition" % constant)
+		assert_eq(int(Motion.ease_of(StringName(constant))), ease, "%s ease" % constant)
+	assert_eq(Motion.CURVES_V12.size(), 5, "easing for the five that move")
+	assert_true(is_equal_approx(Motion.STAR_FIRST + 2.0 * Motion.STAR_STAGGER + Motion.STAR_FILL, 0.94), "three stars are done at 940 ms")
+
+
+func test_copy_flip_collapses_swaps_in_the_middle_and_opens() -> void:
+	var button: Button = _add(Button.new()) as Button
+	button.size = Vector2(100.0, 48.0)
+	var swapped: Array[int] = [0]
+	var tween: Tween = Motion.copy_flip(button, func() -> void: swapped[0] += 1)
+	assert_true(tween != null, "returns a tween")
+	tween.custom_step(Motion.COPY_FLIP * 0.5 - STEP)
+	assert_eq(swapped[0], 0, "not swapped before the middle")
+	tween.custom_step(STEP * 2.0)
+	assert_eq(swapped[0], 1, "swapped once at the middle")
+	assert_eq(button.mouse_filter, Control.MOUSE_FILTER_STOP, "input is never blocked")
+	tween.custom_step(Motion.COPY_FLIP)
+	assert_true(is_equal_approx(button.scale.y, 1.0), "open again at the end")
+	assert_eq(swapped[0], 1, "swapped only once")
+	var plain: Node2D = Node2D.new()
+	assert_true(Motion.copy_flip(plain, func() -> void: pass) == null, "nothing for a node that is not a Control")
+	plain.free()
+	_clean()

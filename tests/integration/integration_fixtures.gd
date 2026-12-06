@@ -207,8 +207,15 @@ static func tap_mode(area: PlayArea, mode: int) -> void:
 ## Selects a cell and places a digit in Place mode.
 static func place(area: PlayArea, cell: int, digit: int) -> void:
 	tap_mode(area, GameSession.Mode.PLACE)
-	tap_cell(area, cell)
+	select_cell(area, cell)
 	tap_digit(area, digit)
+
+
+## Selects a cell: taps it unless it is selected already. Since 1.2 a tap on
+## the selected cell unselects it (GDD 2.2).
+static func select_cell(area: PlayArea, cell: int) -> void:
+	if area.view.session == null or area.view.session.selected != cell:
+		tap_cell(area, cell)
 
 
 ## The clicks Audio was asked to play while sound was on.

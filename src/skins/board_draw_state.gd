@@ -12,6 +12,7 @@ var mode: int = 0                       # GameSession.Mode
 var peers: PackedInt32Array
 var same_digit: PackedInt32Array
 var conflicts: PackedInt32Array
+var mistakes: PackedInt32Array          # cells that show the Mistake corner mark (DESIGN_SYSTEM.md 12.3); never a given
 var hint_targets: PackedInt32Array
 var hint_reasons: PackedInt32Array
 var hint_crosses: PackedInt32Array      # mark indices (cell * 9 + digit - 1) the hint says to cross (Hint.eliminations)

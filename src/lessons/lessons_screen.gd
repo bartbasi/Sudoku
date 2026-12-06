@@ -9,9 +9,16 @@ extends Control
 ## reaches App only at its edges: app.lessons for the finished marks,
 ## app.goto(&"lesson", lesson) to open a lesson and app.go_back() for Back.
 ## Without an App it still builds and lists the lessons.
+## Rows 6 to 8 get a Practice button under them once the lesson is finished
+## (GDD 22.2); it emits practice_requested with the lesson's technique and
+## App starts the puzzle.
 ## Owner: lessons-dev.
 
 const TouchArea := preload("res://src/lessons/touch_area.gd")
+const PRACTICE_TEXT: String = "Practice"
+## How far in from the row's left edge the Practice button starts, so it lines
+## up with the title (DESIGN_SYSTEM.md 12.12).
+const PRACTICE_INSET: float = 44.0
 const Card := preload("res://src/lessons/lesson_card.gd")
 
 const TITLE_TEXT: String = "Lessons"
@@ -19,6 +26,8 @@ const LESSON_SCREEN: StringName = &"lesson"
 ## Row height and the number sticker's side (DESIGN_SYSTEM.md 7.12).
 const ROW_HEIGHT: float = 72.0
 const NUMBER_SIDE: float = 36.0
+
+signal practice_requested(technique: StringName)
 
 ## The App autoload node, set by App.goto. Null in tests that set none.
 var app: Node = null
@@ -38,6 +47,10 @@ var scroll: ScrollContainer = null
 
 var _list: VBoxContainer = null
 var _badges: Array[Control] = []
+## One per lesson: the box holding a row and its Practice line.
+var _items: Array[VBoxContainer] = []
+## One per lesson: the Practice line (its first child is the touch area), or null (lessons 1 to 5).
+var _practice: Array[Control] = []
 
 
 func _ready() -> void:
@@ -103,6 +116,11 @@ func refresh() -> void:
 	var source: LessonProgress = _progress()
 	for i: int in lessons.size():
 		_badges[i].visible = source != null and source.is_finished(lessons[i].id)
+		if _practice[i] != null:
+			_practice[i].visible = _badges[i].visible
+			# A shown or hidden child changes the item's height at once, not
+			# only when the engine next sorts.
+			_items[i].update_minimum_size()
 	_layout()
 
 
@@ -113,6 +131,14 @@ func open_lesson(index: int) -> void:
 	Motion.press(rows[index])
 	if app != null and app.has_method(&"goto"):
 		app.call(&"goto", LESSON_SCREEN, lessons[index])
+
+
+## The Practice button under a finished lesson 6 to 8, or null (lessons 1 to
+## 5, and lessons not finished yet).
+func practice_button_of(index: int) -> Button:
+	if index < 0 or index >= _practice.size() or _practice[index] == null or not _practice[index].visible:
+		return null
+	return _practice[index].get_child(0).get(&"button") as Button
 
 
 func is_marked_finished(index: int) -> bool:
@@ -134,13 +160,18 @@ func _progress() -> LessonProgress:
 
 func _add_row(lesson: Lesson) -> void:
 	var index: int = rows.size()
+	var item: VBoxContainer = VBoxContainer.new()
+	item.name = "Item%d" % lesson.number
+	item.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_list.add_child(item)
+	_items.append(item)
 	var row: Button = Button.new()
 	row.name = "Lesson%d" % lesson.number
 	row.theme_type_variation = ThemeFactory.LIST_BUTTON
 	row.custom_minimum_size.y = ROW_HEIGHT
 	row.focus_mode = Control.FOCUS_NONE
 	row.pressed.connect(func() -> void: open_lesson(index))
-	_list.add_child(row)
+	item.add_child(row)
 	rows.append(row)
 
 	var line: HBoxContainer = HBoxContainer.new()
@@ -191,6 +222,30 @@ func _add_row(lesson: Lesson) -> void:
 	badge.add_child(icon)
 	line.add_child(badge)
 	_badges.append(badge)
+	_practice.append(_add_practice(item, lesson))
+
+
+## The Practice line under a row, hidden until the lesson is finished. Null
+## for a lesson with no practice.
+func _add_practice(item: VBoxContainer, lesson: Lesson) -> Control:
+	var technique: StringName = lesson.practice_technique()
+	if technique == &"":
+		return null
+	var touch: Control = UiKit.small_button(ThemeFactory.BUTTON_SECONDARY, PRACTICE_TEXT, Layout.ICON_FACE)
+	touch.name = "Practice%d" % lesson.number
+	touch.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var face: Button = touch.get(&"button") as Button
+	face.name = "PracticeButton"
+	face.icon = Icons.texture(Icons.PLAY, Icons.SIZE_BUTTON)
+	face.pressed.connect(func() -> void: practice_requested.emit(technique))
+	var inset: MarginContainer = MarginContainer.new()
+	inset.name = "PracticeLine%d" % lesson.number
+	inset.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inset.add_theme_constant_override(&"margin_left", roundi(PRACTICE_INSET))
+	inset.add_child(touch)
+	item.add_child(inset)
+	inset.visible = false
+	return inset
 
 
 func _label(node_name: String, variation: StringName, text: String) -> Label:
@@ -245,6 +300,8 @@ func _layout() -> void:
 	# Room on the right and below for the rows' shadows.
 	scroll.size = Vector2(width, maxf(0.0, safe.end.y - list_top))
 	_list.add_theme_constant_override(&"separation", roundi(current.space_m))
+	for item: VBoxContainer in _items:
+		item.add_theme_constant_override(&"separation", roundi(current.space_s))
 	for i: int in rows.size():
 		_layout_row(rows[i], _badges[i], width, current)
 

@@ -15,6 +15,18 @@ const SKIN_PATHS: Array[String] = [
 const FLAT_BUTTONS: Array[StringName] = [
 	ThemeFactory.DAY_BUTTON, ThemeFactory.DAY_BUTTON_DONE, ThemeFactory.DAY_BUTTON_ALL, ThemeFactory.BADGE_BUTTON,
 ]
+## Version 1.2 held keys (12.2): drawn sunk in every state but disabled.
+const HELD_KEYS: Array[StringName] = [
+	ThemeFactory.PAD_KEY_PLACE_HELD, ThemeFactory.PAD_KEY_CROSS_HELD,
+	ThemeFactory.PAD_KEY_PLACE_DONE_HELD, ThemeFactory.PAD_KEY_CROSS_DONE_HELD,
+]
+## The eight variations of 12.15 and the base of each. Section 5 does not list them.
+const V12_VARIATIONS: Dictionary[StringName, StringName] = {
+	ThemeFactory.PAD_KEY_PLACE_HELD: &"Button", ThemeFactory.PAD_KEY_CROSS_HELD: &"Button",
+	ThemeFactory.PAD_KEY_PLACE_DONE_HELD: &"Button", ThemeFactory.PAD_KEY_CROSS_DONE_HELD: &"Button",
+	ThemeFactory.BUTTON_COPIED: &"Button", ThemeFactory.CODE_PLATE: &"PanelContainer",
+	ThemeFactory.CODE_FIELD: &"LineEdit", ThemeFactory.RANK_TITLE: &"Label",
+}
 
 
 func _skins() -> Array[GameSkin]:
@@ -61,7 +73,7 @@ func test_every_style_has_its_constant() -> void:
 		if map.has(row[0]):
 			assert_eq(map[row[0]], StringName(row[1]), "ThemeFactory.%s" % row[0])
 			assert_eq(ThemeFactory.VARIATIONS.get(StringName(row[1]), &""), StringName(row[2]), "base of %s" % row[1])
-	assert_eq(ThemeFactory.VARIATIONS.size(), rows.size(), "no variation beyond section 5")
+	assert_eq(ThemeFactory.VARIATIONS.size(), rows.size() + V12_VARIATIONS.size(), "no variation beyond section 5 and 12.15")
 
 
 func test_every_variation_is_in_the_theme_for_both_skins() -> void:
@@ -144,7 +156,7 @@ func test_button_states_differ_by_more_than_color() -> void:
 	for skin: GameSkin in _skins():
 		var theme: Theme = ThemeFactory.build(skin)
 		for type: StringName in ThemeFactory.VARIATIONS:
-			if ThemeFactory.VARIATIONS[type] != &"Button" or type in FLAT_BUTTONS:
+			if ThemeFactory.VARIATIONS[type] != &"Button" or type in FLAT_BUTTONS or type in HELD_KEYS:
 				continue
 			var normal: PopBox = theme.get_stylebox(&"normal", type) as PopBox
 			var pressed: PopBox = theme.get_stylebox(&"pressed", type) as PopBox
@@ -220,8 +232,8 @@ func test_panels_follow_section_5() -> void:
 
 func test_roles_match_section_3_2() -> void:
 	var rows: Array[PackedStringArray] = DesignDoc.rows("### 3.2")
-	# pad_count is defined in 11.12, not in the table of 3.2.
-	assert_eq(rows.size() + 1, ThemeFactory.ROLES.size(), "one role per row, and pad_count")
+	# pad_count is defined in 11.12 and code in 12.8, not in the table of 3.2.
+	assert_eq(rows.size() + 2, ThemeFactory.ROLES.size(), "one role per row, and pad_count and code")
 	for cells: PackedStringArray in rows:
 		var role: StringName = StringName(cells[0])
 		assert_true(ThemeFactory.ROLES.has(role), "role %s exists" % role)
@@ -623,3 +635,103 @@ func test_done_keys_dim_the_face_and_keep_the_shape() -> void:
 			assert_eq(box.stripe, base.stripe, "stripe kept, or still none, %s" % where)
 		assert_eq(_box(theme, &"normal", ThemeFactory.PAD_KEY_CROSS_DONE).stripe, skin.pad_key_cross_mark, "the done Cross Out key keeps its stripe in %s" % skin.id)
 		assert_eq(_box(theme, &"normal", ThemeFactory.PAD_KEY_PLACE_DONE).stripe.a, 0.0, "the done Place key has none")
+
+
+# Version 1.2 (DESIGN_SYSTEM.md 12.15)
+
+func test_the_eight_new_variations_and_the_code_role_exist_in_every_skin() -> void:
+	assert_eq(ThemeFactory.ROLE_CODE, &"code", "the role's name")
+	assert_true(ThemeFactory.ROLES.has(ThemeFactory.ROLE_CODE), "the code role is defined")
+	assert_eq(ThemeFactory.role_size(ThemeFactory.ROLE_CODE), 26, "26 dp")
+	assert_true(ThemeFactory.role_caps(ThemeFactory.ROLE_CODE), "capitals")
+	assert_eq(ThemeFactory.ROLES[ThemeFactory.ROLE_CODE][1], ThemeFactory.HEAVY, "Heavy 0.9")
+	assert_eq(ThemeFactory.ROLES[ThemeFactory.ROLE_CODE][3], 2.0, "tracking 2")
+	assert_eq(ThemeFactory.ROLES[ThemeFactory.ROLE_CODE][4], 0.9, "width 0.9")
+	assert_eq(ThemeFactory.ROLES[ThemeFactory.ROLE_CODE][5], 1.0, "line height 1.0")
+	assert_eq(V12_VARIATIONS.size(), 8, "eight variations")
+	for skin: GameSkin in _skins():
+		var theme: Theme = ThemeFactory.build(skin)
+		for type: StringName in V12_VARIATIONS:
+			var where: String = "%s in %s" % [type, skin.id]
+			assert_eq(ThemeFactory.VARIATIONS.get(type, &""), V12_VARIATIONS[type], "base of %s" % where)
+			assert_true(theme.is_type_variation(type, V12_VARIATIONS[type]), "%s is a variation" % where)
+			match V12_VARIATIONS[type]:
+				&"Button":
+					for item: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled", &"focus"]:
+						assert_true(theme.has_stylebox(item, type), "%s has %s" % [where, item])
+					assert_true(theme.has_font(&"font", type), "%s has a font" % where)
+				&"PanelContainer":
+					assert_true(theme.has_stylebox(&"panel", type), "%s has a panel" % where)
+				&"LineEdit":
+					for item: StringName in [&"normal", &"focus", &"read_only"]:
+						assert_true(theme.has_stylebox(item, type), "%s has %s" % [where, item])
+					for item: StringName in [&"font_color", &"font_placeholder_color", &"caret_color", &"selection_color", &"font_selected_color"]:
+						assert_true(theme.has_color(item, type), "%s has %s" % [where, item])
+					assert_eq(theme.get_font_size(&"font_size", type), 26, "%s in the code role" % where)
+				&"Label":
+					assert_eq(theme.get_color(&"font_color", type), skin.text, "%s color" % where)
+					assert_eq(theme.get_font_size(&"font_size", type), ThemeFactory.role_size(ThemeFactory.ROLE_BUTTON), "%s in the button role" % where)
+
+
+func test_held_keys_are_sunk_with_a_heavier_outline() -> void:
+	var pairs: Dictionary[StringName, StringName] = {
+		ThemeFactory.PAD_KEY_PLACE_HELD: ThemeFactory.PAD_KEY_PLACE, ThemeFactory.PAD_KEY_CROSS_HELD: ThemeFactory.PAD_KEY_CROSS,
+		ThemeFactory.PAD_KEY_PLACE_DONE_HELD: ThemeFactory.PAD_KEY_PLACE_DONE, ThemeFactory.PAD_KEY_CROSS_DONE_HELD: ThemeFactory.PAD_KEY_CROSS_DONE,
+	}
+	for skin: GameSkin in _skins():
+		var theme: Theme = ThemeFactory.build(skin)
+		for held: StringName in pairs:
+			var live: StringName = pairs[held]
+			var where: String = "%s in %s" % [held, skin.id]
+			for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
+				var box: PopBox = _box(theme, state, held)
+				assert_eq(box.press, 1.0, "sunk in %s, %s" % [state, where])
+				assert_eq(box.outline_w, 3.0, "3 dp outline, %s" % where)
+				assert_eq(box.outline, skin.outline, "outline color, %s" % where)
+			var normal: PopBox = _box(theme, &"normal", held)
+			var base: PopBox = _box(theme, &"normal", live)
+			assert_true(normal.outline_w > base.outline_w, "heavier than the live key, %s" % where)
+			assert_eq(_pad_of(normal), _pad_of(base), "the label stays where it was, %s" % where)
+			assert_eq(normal.stripe, base.stripe, "stripe kept (Cross Out) or still none (Place), %s" % where)
+			assert_eq(theme.get_color(&"font_color", held), theme.get_color(&"font_color", live), "same digit color, %s" % where)
+			assert_eq(theme.get_font(&"font", held), theme.get_font(&"font", live), "same digit font, %s" % where)
+			var disabled: PopBox = _box(theme, &"disabled", held)
+			assert_eq(disabled.press, 0.0, "a disabled held key is still the flat hatched one, %s" % where)
+		var place: PopBox = _box(theme, &"normal", ThemeFactory.PAD_KEY_PLACE_HELD)
+		assert_eq(place.face, skin.pad_key_held_bg, "the held Place face is lilac in %s" % skin.id)
+		assert_ne(place.face, _box(theme, &"normal", ThemeFactory.PAD_KEY_PLACE).face, "and not the normal face")
+		assert_eq(_box(theme, &"normal", ThemeFactory.PAD_KEY_CROSS_HELD).face, skin.pad_key_cross_bg, "Cross Out keeps its ink face")
+		assert_eq(_box(theme, &"normal", ThemeFactory.PAD_KEY_PLACE_DONE_HELD).face, skin.pad_done_bg, "done keeps its quiet face")
+		assert_eq(_box(theme, &"normal", ThemeFactory.PAD_KEY_CROSS_DONE_HELD).face, skin.pad_done_bg, "done Cross Out keeps its quiet face")
+
+
+func test_copied_code_plate_and_field_follow_the_skin() -> void:
+	for skin: GameSkin in _skins():
+		var theme: Theme = ThemeFactory.build(skin)
+		var where: String = skin.id
+		var copied: PopBox = _box(theme, &"normal", ThemeFactory.BUTTON_COPIED)
+		assert_eq(copied.face, skin.sticker_bg, "Copied face, " + where)
+		assert_eq(theme.get_color(&"font_color", ThemeFactory.BUTTON_COPIED), skin.sticker_text, "Copied text, " + where)
+		assert_eq(copied.press, 0.0, "Copied is raised like the secondary button")
+		var plate: PopBox = _box(theme, &"panel", ThemeFactory.CODE_PLATE)
+		assert_eq(plate.face, skin.surface_alt_bg, "plate face, " + where)
+		assert_eq(plate.outline, skin.outline, "plate outline, " + where)
+		assert_eq(plate.outline_w, skin.outline_w, "plate outline weight")
+		assert_eq(plate.shadow.a, 0.0, "the plate has no shadow, so it never looks tappable")
+		assert_eq(plate.radius, skin.radius_control, "plate corners")
+		assert_eq(plate.pad_left, skin.space_m + skin.outline_w, "12 dp at the sides inside the outline")
+		assert_eq(plate.pad_top, skin.space_s + skin.outline_w, "8 dp above and below inside the outline")
+		var normal: PopBox = _box(theme, &"normal", ThemeFactory.CODE_FIELD)
+		var focus: PopBox = _box(theme, &"focus", ThemeFactory.CODE_FIELD)
+		assert_eq(normal.face, skin.surface_bg, "field face, " + where)
+		assert_eq(normal.shadow, skin.shadow, "the field has the hard shadow")
+		assert_eq(normal.press, 0.0, "raised when not focused")
+		assert_eq(focus.press, 1.0, "sunk into its shadow when focused")
+		assert_eq(focus.outline, skin.selection_frame_place, "framed in the Place selection color")
+		assert_eq(focus.outline_w, 3.0, "3 dp frame")
+		assert_eq(focus.face, skin.surface_bg, "same face when focused")
+		assert_eq(theme.get_color(&"font_color", ThemeFactory.CODE_FIELD), skin.text, "field text")
+		assert_eq(theme.get_color(&"font_placeholder_color", ThemeFactory.CODE_FIELD), skin.text_muted, "field hint")
+		assert_eq(theme.get_color(&"caret_color", ThemeFactory.CODE_FIELD), skin.text_accent, "caret")
+		assert_eq(theme.get_color(&"selection_color", ThemeFactory.CODE_FIELD), skin.sticker_bg, "selection face")
+		assert_eq(theme.get_color(&"font_selected_color", ThemeFactory.CODE_FIELD), skin.sticker_text, "selection text")

@@ -44,6 +44,18 @@ const TROPHY_IN: float = 0.200
 const TROPHY_STAGGER: float = 0.120
 const CONFETTI: float = 2.200
 
+# Version 1.2 (DESIGN_SYSTEM.md 12.14). STAR_FIRST, STAR_STAGGER, COPIED_HOLD and
+# PUZZLE_OVER_WAIT are waits and have no curve. COPY_FLIP is two halves of half its time.
+const STAR_FILL: float = 0.260 ## One star of the completion row fills.
+const STAR_FIRST: float = 0.240 ## The first star starts this long after the screen opens.
+const STAR_STAGGER: float = 0.220 ## Start to start between stars.
+const RANK_IN: float = 0.240 ## The Rank up sticker: alpha 0 to 1 and 8 dp up.
+const COPY_FLIP: float = 0.180 ## The Copy button collapses and opens again.
+const COPIED_HOLD: float = 2.000 ## How long the button reads Copied.
+const MISTAKE_FILL: float = 0.240 ## One mistake mark: ring to disc.
+const MISTAKE_CELL_IN: float = 0.160 ## The cell's corner triangle grows from its corner.
+const PUZZLE_OVER_WAIT: float = 0.240 ## The Puzzle over screen arrives this long after the third mistake.
+
 ## Details given in the "What moves" column of the same table.
 const SCRIM_IN: float = 0.150 ## The scrim fades in over this while a dialog appears.
 const RECEIPT_ROW: float = 0.200 ## Each receipt row's own slide and fade.
@@ -86,6 +98,18 @@ const CURVES: Dictionary[StringName, Vector2i] = {
 	&"TROPHY_IN": Vector2i(Tween.TRANS_BACK, Tween.EASE_OUT),
 }
 
+## Transition and ease of the version 1.2 constants that move. COPY_FLIP lists
+## the collapsing half (IN); the opening half is the same transition with EASE_OUT.
+const CURVES_V12: Dictionary[StringName, Vector2i] = {
+	&"STAR_FILL": Vector2i(Tween.TRANS_BACK, Tween.EASE_OUT),
+	&"RANK_IN": Vector2i(Tween.TRANS_SINE, Tween.EASE_OUT),
+	&"COPY_FLIP": Vector2i(Tween.TRANS_SINE, Tween.EASE_IN),
+	&"MISTAKE_FILL": Vector2i(Tween.TRANS_BACK, Tween.EASE_OUT),
+	&"MISTAKE_CELL_IN": Vector2i(Tween.TRANS_BACK, Tween.EASE_OUT),
+}
+
+## The Copy button's face is swapped while collapsed: scale y runs 1 to 0, then 0 to 1.
+const _META_FLIP: StringName = &"_motion_flip"
 const _META_PRESS: StringName = &"_motion_press"
 const _META_SHOW: StringName = &"_motion_show"
 const _META_EFFECTS: StringName = &"_motion_effects"
@@ -103,11 +127,17 @@ const PopBox := preload("res://src/design/pop_box.gd")
 
 
 static func trans(constant: StringName) -> Tween.TransitionType:
-	return CURVES[constant].x as Tween.TransitionType
+	return _curve(constant).x as Tween.TransitionType
 
 
 static func ease_of(constant: StringName) -> Tween.EaseType:
-	return CURVES[constant].y as Tween.EaseType
+	return _curve(constant).y as Tween.EaseType
+
+
+static func _curve(constant: StringName) -> Vector2i:
+	if CURVES.has(constant):
+		return CURVES[constant]
+	return CURVES_V12[constant]
 
 
 ## Duration of a board effect, its stagger delay not included.
@@ -255,6 +285,26 @@ static func rock(node: CanvasItem) -> Tween:
 	tween.tween_method(set_angle, -angle, angle, half).set_trans(trans(&"MAKING_LOOP")).set_ease(ease_of(&"MAKING_LOOP"))
 	tween.tween_method(set_angle, angle, -angle, half).set_trans(trans(&"MAKING_LOOP")).set_ease(ease_of(&"MAKING_LOOP"))
 	node.set_meta(_META_ROCK, tween)
+	return tween
+
+
+## The Copy button's flip (COPY_FLIP, 12.8): scale y runs 1 to 0 in half the time
+## (SINE, IN), at_middle() is called there so the caller swaps the face and label,
+## then scale y runs 0 to 1 (SINE, OUT). The pivot is the node's center. Never
+## changes mouse_filter, so a tap during the flip still lands. A new call finishes
+## the running flip first. Returns null for a node that is not a Control.
+static func copy_flip(node: CanvasItem, at_middle: Callable) -> Tween:
+	var control: Control = node as Control
+	if control == null:
+		return null
+	_finish(control, _META_FLIP)
+	control.pivot_offset = control.size * 0.5
+	var half: float = COPY_FLIP * 0.5
+	var tween: Tween = _tween_for(control)
+	tween.tween_property(control, ^"scale:y", 0.0, half).set_trans(trans(&"COPY_FLIP")).set_ease(ease_of(&"COPY_FLIP"))
+	tween.tween_callback(at_middle)
+	tween.tween_property(control, ^"scale:y", 1.0, half).set_trans(trans(&"COPY_FLIP")).set_ease(Tween.EASE_OUT)
+	control.set_meta(_META_FLIP, tween)
 	return tween
 
 

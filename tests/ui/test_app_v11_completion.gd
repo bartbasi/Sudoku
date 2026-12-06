@@ -56,8 +56,9 @@ func _check_kill_at(kill_after: int, daily: bool) -> void:
 	assert_true(is_whole or recorded == expected_none, "%s: all or nothing, got %s" % [label, recorded])
 	# The puzzle's save is deleted only after the last step, so it comes back
 	# after every kill before that.
-	# On a fresh folder every records file is missing, so all four are staged.
-	var steps: int = 10
+	# On a fresh folder every records file is missing, so all six are staged
+	# (1.2 added career.json and history.json): 6 + marker + 6 renames + 1.
+	var steps: int = 14
 	if kill_after >= steps:
 		assert_eq(recorded, expected_once, label + ": a whole run records everything")
 		assert_false(back.has_puzzle_in_progress(), label + ": and deletes the puzzle")
@@ -85,21 +86,21 @@ func _check_kill_at(kill_after: int, daily: bool) -> void:
 
 
 func test_a_kill_at_every_step_of_a_daily_completion() -> void:
-	# Four staged files, the marker, four renames, the marker delete: 10 steps.
-	for kill_after: int in range(0, 12):
+	# Six staged files, the marker, six renames, the marker delete: 14 steps.
+	for kill_after: int in range(0, 16):
 		_check_kill_at(kill_after, true)
 
 
 func test_a_kill_at_every_step_of_an_ordinary_completion() -> void:
-	# A fresh folder has no daily.json yet, so it is staged too: 10 steps.
-	for kill_after: int in range(0, 12):
+	# A fresh folder has no daily.json yet, so it is staged too: 14 steps.
+	for kill_after: int in range(0, 16):
 		_check_kill_at(kill_after, false)
 
 
 func test_the_marker_is_the_commit_point() -> void:
 	var dir: String = Fx.fresh_dir("complete_marker")
-	# Stopped with all four files staged and no marker: nothing is counted.
-	_complete_killed(dir, true, 4)
+	# Stopped with all six files staged and no marker: nothing is counted.
+	_complete_killed(dir, true, 6)
 	assert_false(FileAccess.file_exists(dir.path_join(SaveTransaction.MARKER_FILE)))
 	assert_true(FileAccess.file_exists(SaveTransaction.staged_path(dir, "stats.json")))
 	var none: AppService = _app(dir)
@@ -109,7 +110,7 @@ func test_the_marker_is_the_commit_point() -> void:
 	Fx.wipe(dir)
 	dir = Fx.fresh_dir("complete_marker2")
 	# Stopped right after the marker, before any rename: counted at the next start.
-	_complete_killed(dir, true, 5)
+	_complete_killed(dir, true, 7)
 	assert_true(FileAccess.file_exists(dir.path_join(SaveTransaction.MARKER_FILE)))
 	var whole: AppService = _app(dir)
 	assert_eq(_counts(whole), [1, 1, 1, 1, 1])

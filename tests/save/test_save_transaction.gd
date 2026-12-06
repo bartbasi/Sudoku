@@ -54,7 +54,7 @@ func test_a_marker_naming_other_files_is_ignored_for_them() -> void:
 	SaveStore.write(dir.path_join("pending_settings.json"), {"n": "9"}, SaveStore.MAX_BYTES_OTHER)
 	SaveStore.write(dir.path_join(SaveTransaction.MARKER_FILE), {"files": ["settings.json", "../x.json", 5, null]}, SaveStore.MAX_BYTES_OTHER)
 	SaveTransaction.recover(dir)
-	assert_eq(SaveStore.read(dir.path_join("settings.json"), SaveStore.MAX_BYTES_OTHER), {"n": "0"}, "only the four named files can be replaced")
+	assert_eq(SaveStore.read(dir.path_join("settings.json"), SaveStore.MAX_BYTES_OTHER), {"n": "0"}, "only the six named files can be replaced")
 	SaveStore.write(dir.path_join(SaveTransaction.MARKER_FILE), {"files": "stats.json"}, SaveStore.MAX_BYTES_OTHER)
 	SaveTransaction.recover(dir)
 	assert_false(FileAccess.file_exists(dir.path_join(SaveTransaction.MARKER_FILE)))
@@ -118,4 +118,57 @@ func test_a_failed_rename_in_recover_is_given_up_and_the_rest_finishes() -> void
 	assert_eq(_names_in(dir), ["scores.json"], "a second start is clean")
 	assert_eq(SaveStore.read(dir.path_join("scores.json"), SaveStore.MAX_BYTES_OTHER), {"n": "2"})
 	DirAccess.remove_absolute(dir.path_join("stats.json"))
+	Fx.wipe(dir)
+
+
+func _six() -> Dictionary:
+	return {
+		"stats.json": {"n": "1"}, "scores.json": {"n": "2"}, "daily.json": {"n": "3"},
+		"trophies.json": {"n": "4"}, "career.json": {"n": "5"}, "history.json": {"n": "6"},
+	}
+
+
+func test_career_and_history_are_committed_with_the_other_four() -> void:
+	var dir: String = Fx.fresh_dir("tx_six")
+	assert_eq(SaveTransaction.run(dir, _six(), SaveStore.MAX_BYTES_OTHER), SaveTransaction.DONE)
+	for file_name: String in _six():
+		assert_eq(SaveStore.read(dir.path_join(file_name), SaveStore.MAX_BYTES_OTHER), _six()[file_name], file_name)
+	assert_eq(DirAccess.get_files_at(dir).size(), 6, "no marker or staged file left")
+	Fx.wipe(dir)
+
+
+func test_every_stop_point_of_six_files_recovers_to_old_or_new() -> void:
+	# Six staged files, the marker, six renames, the marker delete: 14 steps.
+	for stop: int in range(0, 16):
+		var dir: String = Fx.fresh_dir("tx_six_stop")
+		var old: Dictionary = {}
+		for file_name: String in _six():
+			old[file_name] = {"n": "0"}
+			SaveStore.write(dir.path_join(file_name), old[file_name] as Dictionary, SaveStore.MAX_BYTES_OTHER)
+		SaveTransaction.run(dir, _six(), SaveStore.MAX_BYTES_OTHER, stop)
+		SaveTransaction.recover(dir)
+		SaveTransaction.recover(dir)
+		var new_count: int = 0
+		var old_count: int = 0
+		for file_name: String in _six():
+			var now: Variant = SaveStore.read(dir.path_join(file_name), SaveStore.MAX_BYTES_OTHER)
+			if now == _six()[file_name]:
+				new_count += 1
+			elif now == old[file_name]:
+				old_count += 1
+		assert_true(new_count == 6 or old_count == 6, "stop %d: all six new or all six old (%d new, %d old)" % [stop, new_count, old_count])
+		assert_eq(new_count == 6, stop >= 7, "stop %d: the marker (step 7) is the commit point" % stop)
+		assert_eq(DirAccess.get_files_at(dir).size(), 6, "stop %d leaves only the six files" % stop)
+		Fx.wipe(dir)
+
+
+func test_a_marker_may_name_career_and_history_but_nothing_else_new() -> void:
+	var dir: String = Fx.fresh_dir("tx_names")
+	SaveStore.write(dir.path_join("career.json"), {"n": "0"}, SaveStore.MAX_BYTES_OTHER)
+	SaveStore.write(SaveTransaction.staged_path(dir, "career.json"), {"n": "9"}, SaveStore.MAX_BYTES_OTHER)
+	SaveStore.write(SaveTransaction.staged_path(dir, "puzzle.json"), {"n": "x"}, SaveStore.MAX_BYTES_OTHER)
+	SaveStore.write(dir.path_join(SaveTransaction.MARKER_FILE), {"files": ["career.json", "puzzle.json"]}, SaveStore.MAX_BYTES_OTHER)
+	SaveTransaction.recover(dir)
+	assert_eq(SaveStore.read(dir.path_join("career.json"), SaveStore.MAX_BYTES_OTHER), {"n": "9"})
+	assert_false(FileAccess.file_exists(dir.path_join("puzzle.json")), "puzzle.json can never be put in place by a marker")
 	Fx.wipe(dir)

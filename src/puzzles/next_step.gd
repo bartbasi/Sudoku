@@ -10,7 +10,8 @@ extends RefCounted
 ##    never reads the ring, except to check whether an elimination step is
 ##    already done: a step whose candidates are all crossed on the ring (by
 ##    hand or by Auto Cross) is applied silently and the search goes on;
-## 3. the fallback: the first empty cell and its digit.
+## 3. the fallback: the first empty cell and its digit. With allow_fallback
+##    false, a hint with technique "none" and no cells instead.
 ##
 ## A hint never changes the board. Only static functions and per call
 ## objects, so it is safe on a worker thread.
@@ -22,16 +23,19 @@ const NAMES: Array[String] = [
 	"Naked pair", "Hidden pair", "Naked triple", "Hidden triple", "X-Wing",
 	"Y-Wing", "Swordfish", "XYZ-Wing",
 ]
-## Lesson titles for the Beginner and Easy techniques (GDD 11.2).
+## Lesson titles for the techniques that have a lesson (GDD 11.2): Beginner,
+## Easy and the three Medium ones. Same order as TechniqueSolver.TECHNIQUES.
 const LESSONS: Array[String] = [
 	"Lesson: Last empty cell", "Lesson: Hidden single", "Lesson: Naked single",
+	"Lesson: Pointing", "Lesson: Claiming", "Lesson: Naked pair",
 ]
 const WRONG_DIGIT_NAME: String = "Wrong digit"
+const NO_STEP_TEXT: String = "There is no simple step here. This puzzle needs a technique beyond Expert."
 
 
 ## The hint for this board. solution is the puzzle's solution (81 digits 1 to
 ## 9). Never returns null and never changes the board.
-static func find(solution: PackedInt32Array, board: Board) -> Hint:
+static func find(solution: PackedInt32Array, board: Board, allow_fallback: bool = true) -> Hint:
 	var solution_ok: bool = _is_full_grid(solution)
 	if solution_ok:
 		for i: int in Tables.CELL_COUNT:
@@ -41,6 +45,11 @@ static func find(solution: PackedInt32Array, board: Board) -> Hint:
 	var step: Hint = _next_step(board)
 	if step != null:
 		return step
+	if not allow_fallback:
+		var none: Hint = Hint.new()
+		none.technique = &"none"
+		none.text = NO_STEP_TEXT
+		return none
 	return _fallback(solution if solution_ok else Solver.solve(board.givens), board)
 
 

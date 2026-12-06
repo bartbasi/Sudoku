@@ -1096,3 +1096,566 @@ The Settings rows are, top to bottom: Sound, Show candidates, Light candidates, 
 - `CalDate.from_day_number` is constant time. `CalDate.LAST_DAY_NUMBER` is the last valid day number.
 - tests/ui/window_check_v11.gd checks the Scores and Daily screens in every supported window and runs from tests/ui/test_window_layout_v11.gd. It takes about three minutes, so the whole suite needs `timeout 1500`.
 
+## 18. Version 1.2 (2026-12-05)
+
+Added by the Development Manager under Bart's go ahead of 2026-12-05 (CLAUDE.md). Everything in sections 1 to 17 stays true unless a line here says otherwise; 18.10 lists every older line that changes. Rules for the player are in GDD sections 22 to 32, the look is in DESIGN_SYSTEM.md section 12. Where this section names an older class, the lines here are added to it; nothing is removed. Every "Test:" line names the file that proves the item (owned by the owner of the area, CLAUDE.md).
+
+### 18.1 The features, in one place
+
+| Feature | Rule in short | Areas |
+| --- | --- | --- |
+| Lessons 6 to 8 and Practice | Pointing, Claiming, Naked pair; Practice starts an ordinary Medium puzzle that needs the technique (GDD 22) | lessons, puzzles, ui |
+| Digit first input | A pad digit with no cell selected is held; taps on cells then act with it. Tapping the selected cell unselects it (GDD 23, 2.2) | core, board, skins, design |
+| Redo | Puts back what Undo took; any new step clears it; not saved (GDD 24) | core, board, design |
+| Strict mode | A placed digit that differs from the solution is a mistake; the third ends the puzzle (GDD 25) | core, skins, board, ui, save |
+| Show timer | A Settings switch, on by default (GDD 26) | core, ui |
+| Your own puzzle | Typed in, checked, graded, timed, earns nothing (GDD 27) | puzzles, core, board, ui, save |
+| Codes | Eight characters name any ordinary puzzle; Enter a code, Copy (GDD 28) | puzzles, ui |
+| Stars and rank | 1 to 3 stars per solve, lifetime points and stars, ten ranks (GDD 29) | core, design, ui, save |
+| Progress chart | The last 20 solved times per level (GDD 30) | core, design, ui, save |
+| Streak saver | One missed day does not break a streak (GDD 31) | core, ui |
+| Screens and words | GDD 32 | ui, design |
+
+No new network code, permission, third party item or file that is not code. The only new things that leave the game are the text Copy puts on the clipboard (a call to `DisplayServer.clipboard_set`, which needs no permission and sends nothing) and what the system keyboard does with the code field.
+
+### 18.2 core additions (core-logic-dev)
+
+#### Settings, Levels, DataCheck, Hint
+
+```gdscript
+# Settings
+var strict_mode: bool = false                  # saved as "strict_mode"; a missing or invalid value is false (GDD 25.1)
+var show_timer: bool = true                    # saved as "show_timer"; a missing or invalid value is true (GDD 26)
+
+# Levels
+const BEYOND := 5                              # the grade of an own puzzle the technique solver cannot finish. NOT a level:
+                                               # COUNT stays 5 and is_valid(5) stays false.
+static func is_grade(grade: int) -> bool       # 0 to 5
+static func grade_name(grade: int) -> String   # "Beginner" to "Expert", "Beyond Expert" for 5, "" otherwise
+static func grade_tag(grade: int) -> String    # name_of(grade), but "Beyond" for 5 (the sticker "Own Beyond")
+
+# DataCheck
+static func is_custom_id(value: Variant) -> bool    # a String of exactly "c" and 81 ASCII digits (shape only; CustomPuzzle checks the puzzle)
+
+# Hint
+# TECHNIQUE_IDS gains "none": the hint of GDD 27.5 for an own puzzle with no step. It has no cells, no placement and no eliminations,
+# so Hint.from_dict keeps accepting it with the rest of the checks unchanged.
+```
+
+Test: tests/core/test_settings_v12.gd (defaults, round trip, a 1.1 file, wrong types), tests/core/test_levels_grades.gd.
+
+The one rule that keeps grade 5 away from every table: `Levels.is_valid(5)` is false, and `Scoring`, `Stats`, `ScoreEntry`, `DailyLog`, `Scoreboard`, `Settings` and `TrophyRules` already answer 0, -1 or "ignored" for an invalid level, so 5 is inert in them. The real danger is an own puzzle of grade 0 to 4, which is a valid level. So the guard that every caller uses is `GameSession.counts_for_records()` (below), never the level number.
+
+#### Stars (GDD 29.1)
+
+```gdscript
+class_name Stars extends RefCounted
+static func limit_seconds(level: int) -> int                 # Scoring.par_seconds(level) * 3 / 4 (360, 540, 900, 1350, 2025); 0 for an invalid level
+static func for_result(level: int, seconds: int, hints: int) -> int
+        # 0 for an invalid level. Else: hints >= 3 gives 1; hints == 0 and seconds <= limit_seconds gives 3; otherwise 2.
+        # A negative time counts as 0, hints are held to 0 to 5.
+static func hints_from_score(level: int, seconds: int, score: int) -> int
+        # n = (points + time_bonus(level, seconds) - score) / hint_cost, or -1 when that is not a whole number from 0 to 5
+static func for_daily(level: int, seconds: int, score: int) -> int
+        # for_result with hints_from_score; 1 when hints_from_score is -1 (GDD 29.1)
+```
+
+Test: tests/core/test_stars.gd (every row of the GDD 29.1 table, both daily examples, an unrecoverable score, the second either side of each limit).
+
+#### Career (GDD 29.3 to 29.7)
+
+```gdscript
+class_name Career extends RefCounted
+const RANK_COUNT := 10
+const RANK_FROM: PackedInt32Array = [0, 500, 2000, 5000, 10000, 20000, 40000, 80000, 150000, 300000]
+const STAR_POINTS := 50
+const MAX_POINTS := 1000000000000              # caps; sums stop at them, never wrap
+const MAX_STARS := 1000000000
+func lifetime_points() -> int
+func lifetime_stars() -> int
+func add(score: int, stars: int) -> void       # score held to 0 to 2000, stars to 0 to 3, then added with the caps
+func rank_points() -> int                      # points + STAR_POINTS * stars
+func rank() -> int                             # 0 to 9
+func points_to_next() -> int                   # RANK_FROM[rank + 1] - rank_points(); 0 at rank 9
+static func rank_of(rank_points: int) -> int   # the highest rank whose RANK_FROM is at most rank_points; 0 for a negative number
+static func rank_title(rank: int) -> String    # "Rookie" to "Grandmaster" (GDD 32.9); "" outside 0 to 9
+static func rank_from(rank: int) -> int        # RANK_FROM[rank]; -1 outside 0 to 9
+func to_dict() -> Dictionary                   # {"points": int, "stars": int}
+static func from_dict(data: Variant, fallback_total: int = 0) -> Career
+        # Never null. Not a Dictionary, a missing key, a non whole number or a negative number: the whole file is rejected and the result is
+        # from_total(fallback_total). A number above its cap is held to the cap.
+static func from_total(total_score: int) -> Career   # points = total_score held to 0 to MAX_POINTS, stars 0 (GDD 29.6)
+```
+
+Saved as `career.json`, `{"points": n, "stars": n}`, at most a few dozen bytes. Reset stats keeps it. `from_dict` takes the 1.1 fallback total, so "missing or damaged" is one call (`Career.from_dict(SaveStore.read(...), scoreboard.total_score())`, and `read` gives null for a missing file). Test: tests/core/test_career.gd (every rank edge, 29.3 and 29.4 examples, caps, damaged data, no wrap).
+
+#### SolveHistory (GDD 30)
+
+```gdscript
+class_name SolveHistory extends RefCounted
+const PER_LEVEL := 20
+func add(level: int, seconds: int) -> void             # appended as newest; the oldest goes when there are 21; ignored for an invalid level;
+                                                       # seconds held to 0 to ScoreEntry.MAX_SECONDS
+func times(level: int) -> PackedInt32Array             # oldest first, a copy; empty for an invalid level
+func clear() -> void
+func to_dict() -> Dictionary                           # {"levels": [[t, ...], x5]}
+static func from_dict(data: Variant) -> SolveHistory   # never null; needs "levels" with five lists, else empty. A value that is not a whole number
+                                                       # 0 to MAX_SECONDS is dropped; a list is cut to its last PER_LEVEL
+```
+
+Saved as `history.json`, at most about 1 KB. Cleared by Reset stats. Test: tests/core/test_solve_history.gd.
+
+#### DailyLog: the streak saver (GDD 31)
+
+The 1.1 streak math is replaced by one walk. No new saved data: the saver is worked out from the log and today each time.
+
+```gdscript
+# DailyLog (existing members keep their signatures)
+const SAVER_READY := 0
+const SAVER_WAITING := 1                       # a day was saved and today is still open
+const SAVER_RECHARGING := 2
+const SAVER_RECHARGE_DAYS := 6
+func current_streak(today: String) -> int      # s after the walk of GDD 31.2 (0 for an invalid today)
+func best_streak() -> int                      # best after the walk; the same for any today on or after the last on time date
+func is_saved_day(date: String, today: String) -> bool    # a confirmed saved day (GDD 31.2); false for an invalid date or today
+func saver_state(today: String) -> int         # SAVER_WAITING when waiting, else SAVER_READY when ready, else SAVER_RECHARGING
+func saver_days_left(today: String) -> int     # SAVER_RECHARGE_DAYS - c while recharging, else 0
+```
+
+How it stays fast (the 1.1 security review: 4,000 days must stay fast). The walk never steps through calendar days. It sorts the on time day numbers up to today (at most `MAX_DAYS`), then looks at each pair of neighbors and the gap between them: gap 0 changes nothing; gap 1 is a saved day when the saver is ready (then `ready` false, `c` 0) and ends the streak when it is not; a gap of 2 or more ends the streak (the first missed day may be saved, the second kills it, and a day that is not followed by a solve is never marked). After each on time day: `s` plus 1, `best` updated, and while the saver is not ready `c` plus 1 and at 6 it is ready again. The trailing days between the last on time date and today are one more gap of the same kind, except that today itself is open. Saved days go into a `Dictionary` of day numbers. The result is cached on (today, a `_version` that `record` and `from_dict` bump), so the 42 calendar cells cost one walk. Cost is O(k log k) for k on time days, with no string building. A test builds a 4,000 day log and checks the walk time. The same test file holds the literal day by day walk of GDD 31.2 as a reference and compares it with the fast walk on SV-1 to SV-7 and on many random logs.
+
+Test: tests/core/test_daily_streak_saver.gd (AT-156), tests/core/test_daily_log.gd (the 1.1 tests that stay true).
+
+#### TrophyRules, LessonProgress, Trophies
+
+```gdscript
+# LessonProgress
+func finished_among(first: int, last: int) -> int      # how many of lesson_<first> to lesson_<last> (numbers 1 to 99) are finished
+
+# TrophyRules
+const GRADUATE_LESSONS := 5                            # Graduate is lessons 1 to 5 only (GDD 22.1)
+# earned_now keeps its signature. The caller passes lessons_finished = lessons.finished_among(1, 5) and lesson_count = GRADUATE_LESSONS.
+# The streak trophies read DailyLog.best_streak() (so the saver counts). Nothing in it reads an own puzzle, because
+# an own puzzle never reaches it (App never calls it for one).
+
+# Trophies
+# the description of graduate reads "Finish lessons 1 to 5." (GDD 32.9)
+```
+
+A damaged or hand edited lesson file that lists lessons 6 to 8 only cannot give Graduate. Test: tests/core/test_trophies.gd (updated), tests/core/test_lesson_progress_v12.gd.
+
+#### GameSession
+
+```gdscript
+# Constants and signals
+const MAX_MISTAKES := 3
+const MAX_OWN_HINTS := 999                     # an own puzzle's hints are free and not capped by score; the count stops here
+signal redo_available_changed(available: bool)
+signal mistakes_changed(count: int)
+signal puzzle_over()
+# Signal order: board_changed, selection_changed, hint_changed, score_changed, undo_available_changed, redo_available_changed,
+# mistakes_changed, then puzzle_over, completed or full_board_conflict last. State is fully updated before the first signal.
+
+# State
+var strict: bool = false                       # fixed when the session is made, saved, never changed afterwards (GDD 25.1)
+var mistakes: int = 0                          # only ever goes up
+func is_own() -> bool                          # DataCheck.is_custom_id(puzzle_id). For an own puzzle `level` holds the grade, 0 to 5 (Levels.is_grade).
+func level_label() -> String                   # Levels.name_of(level) for an ordinary puzzle, Levels.grade_name(level) for an own one, "" for a lesson
+func counts_for_records() -> bool              # level >= 0 and not is_own(). The ONLY guard for stats, Started, scoreboard, career, history,
+                                               # trophies, daily and last level. Every App path that records anything asks it first.
+func is_over() -> bool                         # the third mistake was made (strict only)
+func is_mistake_cell(cell: int) -> bool        # strict, not a given, holds a digit, and it differs from the solution
+func mistake_cells() -> PackedInt32Array       # every cell for which is_mistake_cell holds, ascending (the Mistake look, GDD 25.3)
+
+# Making sessions
+static func create(new_puzzle_id: String, new_level: int, givens: PackedInt32Array, new_solution: PackedInt32Array, new_auto_cross: bool, new_strict: bool = false) -> GameSession
+static func create_own(custom_id: String, grade: int, givens: PackedInt32Array, new_solution: PackedInt32Array, new_auto_cross: bool, new_strict: bool = false) -> GameSession
+        # null unless Levels.is_grade(grade), custom_id is a custom id whose 81 digits equal givens, and the solution fits the givens
+func fresh_copy(new_auto_cross: bool) -> GameSession
+        # Try again (GDD 25.5): the same puzzle_id, level, solution, givens, strict and daily_date, as a new session: empty ring, no digits typed,
+        # mistakes 0, elapsed 0, no hints, an empty undo and redo list, Place mode, nothing selected. Null for a lesson session.
+
+# Input
+func clear_selection() -> void                 # selection becomes -1 and selection_changed(-1) is emitted; ignored when nothing is selected
+                                               # or the session is locked (completed or over). Lessons never call it.
+func press_digit_at(cell: int, d: int) -> ActionResult
+        # What press_digit does, on cell instead of the selected cell, without changing the selection. press_digit(d) is press_digit_at(selected, d).
+        # Used for a held digit (GDD 23.3). result.cell is the cell acted on.
+func can_redo() -> bool                        # an unlocked board with a non empty redo list
+func redo() -> ActionResult
+        # Takes the newest step off the redo list and puts it back exactly: the digit change and every recorded mark change, Auto Cross changes
+        # included, whether Auto Cross is on or not. Then, if Auto Cross is on, _run_auto_cross() runs, as after undo. The step goes back on the undo list.
+        # Selects the step's cell, closes a hint, emits board_changed, selection_changed (if it moved), hint_changed, undo_available_changed
+        # and redo_available_changed as they apply. No click, no completed_groups, never counts a mistake, never completes the puzzle
+        # (a full board with a clash gives result.full_board_conflict and the signal, as a placement does).
+```
+
+Rules around these (GDD 24, 25):
+
+- The redo list is `_redo: Array[UndoStep]`, memory only. `undo()` pushes the step it took onto it (and emits `redo_available_changed(true)` when the list was empty). `_finish_step` clears it (and emits false when it was not empty); only a step that applied calls `_finish_step`, so nothing else clears it. `from_dict` and `fresh_copy` give an empty list. `save_snapshot` and `to_dict` never read it, so the worker thread snapshot is unchanged. `UndoStep` is never changed after it is recorded, so sharing one between the two lists is safe.
+- `_finish_step`, for a place or replace in a strict session whose new digit differs from `solution[cell]`: `mistakes += 1`, `result.mistake = true`, `mistakes_changed` is emitted, and at `MAX_MISTAKES` the session is over: `result.puzzle_over = true`, and `puzzle_over` is emitted last. Replacing a wrong digit by another wrong digit counts again; a right digit, a given, a cross, a restore, Auto Cross, a hint, undo and redo count nothing. A wrong digit never completes the puzzle, so completion and over cannot both happen.
+- A locked session (completed or over) takes no input: `select`, `clear_selection`, `set_mode`, `press_digit_at`, `erase`, `undo`, `redo` and `buy_hint` do nothing, and `add_time` is ignored for an over session as it is for a completed one. `can_undo` and `can_redo` are false.
+- The timer, `score()`, `hint_cost()` and `can_buy_hint()` for an own puzzle: `score()` is 0, `hint_cost()` is 0, `time_bonus()` and `final_score()` are 0 even after completion (an own puzzle has no score, GDD 27.5). `can_buy_hint()` is true when the board is not locked, no hint is on screen and `hints_bought < MAX_OWN_HINTS`; it never reads a score. `buy_hint` still counts `hints_bought`, for the completion screen's "hints used". For an ordinary puzzle nothing changes.
+- A lesson session (`for_lesson`) is never strict and never over. Its redo list stays empty because lessons never call `undo`, so `can_redo` is false. Lessons never call `clear_selection`: the lesson player turns the rule off in the controller (18.5).
+
+Saved form (the puzzle file, GDD 14, 27.7). Two keys are added; `puzzle_id` and `level` change meaning only for an own puzzle:
+
+| Key | Meaning | Validation in `from_dict` |
+| --- | --- | --- |
+| `strict` | bool | a missing key is false (a 1.1 save); any other type rejects the save |
+| `mistakes` | int | a missing key is 0; 0 to `MAX_MISTAKES - 1`; a value above 0 with `strict` false rejects the save (an over session is never saved) |
+| `puzzle_id` | an ordinary id as before, or a custom id | `DataCheck.is_puzzle_id` or `DataCheck.is_custom_id`; for a custom id its 81 digits must equal the board's givens |
+| `level` | 0 to 4, or 0 to 5 when the id is a custom id | `Levels.is_grade` for a custom id, `Levels.is_valid` otherwise |
+| `hints_bought` | 0 to 5, or 0 to `MAX_OWN_HINTS` for a custom id | as before, with the wider range for a custom id |
+
+Everything else in `from_dict` is unchanged: the solution must fit the givens, the board must not be solved, the undo history must walk back to the givens. A saved own puzzle is loaded by `GameSession.from_dict` with no search; App then proves it (18.7, "Loading an own puzzle"). The held digit and the redo list are not saved.
+
+Test: tests/core/test_redo.gd (R-1 to R-3, signals, clearing rules, Redo after Auto Cross toggled, a lesson session), tests/core/test_strict.gd (AT-138, the count rules, over locking, save round trip, an old save), tests/core/test_own_session.gd (every grade 0 to 5: no score, free hints without a cap by score, save round trip, damaged ids and digit mismatch, `counts_for_records`), tests/core/test_digit_first.gd (`press_digit_at`, `clear_selection`), tests/core/test_save_data.gd and test_save_snapshot.gd (updated).
+
+#### ActionResult and CompletionResult
+
+```gdscript
+# ActionResult
+var cell: int = -1                    # the cell the action acted on; the step's cell for undo and redo; -1 when nothing applied
+var mistake: bool = false             # this place or replace was counted as a mistake
+var puzzle_over: bool = false         # and it was the third
+
+# CompletionResult
+var stars: int = 0                    # Stars.for_result (0 for an own puzzle)
+var rank_before: int = 0              # Career.rank() before this completion was added
+var rank_after: int = 0               # and after. "Rank up" shows when rank_after > rank_before (GDD 29.7)
+var strict: bool = false
+var mistakes: int = 0
+var code: String = ""                 # PuzzleCode.encode(puzzle_id); "" for an own puzzle
+var own: bool = false                 # set for an own puzzle. Then level is -1 (so nothing can index by it) and own_level is the grade 0 to 5.
+var own_level: int = -1
+```
+
+Test: tests/core/test_completion_v12.gd.
+
+### 18.3 puzzles additions (puzzle-engine-dev)
+
+Already built, as they are in the code:
+
+```gdscript
+class_name PuzzleCode extends RefCounted               # src/puzzles/puzzle_code.gd
+static func encode(puzzle_id: String) -> String        # "XXXX-XXXX" for an id PuzzleId.parse accepts, "" otherwise
+static func decode(text: String) -> String             # the ordinary id, or "" (see the change below)
+
+class_name CustomPuzzle extends RefCounted             # src/puzzles/custom_puzzle.gd
+const OK := 0; BAD_INPUT := 1; TOO_FEW := 2; CONFLICT := 3; NO_SOLUTION := 4; MANY_SOLUTIONS := 5; TOO_LONG := 6
+const BEYOND := 5; MIN_GIVENS := 17; MAX_NODES := 200000; ID_PREFIX := "c"; ID_LENGTH := 82
+static func check(givens: PackedInt32Array) -> CustomCheck     # order of checks: BAD_INPUT, CONFLICT, TOO_FEW, then the search
+static func id_for(givens: PackedInt32Array) -> String        # "c" and 81 digits, "" for anything else
+static func is_custom_id(id: String) -> bool                   # length and first character only
+static func from_id(id: String) -> Puzzle                      # null unless the id is "c" and 81 digits and check() says OK
+class_name CustomCheck extends RefCounted
+var status: int; var conflict_cells: PackedInt32Array; var puzzle: Puzzle    # puzzle.level is 0 to 4 or BEYOND; puzzle.seed is 0
+
+class_name PracticePuzzle extends RefCounted           # src/puzzles/practice_puzzle.gd
+const LEVEL := 2; const POINTING := &"pointing"; const CLAIMING := &"claiming"; const NAKED_PAIR := &"naked_pair"
+static func seed_for(technique: StringName, start: int) -> int     # a Medium seed from a table of 320 per technique, chosen by posmod(start, 320); -1 for another technique
+static func seeds_for(technique: StringName) -> PackedInt64Array
+# The puzzle is PuzzleSource.get_puzzle(PracticePuzzle.LEVEL, seed), with the ordinary id PuzzleId.make(2, seed).
+
+# Solver
+static func count_solutions_capped(grid: PackedInt32Array, limit: int, max_nodes: int) -> int   # -1 when the cap hit before the answer was known
+# NextStep.LESSONS holds "Lesson: Pointing", "Lesson: Claiming" and "Lesson: Naked pair" at the techniques' places (GDD 22.1).
+```
+
+`CustomPuzzle.check` and `from_id` are pure and safe on a worker thread. The worst measured time of the check is in docs/GENERATION_TIMING.md.
+
+Two small changes still to make:
+
+1. `NextStep.find(solution: PackedInt32Array, board: Board, allow_fallback: bool = true) -> Hint`. With `allow_fallback` false, when the wrong digit check and the technique solver find nothing, it returns a hint with `technique` `&"none"`, `technique_name` "", no targets, no reasons, no placement, no eliminations, and `text` exactly "There is no simple step here. This puzzle needs a technique beyond Expert." (GDD 27.5). With the default, nothing changes. The play screen passes `not session.is_own()`. This is slightly wider than GDD 27.5, which words the rule for Beyond Expert; for a graded own puzzle the solver always has a step from a correct board, so only a Beyond Expert puzzle reaches it in practice. Test: tests/puzzles/test_next_step.gd.
+2. `PuzzleCode.decode` returns "" for a level 4 (Expert) code whose seed is not 1 to `PuzzleSource.EXPERT_BANK_SIZE`. The code as built accepts any seed with level 4, and `PuzzleSource.get_puzzle` would then generate that Expert puzzle on the phone, which takes about 5 seconds typically and half a minute at worst (docs/GENERATION_TIMING.md). Every Expert puzzle the game makes has a bank seed (`pick_seed`, `DailyPuzzle`), so no real code is refused. Test: tests/puzzles/test_puzzle_code.gd.
+
+How rare a typing mistake that gives another valid code is, from the check as built: one wrong character is always caught (the weights are odd, so any change of one character changes the sum). Two neighbors swapped inside the seven payload characters pass only when their values differ by exactly 16, which is about 1 swap in 31 of two different characters; swapping the seventh and the check character passes about 1 time in 32. Two unrelated wrong characters pass the check about 1 time in 32, and the result must then also decode to a level, which half of the values (0 to 3) do, and Expert only for a bank seed (change 2), so about 1 time in 64 in all. A code from another `PuzzleId.VERSION` never passes. This is rare enough for GDD 28.5, and the level on the sticker shows which puzzle started. Tests: tests/puzzles/test_puzzle_code.gd, test_custom_puzzle.gd, test_practice_puzzle.gd (all exist).
+
+### 18.4 skins and design additions
+
+skins (grid-cell-artist for the scripts, senior-graphic-designer for the skin data files; every number is in DESIGN_SYSTEM.md section 12):
+
+```gdscript
+# BoardDrawState
+var mistakes: PackedInt32Array         # cells whose digit shows the Mistake mark (GDD 25.3); empty outside strict puzzles
+# "Same digit" for a held digit needs no new field: BoardView puts every cell holding the held digit, givens included, in same_digit and
+# leaves selected at -1 and peers empty. The painter must draw the SAME_DIGIT fill with no selected cell (it reads same_digit alone,
+# so this already works; a test pins it).
+# For the entry screen's board nothing is new: the entry session's board has the typed digits as givens, BoardView.show_ring is false,
+# conflicts come from Board.conflict_cells, and no counts or hint state exist.
+
+# GameSkin: the tokens DESIGN_SYSTEM.md section 12 adds for the Mistake mark (a color, and the mark's width and length in the same way as
+# conflict_mark, conflict_bar_w, conflict_bar_len, conflict_bar_y). All five skin files set every token.
+```
+
+The Mistake mark is a shape drawn over the digit's cell beside the conflict bar, not a fill, so a cell can show the conflict fill and the mistake mark together (GDD 2.3). The painter draws it in the same layer pass as the conflict bar, and `_redraw_conflict_bar` has a twin for it so an effect that covers a cell does not hide it. Test: tests/skins/test_mistake_state.gd, tests/skins/test_game_skin.gd (updated token table).
+
+design (ui-motion-artist, in src/design):
+
+```gdscript
+# Icons: new ids, added to ALL and drawn in code (DESIGN_SYSTEM.md section 12)
+const REDO := &"redo"                  # the mirror of UNDO
+const MISTAKE := &"mistake"            # the empty mark
+const MISTAKE_FILLED := &"mistake_filled"   # the filled mark; differs from the empty one by shape, not only by color (GDD 25.3)
+const SAVED_DAY := &"saved_day"        # the saved day mark of the calendar (GDD 31.4), told apart from CHECK by shape
+const STAR_OUTLINE := &"star_outline"  # next to STAR (filled)
+
+# ThemeFactory
+const PAD_KEY_PLACE_HELD := &"PadKeyPlaceHeld"     # the held key look in Place and in Cross Out (GDD 23.5): drawn in, heavier outline;
+const PAD_KEY_CROSS_HELD := &"PadKeyCrossHeld"     # told apart from normal, done and disabled keys
+# plus the variations and roles the new screens need, named in DESIGN_SYSTEM.md section 12 (rank row, rank strip, chart caption,
+# code field, short buttons, mistake marks) and added to ThemeFactory.VARIATIONS
+
+# Motion
+const STAR_FILL: float                 # one star's fill time, and
+const STAR_STAGGER: float              # the delay between stars; the designer sets both values (DESIGN_SYSTEM.md sections 6 and 12)
+
+class_name StarRow extends Control     # src/design/star_row.gd
+var filled: int = 0                    # 0 to 3, set by set_filled
+var small: bool = false                # the size for list rows (Top 10, Daily); the normal size is the completion screen's
+func set_filled(count: int, animate: bool = false) -> void
+        # count held to 0 to 3. animate: fills the stars one after the other with Motion.STAR_FILL and STAR_STAGGER; it never runs
+        # again unless called again, so a window shape change or coming back from the browser does not replay it.
+signal fill_finished()
+        # Draws Icons.STAR for a filled star and Icons.STAR_OUTLINE for an empty one, from the skin's tokens; redraws on theme change.
+
+class_name ProgressChart extends Control    # src/design/progress_chart.gd (GDD 30.3)
+func set_times(times: PackedInt32Array) -> void    # oldest first, 0 to 20 values; draws nothing for none, one dot for one
+static func heights(times: PackedInt32Array) -> PackedFloat32Array
+        # (slowest - t) / (slowest - fastest) for each time, 0 at the slowest, 1 at the fastest; 0.5 for every value when all are equal
+static func fastest_index(times: PackedInt32Array) -> int     # the newest of the fastest times; -1 for none
+        # Dots joined by a line, the fastest dot marked by shape (not only color). No text: the caption is the ui's.
+```
+
+Test: tests/design/test_icons.gd (every new id has drawn pixels, in all five skins), tests/design/test_theme_factory.gd, tests/design/test_star_row.gd, tests/design/test_progress_chart.gd (heights for the AT-155 example, equal times, one and zero values, the fastest mark).
+
+#### Settled with DESIGN_SYSTEM.md section 12 (2026-12-05)
+
+Section 12 of DESIGN_SYSTEM.md was finished after the lines above were written. Where the two differ, these lines rule, and 12.17 of DESIGN_SYSTEM.md is the list by owner:
+
+- `GameSkin` gains three colors, `pad_key_held_bg`, `mistake_mark` and `mistake_mark_ink`, after `faint_cross_mark_auto` and before `line_cell_w`. The Mistake look is a corner triangle (12.3), with `Motion.MISTAKE_CELL_IN`.
+- `Icons` gains only `REDO` and `SHIELD` (21 icons). `SHIELD` is the saved day mark and the saver line's mark; wherever this section says `Icons.SAVED_DAY`, read `Icons.SHIELD`. There is no `MISTAKE`, `MISTAKE_FILLED`, `SAVED_DAY` or `STAR_OUTLINE` icon: the star is drawn by `StarRow.draw_star`, the mistake marks by `MistakeMarks`.
+- `StarRow` (src/design/star_row.gd): `func set_stars(filled: int, large: bool, animate: bool) -> void`, `signal finished()`, `static func draw_star(canvas: CanvasItem, rect: Rect2, filled: bool, skin: GameSkin, large: bool) -> void`. This replaces `set_filled`, `small` and `fill_finished` above.
+- `MistakeMarks` is a design control (src/design/mistake_marks.gd), not a ui one: `func set_count(n: int, animate: bool) -> void`, 56 by 16 dp, and a 28 dp size for the Puzzle over screen.
+- `CodeLabel` (src/design/code_label.gd): the code in the `code` role with a drawn hyphen; it steps its size down to fit and never wraps. `func set_code(code: String) -> void`.
+- `Badges.draw_rank(canvas: CanvasItem, rank_index: int, rect: Rect2, skin: GameSkin) -> void` for ranks 0 to 9; `BadgeView` may show it with a `rank_index` property.
+- `ThemeFactory`: the eight variations and `ROLE_CODE` of 12.15 (four held key variations, not two: Place, Cross Out, and each of them done).
+- `Motion`: the nine constants of 12.14. The Puzzle over screen opens `Motion.PUZZLE_OVER_WAIT` after the third mistake, not `Motion.PLACE`.
+- `Layout`: `ACTION_MIN` 136, `ACTION_FLOOR` 116, `KEY_W_MIN` 48 and the right column rule of 12.2, with the same change in tools/design/layout_model.gd in the same step (tests/design/test_layout.gd compares the two).
+- `PlayHud`: `set_time_visible(on: bool)` and `set_score_visible(on: bool)`, both keeping the row's geometry.
+- `NumberPad` keeps the names of 18.5 (`set_held`, `held`, `set_redo_enabled`), with the layout of 12.2: the third row is Undo, Redo, Erase, icon only.
+- Accepted by the Development Manager, listed for Bart in docs/CHANGES_1.2.md: on the smallest phone only (a 304 to 319 dp column, the 320 dp wide window), Undo, Redo and Erase have touch areas of 42.7 by 48 dp instead of 48 by 48. From 336 dp wide every touch area is at least 48 by 48.
+
+### 18.5 board additions (board-input-dev)
+
+```gdscript
+# BoardAction
+enum Kind { CELL, PAD, MODE, ERASE, UNDO, REDO }       # REDO is new. A tap with a held digit is not a BoardAction (lessons never hold), see below.
+
+# NumberPad
+signal redo_pressed()
+const REDO: StringName = &"redo"
+func set_redo_enabled(enabled: bool) -> void
+func is_redo_enabled() -> bool
+func set_held(digit: int) -> void      # 0 for none; 1 to 9 gives that key the held look (PAD_KEY_PLACE_HELD or PAD_KEY_CROSS_HELD by the mode)
+func held() -> int
+func set_entry_mode(on: bool) -> void  # the entry screen's pad: digits and Erase only; the mode buttons, Undo and Redo are hidden and have no touch area
+# Layout (DESIGN_SYSTEM.md section 12 gives the sizes): Redo sits next to Undo. Every touch area stays at least 48 by 48 dp, in the
+# 320 by 568 dp window too, with the mode buttons shown or hidden. A tap on a disabled Redo does nothing, as for Undo.
+
+# BoardView
+var held_digit: int = 0:               # setting it redraws; draw_state() then fills same_digit with every cell holding it (GDD 23.5)
+func refresh() -> void                 # redraws now; the entry screen calls it after it changes the board itself
+# draw_state() also fills BoardDrawState.mistakes from session.mistake_cells().
+
+# BoardController
+var allow_digit_first: bool = true     # lessons set false: no digit is ever held and tapping the selected cell again keeps it selected (the tap goes
+                                       # to the gate as a CELL action, a wrong tap, as in 1.1)
+signal held_digit_changed(digit: int)
+func held_digit() -> int               # 0 for none
+func release_digit() -> void           # lets go (also sets the pad and view)
+func redo() -> void                    # as the Redo button
+```
+
+The tap table of GDD 23.2 and 23.3 lives only in `BoardController.handle`:
+
+- A cell tap: with a digit held, `session.press_digit_at(cell, held)`, no selection change, the effect, click and celebration of the result as for any placement (the effects use `result.cell`, not `session.selected`, which is now -1). Without a digit held: the cell is selected; if it is the selected cell and `allow_digit_first`, `session.clear_selection()`.
+- A pad digit tap: with a cell selected, `session.press_digit(d)` as before and nothing held; with none selected and `allow_digit_first`, the digit is held (or let go when it is the held one, or another digit is held instead). With none selected and not `allow_digit_first`, it reaches the gate and the session as in 1.1 (and does nothing).
+- Erase while a digit is held does nothing. Undo and Redo do their step, which selects the step's cell, so they call `release_digit`. A mode tap keeps the hold. Hint, Pause, settings and shape changes never touch it.
+- `completed` and `puzzle_over` release it. The hold lives only in the controller, so it is never saved, and a new play screen starts without one.
+- `BoardAction.Kind.REDO` goes through the gate like UNDO. In a play session it runs `session.redo()`: no sound, `_start_effect` as for undo (the effect of the reverse action on the redone step's cell).
+- The controller keeps `pad.set_redo_enabled(session.can_redo())` in step with `redo_available_changed`, as for Undo, and `pad.set_held` and `view.held_digit` with its own hold. A tap where nothing happens plays nothing.
+
+Entry mode for your own puzzle (GDD 27.2). A small class in src/board, built from the same `BoardView` and `NumberPad`:
+
+```gdscript
+class_name EntryController extends Node          # src/board/entry_controller.gd
+signal changed()                                  # a digit was typed, replaced or erased
+func setup(view: BoardView, pad: NumberPad, start: PackedInt32Array = PackedInt32Array()) -> void
+        # Makes the entry board: Board.create of the start digits (81 values 0 to 9, anything else is ignored and the board starts empty), wrapped
+        # in GameSession.for_lesson(board, Place, -1) so the view gets selection, peers and same digit from the session. Sets view.show_ring false,
+        # view.session, pad.set_entry_mode(true) and no counts. Typed digits are written into both board.givens and board.digits, so the painter
+        # draws them as givens, and it asks view.refresh() after every change.
+func givens() -> PackedInt32Array                 # a copy of the 81 typed digits
+func set_givens(values: PackedInt32Array) -> bool # false and no change unless 81 values of 0 to 9
+func digit_count() -> int
+func conflict_cells() -> PackedInt32Array         # Board.conflict_cells() of the typed digits, ascending
+func selected() -> int
+func clear_all() -> void                          # after a puzzle starts from the entry (GDD 27.2)
+```
+
+Behaviour (GDD 27.2): a cell tap selects it, and a tap on the selected cell unselects it (`clear_selection`); a digit tap with a cell selected types that digit (the same digit again does nothing) and with none selected does nothing; Erase clears the selected cell; no mode, no hold, no Undo, no Redo, no hint, no sound. `PlayArea` gains `setup_entry(entry: EntryController)` (instead of `setup(session)`) and `footer_height: float` (a bottom strip the layout leaves free for the Start button, like `header_height`; the band holds the instruction line and the check message). Test: tests/board/test_digit_first.gd (DF-1, DF-2, every row of the 23.2 and 23.3 tables, undo and redo release, completion release, lesson mode off), tests/board/test_redo_pad.gd (the pad, the controller, effects), tests/board/test_entry_controller.gd, tests/board/test_number_pad.gd, test_board_view.gd and test_play_area.gd (updated, including the 320 by 568 dp touch areas).
+
+### 18.6 lessons additions (lessons-dev; data by lesson-designer)
+
+- Eight lessons: `lesson_06.json` to `lesson_08.json` follow the format of section 10 (the data is the lesson designer's, being written now). `LessonLibrary.load_all()` sorts all eight; "Lesson N of 8" comes from the library count. `LessonLibrary.TECHNIQUES` is only the list for placement steps and does not change.
+- Practice. `Lesson` gains `const PRACTICE: Dictionary[int, StringName] = {6: PracticePuzzle.POINTING, 7: PracticePuzzle.CLAIMING, 8: PracticePuzzle.NAKED_PAIR}` and `func practice_technique() -> StringName` (`&""` for lessons 1 to 5).
+  - `LessonPlayer` gains `signal practice_requested(technique: StringName)`, `var practice_button: Button`, and `func press_practice() -> void`. On the last screen of lesson 6, 7 or 8, once the answer is complete, the praise card shows Practice and Next (GDD 22.2); `press_practice()` emits the signal and leaves the player where it is (the lesson already counted as finished at the answer). Next works as before (`closed`). Lessons 1 to 5 show only Next, as now.
+  - `LessonsScreen` shows a "Practice" button on the row of a finished lesson 6 to 8 (`practice_button_of(index: int) -> Button`, null for the others), which emits `practice_requested(technique)` too. Rows of unfinished lessons and lessons 1 to 5 have none.
+  - App connects both signals to `App.start_practice` (18.7) in `_wire_lesson` and when it opens the lessons screen. A tap while a puzzle is being made does nothing (App ignores it).
+- Cell first only (GDD 23.7, 24.5): the player sets `area.controller.allow_digit_first = false`. A pad digit with no cell selected then reaches the gate as a PAD action and is a wrong tap by the screen's own rules (the lesson data); a tap on the selected cell is a CELL action on the selected cell, also judged by the data. The pad's Redo key is always disabled in a lesson (no redo list), so a tap on it is dropped by the pad like a tap on a disabled Undo: `dropped_pad_tap` treats `NumberPad.REDO` exactly as it treats `NumberPad.UNDO` and shows the wrong tap text for `BoardAction.Kind.REDO` (`LessonGoal.judge` returns WRONG for REDO and `wrong_text` takes the screen's fallback line). Lessons never call `set_show_counts`, `set_held` or the strict and mistake paths.
+- Counts: `LESSON_COUNT` and "of 5" text in the lesson area become 8 (the player's "Lesson %d of %d" is already from the library).
+
+Test: tests/lessons/test_lesson_data.gd (all eight files, the lesson designer's data checked by lessons-dev's test), tests/lessons/test_lesson_player.gd (Practice and Next on the last screen of 6 to 8, only Next on 1 to 5, the signal, REDO and no-cell pad taps are wrong taps, a tap on the selected cell is wrong), tests/lessons/test_lessons_screen.gd (eight rows, Practice only on finished 6 to 8), tests/lessons/test_lesson_windows.gd (updated).
+
+### 18.7 ui and save additions (ui-systems-dev)
+
+#### App
+
+```gdscript
+# AppService (src/ui/app.gd, autoload "App")
+const CAREER_FILE := "career.json"
+const HISTORY_FILE := "history.json"
+const LESSON_COUNT := 8                         # was 5; Graduate uses TrophyRules.GRADUATE_LESSONS
+const OWN_ENTRY: StringName = &"own_entry"      # scenes/ui/own_entry_screen.tscn, pushed over level select
+const CODE: StringName = &"code"                # scenes/ui/code_screen.tscn, pushed over level select
+const PUZZLE_OVER: StringName = &"puzzle_over"  # scenes/ui/puzzle_over_screen.tscn, a root screen like COMPLETION (add to ROOT_SCREENS)
+
+signal own_checked(status: int, conflict_cells: PackedInt32Array)   # the check of start_own() finished; status is a CustomPuzzle status
+
+var career: Career
+var history: SolveHistory
+var own_entry: PackedInt32Array = PackedInt32Array()    # the half typed entry, kept only while the app runs (GDD 27.2); never saved
+var clipboard_setter: Callable                          # default Callable(DisplayServer, &"clipboard_set"); tests replace it
+
+# Settings
+func set_strict_mode(on: bool) -> void          # saves, emits settings_changed; affects only puzzles made afterwards (GDD 25.1)
+func set_show_timer(on: bool) -> void           # saves, emits settings_changed; the play screen and the pause menu apply it at once
+
+# Starting puzzles. All ignored while is_generating(). All make the session with settings.auto_cross and settings.strict_mode.
+func start_new_puzzle(level: int) -> void       # as before
+func start_code(text: String) -> void           # ignored unless check_code(text) == CODE_OK. Level and seed from PuzzleId.parse(PuzzleCode.decode(text)),
+                                                # then like start_daily without a date: Started counts, settings.last_level does NOT change (GDD 28.5)
+static func check_code(text: String) -> int     # CODE_OK, CODE_SHAPE (after removing spaces and hyphens it is not exactly eight ASCII letters or digits)
+                                                # or CODE_NO_MATCH (eight of them, but PuzzleCode.decode gives ""); pure, so the screen shows the message
+func start_practice(technique: StringName) -> void
+        # PracticePuzzle.seed_for(technique, randi()); if that equals the last practice seed, the next table entry (never the same twice in a row,
+        # GDD 22.2). An unknown technique is ignored. Sets settings.last_level = Levels.MEDIUM and saves it, like start_new_puzzle (GDD 22.2).
+func start_own(givens: PackedInt32Array) -> void
+        # Runs CustomPuzzle.check(givens) on the worker thread (the making card shows "Checking your puzzle" after Motion.MAKING_DELAY). Then it
+        # emits own_checked(status, conflict_cells). On OK it keeps the Puzzle as _checked_own. It starts nothing itself: the screen asks
+        # about a puzzle in progress first (GDD 27.8), then calls start_checked_own().
+func start_checked_own() -> void
+        # Makes GameSession.create_own from _checked_own (abandons any session first, as _finish_generation does), no Stats.record_start,
+        # settings.last_level unchanged, saves the puzzle, clears own_entry, opens the play screen. The grade is puzzle.level (0 to 5).
+func retry_puzzle() -> void                     # Try again (GDD 25.5): needs the over session kept by on_puzzle_over; session = over.fresh_copy(settings.auto_cross);
+                                                # stats.record_start(level) unless it is own; saves; opens PLAY. No dialog, no last_level change.
+func has_over_puzzle() -> bool
+func on_puzzle_over() -> void                   # the third mistake: see below
+func in_progress_name() -> String               # "own" for an own puzzle in progress, else Levels.name_of(session.level)
+func in_progress_text(question: String) -> String
+        # "Your %s puzzle is in progress. %s The current one will count as started, not completed." with in_progress_name() and the question.
+        # Every confirm dialog uses it: level select (question "Start a new Hard puzzle?"), the daily rows, own ("Start your own puzzle?"),
+        # code ("Start the puzzle with code K7Q2-9FXM?") and Practice ("Start a new Medium puzzle?"). GDD 22.2, 27.8, 28.4.
+func copy_text(text: String) -> void            # clipboard_setter.call(text); nothing else (no permission, nothing sent)
+```
+
+Check messages (GDD 27.3 and 32.9): the entry screen maps `own_checked` statuses to words, in one `const OWN_MESSAGES: Dictionary[int, String]` in `own_entry_screen.gd`: CONFLICT, NO_SOLUTION and MANY_SOLUTIONS to their GDD lines; TOO_FEW to "A puzzle needs at least 17 digits. You have {n}." with the screen's own digit count; TOO_LONG (and BAD_INPUT, which the entry cannot cause) to the fifth message of GDD 27.3. The statuses with a conflict mark the `conflict_cells`, which the board already shows as conflicts.
+
+Opening a dialog that Keep playing, Back or a tap outside closes changes nothing and leaves the player on the screen that asked (level select, the entry with its digits, the code with its text, the lessons list or last lesson screen). This is `ConfirmDialog`'s existing behaviour.
+
+Loading an own puzzle. `load_session_file()` accepts a custom id with `Levels.is_grade(level)` (and still `PuzzleId.parse` and equal level for any other id). Because proving an own puzzle can take as long as `CustomPuzzle.MAX_NODES` allows, `load_all` does it off the main thread: the session is set, `is_generating()` is true, and a worker runs `CustomPuzzle.from_id(session.puzzle_id)`. It keeps the session only when the result is not null and its solution equals the session's solution and its level equals the session's level. Anything else drops the session and deletes the file as a damaged save (GDD 27.7). Meanwhile PLAY, Continue and New puzzle are ignored (the title screen shows; this is normally a few milliseconds). With `use_thread` off (tests) it runs at once. The thread is the same `_thread` slot as puzzle making, joined in `_process`.
+
+The third mistake (GDD 25.4). `session.puzzle_over` makes App call `on_puzzle_over()` at once; the play screen opens the Puzzle over screen a moment later (`Motion.PLACE`, so the wrong digit shows first), as it opens the completion screen after the wave. `on_puzzle_over()`: keeps the session as `_over_session`; `_save_queued = false`; `_writer.remove(path_of(PUZZLE_FILE))`; `_set_session(null)`; emits `session_changed(null)`. It writes nothing to stats, scores, career, history, trophies or the daily log, and the level's Started was already counted. `has_puzzle_in_progress()` also returns false for an over session, so a save queued by the same `board_changed` can never write it back (`save_session` checks it too). `_over_session` is dropped when any other session is set. Back on the Puzzle over screen opens the main menu.
+
+Completion. `on_puzzle_completed()` keeps its order; for a session where `counts_for_records()` holds and the puzzle is not a repeat it also, after the scoreboard and daily steps: `result.stars = Stars.for_result(level, seconds, hints)`, `result.rank_before = career.rank()`, `career.add(final_score, stars)`, `result.rank_after = career.rank()`, `history.add(level, seconds)`, then the trophies as before, with `lessons.finished_among(1, 5)` and `TrophyRules.GRADUATE_LESSONS`. A repeat (the puzzle comes back after a kill, as 17.11) adds nothing and shows `stars` and equal ranks. `result.strict`, `mistakes` and `code` are always set (`code` from `PuzzleCode.encode(puzzle_id)`).
+
+- `SaveTransaction.FILES` gains "career.json" and "history.json", and recovery treats them like the other four, so a completion is recorded in all six files or in none. `_commit_completion` adds both files when their text changed.
+- An own puzzle never enters that path: `on_puzzle_completed()` for a session with `is_own()` sets `result.own`, `result.own_level`, `result.level = -1`, `seconds`, `hints_used`, and `strict` and `mistakes`; it calls no `Stats`, `Scoreboard`, `DailyLog`, `Career`, `SolveHistory` or `TrophyRules` function. It deletes the puzzle file, clears the session and emits `session_changed(null)`, and writes no other file. Test: every grade 0 to 5 completes with all six files and the in memory objects unchanged.
+- `reset_stats()` also clears `history` and writes it; it keeps `career`, trophies and the daily log. It passes `-1` to `stats.reset` for an own puzzle in progress (`counts_for_records()` is false), so Started is not touched.
+
+First start from 1.1 (GDD 29.6). `load_all` reads `career.json` after the other files. If it is missing or fails `Career.from_dict`'s form, `career = Career.from_total(scoreboard.total_score())`, the file is written at once, and no completion happens, so `rank_before` and `rank_after` of the next completion start from it and no Rank up shows at the first start. `_award_met_trophies()` still runs quietly after the daily log loads, so the streak trophies the saver now gives are earned with nothing announced (GDD 31.5). A missing `history.json` is an empty chart.
+
+Clipboard. Copy buttons call `app.copy_text(text)`. The sentence is built by `ShareText` (src/ui/share_text.gd): `static func completion(score: int, level_name: String, code: String) -> String` and `static func pause(level_name: String, code: String) -> String`, with the exact words of GDD 28.2. `CopyButton` (src/ui/copy_button.gd) shows "Copy", then "Copied" for about two seconds after a tap, then "Copy" again; it does nothing while the text source gives "".
+
+#### Save
+
+| File | New content | Validation | Size |
+| --- | --- | --- | --- |
+| settings.json | `strict_mode`, `show_timer` | bool or the default | unchanged |
+| puzzle.json | `strict`, `mistakes`, a custom `puzzle_id`, a grade 0 to 5 in `level`, `hints_bought` to 999 for an own puzzle | the table in 18.2; an own puzzle is also proved by `CustomPuzzle.from_id` on a worker | `MAX_BYTES_PUZZLE`; about 100 bytes more |
+| career.json | `{"points", "stars"}` | `Career.from_dict` (whole numbers, caps, else the 1.1 fallback) | under 100 bytes, `MAX_BYTES_OTHER` |
+| history.json | `{"levels": [[...] x5]}` | `SolveHistory.from_dict` (five lists, whole numbers 0 to 1e9, at most 20 each) | about 1 KB, `MAX_BYTES_OTHER` |
+
+Same rules as section 12 (JSON only, every field validated, atomic writes, `user://` only). All input from disk is untrusted: an own puzzle's 81 digits are read as digits only and re-checked, the code field's text is shape checked before `PuzzleCode.decode`, and the clipboard is written, never read. The own entry is not saved and is cleared when a puzzle starts from it. Nothing about an own puzzle's digits leaves the phone, but the saved puzzle file now holds them, which the privacy page must say (18.9).
+
+#### Screens
+
+One line each; the look is DESIGN_SYSTEM.md section 12. Every new screen is a `UiScreen` with `build()`, `open()`, `handle_back()` and the window shapes of 2.4.
+
+- Main menu (GDD 32.1): a rank row "Rank: {title}" and "{n} stars" from `app.career`, above the buttons; at 320 by 568 dp with Continue showing it takes the line that has room and the buttons keep their size.
+- Level select (GDD 32.2): the five levels, then two quieter rows "Your own puzzle" (opens OWN_ENTRY) and "Enter a code" (opens CODE); the screen scrolls when it must. Its confirm text uses `in_progress_text`, so a puzzle of your own reads "Your own puzzle is in progress."
+- `own_entry_screen.gd` (GDD 27, 32.3): the title row with Back, the instruction line, a `PlayArea` set up with an `EntryController` (digits from and back to `app.own_entry` on every `changed`), the check message under the board, a Start button in the footer and the note. Start calls `app.start_own(entry.givens())`. On `own_checked` OK with a puzzle in progress it asks with `in_progress_text("Start your own puzzle?")` (Keep playing, Back and outside tap change nothing; Start new calls `abandon_puzzle()` then `start_checked_own()`); with none it calls `start_checked_own()`. A message goes at the next tap or edit. Back returns to level select and keeps the digits in `app.own_entry`.
+- `code_screen.gd` (GDD 28.3, 32.2): the title "Enter a code", a `LineEdit` (hint "Eight letters and digits", shows capitals and a hyphen after the fourth character as typed, `max_length` large enough to show the shape message for a long paste), a Start button and the message line. Start does nothing while generating. The message comes from `AppService.check_code`; OK with a puzzle in progress asks with `in_progress_text("Start the puzzle with code %s?")`, else `start_code(text)`. The content scrolls so the field and Start stay above the system keyboard; the field uses the system keyboard and the clipboard, which need no permission. The text is cleared when the screen is left.
+- `puzzle_over_screen.gd` (GDD 25.4, 32.3): "Puzzle over", the line, "Try again" (`app.retry_puzzle()`) and "New puzzle" (`goto(LEVEL_SELECT)`), no Buy me a coffee button. Back opens the main menu. It is opened by the play screen, not by App.
+- Play screen (GDD 32.8): the Redo key; a `MistakeMarks` control (src/ui/mistake_marks.gd, `set_count(n: int)`, three `Icons.MISTAKE` or `MISTAKE_FILLED` icons) in the band beside the level sticker in strict puzzles, fed by `mistakes_changed`; the time place empty when `settings.show_timer` is off (`PlayHud.set_time_visible(on)` keeps its space); no score block content for an own puzzle; the sticker from `PauseMenu.level_sticker`, which reads "Own {Levels.grade_tag}" for an own puzzle; Hint from `NextStep.find(session.solution, session.board, not session.is_own())`; and it opens the Puzzle over screen after `session.puzzle_over` (18.7).
+- Pause menu (GDD 32.8): the sticker line "Your own puzzle: {level_label}" for an own puzzle; the time hidden when Show timer is off; "Mistakes: {n} of 3" in a strict puzzle; when `PuzzleCode.encode(session.puzzle_id)` is not empty (every puzzle but an own one), the "Puzzle code" row with the code and a Copy button; then Resume, Settings, Menu, About and Buy me a coffee. `show_for(session, show_timer: bool)`.
+- Completion (GDD 32.4): in order, the `StarRow` (filling once when the screen opens, not for an own puzzle), the "Rank up: {title}" line when `rank_after > rank_before`, the trophy stickers, the receipt (with "Mistakes" "{n} of 3" for a strict puzzle only), the Top 10 place, the daily lines, then the code block with Copy; the buttons stay fixed at the bottom. The own puzzle screen is the short form: title "Your own puzzle", `Levels.grade_name(own_level)`, the time, hints used, the note of GDD 27.5, and only Menu and Buy me a coffee.
+- Settings (GDD 32.8): rows Sound, Show candidates, Light candidates, Auto Cross, Strict mode, Show timer, Skin, Reset stats, About, coffee, with the two lines of GDD 32.8. The reset dialog text is unchanged.
+- Scores (GDD 32.5): a rank strip under the title on every tab ("Rank: {title}" and "{n} stars" over "Rank points {p}. {m} more for {next}." or "Rank points {p}. Top rank reached."), and a small `StarRow` on each Top 10 row from `Stars.for_result(entry.level, entry.seconds, entry.hints)`.
+- Stats tab (GDD 32.6): under the stats, the heading "Progress" and five `ProgressChart`s from `app.history.times(level)` with the caption lines of GDD 30.3 (`StatsBody` builds the captions with `UiKit.format_time`). "Lessons completed" reads "{n} of 8" with `mini(finished_count(), LESSON_COUNT)`.
+- Daily (GDD 32.7): the streak card gains the saver line from `daily.saver_state(today)` and `saver_days_left(today)` (the three texts of GDD 31.4); the month calendar shows `Icons.SAVED_DAY` where `daily.is_saved_day(date, today)` (with the done mark when both); each solved row of the day card shows a small `StarRow` from `Stars.for_daily(level, seconds, score)`. The card and the calendar refresh on `app_resumed` as before.
+- Lessons list: eight rows, Practice on finished rows 6 to 8 (18.6).
+
+Test: tests/ui/test_app_v12_flows.gd (start_code, start_practice never twice the same, start_own and start_checked_own, retry_puzzle, on_puzzle_over deleting the save and not writing stats, the dialog words for every start, loading an own puzzle valid and tampered), tests/ui/test_app_v12_completion.gd (stars, rank up, the six file transaction and every kill point of it, own puzzles change nothing for grades 0 to 5, Reset stats, the first start from 1.1 with no Rank up), tests/ui/test_v12_screens.gd (every new screen and row, texts exactly as GDD 32.9, Back behaviour), tests/save/test_save_v12.gd (damaged career, history, own puzzle, strict and mistakes), tests/save/test_save_transaction.gd (updated), tests/ui/test_clipboard.gd (Copy and Copied, no permission, the sentences).
+
+#### Window checks
+
+`tests/ui/window_check_v12.gd`, run by `tests/ui/test_window_layout_v12.gd`, in the style of `window_check_v11.gd`: every supported window shape (phone, 320 by 568, wide and short, foldable cover and inner, split screen) and all five skins, for the main menu with Continue and the rank row, level select, the entry screen (touch areas, board size, the message and note fit), the code screen, Puzzle over, the play screen in a strict puzzle with the Redo key and the mistake marks (and with Show candidates off), the pause menu with the code row, the completion screen (the stars row and Rank up line visible without scrolling as GDD 32.4 says), the Scores strip, the Stats tab with five charts, the Daily screen with the saver line, and the lessons list with Practice. Nothing overlaps and every control other than a cell has a touch area of at least 48 by 48 dp. The whole suite needs `timeout 1500` as in 1.1; run the new window test on its own with the path filter `window_layout_v12`.
+
+### 18.8 audio
+
+No change. Redo, Try again, a mistake, Copy and holding a digit make no new sound (GDD 24.1, 25.3). The placement click, group chime and win fanfare work as in 17.7, including for a held digit tap.
+
+### 18.9 Platform (platform-dev)
+
+- Version 1.2, Android version code 3: `application/config/version` in project.godot, `version/name` and `version/code` in both export presets, README.md, docs/release.md and a 1.2 section in the store listing (docs/store/listing.md). The upload to Play and the privacy page belong to Bart and the Development Manager.
+- No new permission. The code field uses the system keyboard and the clipboard, and neither needs one. The release manifest check of section 13 stays and must still show no permission. No new file type: the lesson data files are `src/lessons/data/*.json`, already in the include filter; the practice seed tables are in code.
+- The privacy page on gh-pages must name the new saved items before release (the Development Manager, on Bart's word): the career (lifetime points and stars), the progress chart times, and an own puzzle's digits in the saved puzzle. Copy puts text on the clipboard and the game reads nothing from it.
+
+### 18.10 Older sections that 1.2 changes
+
+| Section | Change |
+| --- | --- |
+| 4 GameSession | Gains redo, strict, own puzzle, `press_digit_at`, `clear_selection`, `fresh_copy`, the new signals and the saved keys of 18.2. `select` and the other input functions also stop when the session is over. `level` may be 0 to 5 for an own puzzle. |
+| 4 ActionResult, Hint, Levels, DataCheck | The members and ids of 18.2. |
+| 4 Settings | `strict_mode` and `show_timer`. |
+| 4 LessonProgress | "Five lessons" becomes eight; Graduate counts lessons 1 to 5 only. |
+| 4 Stats | Unchanged. An own puzzle never calls it; `reset` is given -1 for an own puzzle in progress. |
+| 5 puzzles | `NextStep.find` third parameter and `PuzzleCode.decode` Expert rule (18.3). |
+| 6 skins, 7 design | `BoardDrawState.mistakes`, the Mistake tokens, five icons, two held key variations, `StarRow`, `ProgressChart`, `Motion.STAR_FILL` and `STAR_STAGGER` (18.4). |
+| 8 board | Held digit, tap table, Redo, unselect, entry mode (18.5). The 17.6 "controller plays Place and Cross Out on the selected cell" is now "on the cell of the result". |
+| 10 lessons | Eight lessons, Practice, REDO is a wrong tap (18.6). The data format and the gate are unchanged. |
+| 11 ui, 12 save | The App members and files of 18.7. "Four files" in section 12 and "four files" in 17.11's transaction wording become six for a completion (stats, scores, daily, trophies, career, history). `App.LESSON_COUNT` is 8. |
+| 13 Platform | Version 1.2, code 3. |
+| 14 Main flows | New puzzle gains "Own puzzle", "Enter a code", "Practice", "Try again"; Completion gains stars, career and history; "Place a digit" gains the held digit path. |
+| 17.2 DailyLog | `current_streak` and `best_streak` use the saver walk. 17.4: `streak_3`, `streak_7` and `streak_30` read that best streak; `graduate` is "Finish lessons 1 to 5". |
+| 17.8, 17.11 | `RECORDS` payloads and the Daily layout are unchanged; the records files are written only when changed, and now include career and history. |
+
+### 18.11 Build order and reviews
+
+1. Wave 1, in parallel: core (18.2), skins (18.4), design (18.4), the puzzles change (18.3) and platform (18.9). They share no file. design and skins can meet at the token names of DESIGN_SYSTEM.md section 12; core needs nothing from the others.
+2. Wave 2, in parallel, after wave 1 is integrated and its tests pass: board (18.5, needs core's `GameSession` and `ActionResult`, the skins' draw state and the pad variations) and lessons (18.6, needs core and the lesson data).
+3. Wave 3: ui and save (18.7, needs everything above and `NextStep.find`'s new parameter).
+4. Then the QA and security reviews (docs/reviews/), the window checks, and the fixes they ask for, as in 1.1. The Development Manager commits after each wave once its tests pass.

@@ -16,7 +16,7 @@ extends UiScreen
 ## Owner: ui-systems-dev.
 
 const TouchTarget := preload("res://src/ui/touch_target.gd")
-const CONFIRM_TEXT: String = "Your %s puzzle is in progress. Start the %s daily puzzle for %s? The current one will count as started, not completed."
+const QUESTION: String = "Start the %s daily puzzle for %s?"
 const WRONG_DATE_TEXT: String = "The phone's date looks wrong. Daily puzzles need a date from 1 Jan 2026 or later."
 const NOT_SOLVED: String = "Not solved yet"
 const IN_PROGRESS: String = "In progress"
@@ -305,7 +305,7 @@ func choose(level: int) -> void:
 		return
 	_chosen_level = level
 	_chosen_date = date
-	UiKit.set_text(confirm.body, CONFIRM_TEXT % [Levels.name_of(app.session.level), Levels.name_of(level), CalDate.label(date)])
+	UiKit.set_text(confirm.body, app.in_progress_text(QUESTION % [Levels.name_of(level), CalDate.label(date)]))
 	confirm.show_dialog()
 
 

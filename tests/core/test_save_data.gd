@@ -207,8 +207,8 @@ func test_session_rejects_corrupt_data() -> void:
 	assert_eq(GameSession.from_dict([]), null)
 	assert_eq(GameSession.from_dict({}), null)
 	for key: String in good.keys():
-		if key == "hint" or key == "daily":
-			continue  # "hint" may be null; "daily" is missing in older saves (tested in test_v11_session.gd)
+		if key == "hint" or key == "daily" or key == "strict" or key == "mistakes":
+			continue  # "hint" may be null; "daily", "strict" and "mistakes" are missing in older saves (test_v11_session.gd, test_strict.gd)
 		var missing: Dictionary = good.duplicate(true)
 		missing.erase(key)
 		assert_eq(GameSession.from_dict(missing), null, "missing %s" % key)
@@ -221,6 +221,8 @@ func test_session_rejects_corrupt_data() -> void:
 		["hints_bought", 6], ["hints_bought", -1], ["hints_bought", 2.5],
 		["hint", "hint"], ["hint", {"technique": "magic"}], ["undo", "steps"], ["undo", [12]],
 		["board", null], ["board", {"givens": "0"}],
+		["strict", 1], ["strict", "true"], ["mistakes", 3], ["mistakes", -1], ["mistakes", 1.5], ["mistakes", "1"],
+		["mistakes", 1],  # a mistake count with strict off
 	]
 	for case: Array in cases:
 		var bad: Dictionary = good.duplicate(true)

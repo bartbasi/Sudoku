@@ -16,10 +16,23 @@ class_name NumberPad extends Control
 ## The mode buttons: tapping the one that is off emits mode_pressed; tapping
 ## the one already on does nothing, like any tap that changes nothing.
 ##
-## With Show candidates off (set_mode_visible(false), DESIGN_SYSTEM.md 7.5)
-## the mode buttons hide and have no touch area; UNDO on top and ERASE below
-## fill the right column, each 1.5 keys plus half a gap tall, icon left of
-## the caption. Nothing else moves.
+## Version 1.2 (DESIGN_SYSTEM.md 12.2). The right column is PLACE, CROSS OUT
+## and a third row of three icon only tools: UNDO, REDO, ERASE. The column's
+## width is Layout.action_width(rest). On the smallest phone only (a 304 to 319
+## dp column) the three tools are 34.7 dp wide and their touch areas 42.7 by 48,
+## the accepted exception to 4.4; from a 320 dp column every touch area is at
+## least 48 by 48.
+##
+## With Show candidates off (set_mode_visible(false)) the mode buttons hide and
+## have no touch area; UNDO and REDO side by side on top and ERASE below fill
+## the right column, each 1.5 keys plus half a gap tall. Nothing else moves.
+##
+## The entry screen (set_entry_mode(true), GDD 27.2): digits and ERASE only.
+## ERASE is the upper tall face; the lower one is left free for the screen's
+## Start button, reported as control_rect_global(START) and with no touch area.
+##
+## A held digit (set_held, GDD 23.5): its key takes the held look of the mode
+## and the done state, sunk and heavier, with an underline bar on the overlay.
 ##
 ## Counts (DESIGN_SYSTEM.md 11.7): set_remaining with nine numbers puts a small
 ## count at the top left of each digit key, in the Place or Cross Out count
@@ -34,6 +47,7 @@ signal digit_pressed(digit: int)
 signal mode_pressed()
 signal erase_pressed()
 signal undo_pressed()
+signal redo_pressed()
 
 const Support := preload("res://src/board/board_support.gd")
 const PopBox := preload("res://src/design/pop_box.gd")
@@ -43,6 +57,10 @@ const PLACE: StringName = &"place"
 const CROSS_OUT: StringName = &"cross_out"
 const ERASE: StringName = &"erase"
 const UNDO: StringName = &"undo"
+const REDO: StringName = &"redo"
+## The lower tall face of the entry screen, where its Start button goes. It is
+## a place only: the pad never takes a tap there.
+const START: StringName = &"start"
 ## The 3 by 3 digit block as one area (lesson data names it "pad").
 const PAD: StringName = &"pad"
 
@@ -56,6 +74,14 @@ const COUNT_INK_HEIGHT: float = 7.8
 const CHECK_SIDE: float = 8.0
 const CHECK_LEFT: float = 5.0
 
+## The held key's underline bar (DESIGN_SYSTEM.md 12.2): 14 wide, 2.5 thick,
+## centered, its top 2.7 below the digit's ink. The digit's ink is 18.5 tall and
+## centered on the face.
+const BAR_WIDTH: float = 14.0
+const BAR_THICKNESS: float = 2.5
+const BAR_GAP: float = 2.7
+const DIGIT_INK_HEIGHT: float = 18.5
+
 ## The skin whose spacing the pad lays out with. Null means the Skins
 ## autoload's current skin; tests and captures set one directly.
 var skin: GameSkin = null:
@@ -65,13 +91,17 @@ var skin: GameSkin = null:
 
 var _mode: int = GameSession.Mode.PLACE
 var _undo_enabled: bool = false
+var _redo_enabled: bool = false
 var _locked: bool = false
 var _mode_visible: bool = true
+var _entry: bool = false
+var _held: int = 0
 
 var _digits: Array[Button] = []
 var _place: Button = null
 var _cross: Button = null
 var _undo: Button = null
+var _redo: Button = null
 var _erase: Button = null
 ## Faces and touch areas in local coordinates, keyed by control name
 ## ("pad:4", "place"). The faces are where the layout puts the buttons; a
@@ -104,12 +134,10 @@ func _init() -> void:
 	_cross.text = ThemeFactory.display_text(ThemeFactory.MODE_BUTTON, "Cross out")
 	_cross.icon = Icons.texture(Icons.MODE_CROSS_OUT)
 	_undo = _make_button("Undo", ThemeFactory.PAD_ACTION)
-	_undo.text = ThemeFactory.display_text(ThemeFactory.PAD_ACTION, "Undo")
-	_undo.icon = Icons.texture(Icons.UNDO)
 	_undo.expand_icon = true
+	_redo = _make_button("Redo", ThemeFactory.PAD_ACTION)
+	_redo.expand_icon = true
 	_erase = _make_button("Erase", ThemeFactory.PAD_ACTION)
-	_erase.text = ThemeFactory.display_text(ThemeFactory.PAD_ACTION, "Erase")
-	_erase.icon = Icons.texture(Icons.ERASE)
 	_erase.expand_icon = true
 	_overlay = Control.new()
 	_overlay.name = "Counts"
@@ -119,8 +147,9 @@ func _init() -> void:
 	add_child(_overlay, false, Node.INTERNAL_MODE_FRONT)
 	set_process(false)
 	_show_mode()
-	_align_actions()
+	_style_tools()
 	_undo.disabled = true
+	_redo.disabled = true
 
 
 func _notification(what: int) -> void:
@@ -140,8 +169,8 @@ func _notification(what: int) -> void:
 					tween.kill()
 
 
-## Runs only while a key press is moving with counts showing, so the count
-## follows the face as it sinks and springs back.
+## Runs only while a key press is moving with counts or a held bar showing, so
+## they follow the face as it sinks and springs back.
 func _process(_delta: float) -> void:
 	_presses.assign(_presses.filter(func(running: Tween) -> bool: return running.is_valid()))
 	_overlay.queue_redraw()
@@ -166,8 +195,11 @@ func tap(point: Vector2) -> void:
 		return
 	if String(control).begins_with("pad:"):
 		var d: int = String(control).substr(4).to_int()
-		_press(_digits[d - 1])
 		digit_pressed.emit(d)
+		# A key the owner now holds is already drawn sunk and stays so; any
+		# other key (including one just let go) plays the press.
+		if _held != d:
+			_press(_digits[d - 1])
 	elif control == PLACE or control == CROSS_OUT:
 		var wanted: int = GameSession.Mode.PLACE if control == PLACE else GameSession.Mode.CROSS_OUT
 		if wanted != _mode:
@@ -179,10 +211,16 @@ func tap(point: Vector2) -> void:
 		if _undo_enabled:
 			_press(_undo)
 			undo_pressed.emit()
+	elif control == REDO:
+		if _redo_enabled:
+			_press(_redo)
+			redo_pressed.emit()
 
 
 ## The control whose touch area holds a local point: "pad:1" to "pad:9",
-## "place", "cross_out", "undo", "erase", or "" for none.
+## "place", "cross_out", "undo", "redo", "erase", or "" for none. A disabled
+## Undo or Redo is still reported here (the lesson player reads it for taps
+## the pad drops).
 func control_at(point: Vector2) -> StringName:
 	_ensure_layout()
 	for control: StringName in _touch:
@@ -237,20 +275,67 @@ func set_undo_enabled(enabled: bool) -> void:
 	_undo.disabled = not enabled
 
 
+## Redo is disabled (hatched) while nothing can be redone, and always in a
+## lesson. A tap on it then does nothing, as for Undo.
+func set_redo_enabled(enabled: bool) -> void:
+	_redo_enabled = enabled
+	_redo.disabled = not enabled
+
+
+func is_redo_enabled() -> bool:
+	return _redo_enabled
+
+
+## The held digit (GDD 23): 0 for none, 1 to 9 gives that key the held look
+## of the mode and its done state. Anything else counts as none. The entry
+## screen never holds.
+func set_held(digit: int) -> void:
+	var next: int = digit if digit >= 1 and digit <= 9 and not _entry else 0
+	if next == _held:
+		return
+	_held = next
+	_show_mode()
+
+
+func held() -> int:
+	return _held
+
+
+## The entry screen's pad (GDD 27.2): the digits and ERASE only. The mode
+## buttons, UNDO and REDO hide and have no touch area, and nothing is held.
+func set_entry_mode(on: bool) -> void:
+	if on == _entry:
+		return
+	_entry = on
+	if on:
+		_held = 0
+	_place.visible = _mode_visible and not _entry
+	_cross.visible = _mode_visible and not _entry
+	_undo.visible = not _entry
+	_redo.visible = not _entry
+	_show_mode()
+	_style_tools()
+	_layout()
+
+
+func is_entry_mode() -> bool:
+	return _entry
+
+
 ## After completion every tap is ignored.
 func set_locked(locked: bool) -> void:
 	_locked = locked
 
 
-## False hides PLACE and CROSS OUT (Show candidates off); UNDO and ERASE
+## False hides PLACE and CROSS OUT (Show candidates off); UNDO, REDO and ERASE
 ## then take the whole right column. Lessons never hide them.
 func set_mode_visible(visible: bool) -> void:
 	if visible == _mode_visible:
 		return
 	_mode_visible = visible
-	_place.visible = visible
-	_cross.visible = visible
-	_align_actions()
+	_place.visible = visible and not _entry
+	_cross.visible = visible and not _entry
+	_style_tools()
 	_layout()
 
 
@@ -271,9 +356,10 @@ func is_locked() -> bool:
 
 
 ## A control's face on screen, for lesson pointers: "mode" (both mode
-## buttons together), "place", "cross_out", "erase", "undo", "pad:1" to
+## buttons together), "place", "cross_out", "erase", "undo", "redo", "pad:1" to
 ## "pad:9", or "pad" (the digit block). An empty Rect2 for any other name,
 ## and for "mode", "place" and "cross_out" while the mode buttons are hidden.
+## In entry mode also "start", the free lower face, and no "undo" or "redo".
 func control_rect_global(control: StringName) -> Rect2:
 	var local: Rect2 = _face_rect(control)
 	if not local.has_area():
@@ -304,7 +390,7 @@ func _press(button: Button) -> void:
 	var tween: Tween = Motion.press(button)
 	if tween == null:
 		return
-	if _remaining.size() == 9:
+	if _remaining.size() == 9 or _held != 0:
 		set_process(true)
 	_presses.assign(_presses.filter(func(running: Tween) -> bool: return running.is_valid()))
 	_presses.append(tween)
@@ -328,36 +414,63 @@ func _show_mode() -> void:
 	var cross: bool = _mode == GameSession.Mode.CROSS_OUT
 	for i: int in 9:
 		var done: bool = _remaining.size() == 9 and _remaining[i] == 0
-		var variation: StringName = ThemeFactory.PAD_KEY_PLACE
-		if cross:
-			variation = ThemeFactory.PAD_KEY_CROSS_DONE if done else ThemeFactory.PAD_KEY_CROSS
-		elif done:
-			variation = ThemeFactory.PAD_KEY_PLACE_DONE
-		_digits[i].theme_type_variation = variation
+		_digits[i].theme_type_variation = _key_variation(cross, done, _held == i + 1)
 	if _overlay != null:
 		_overlay.queue_redraw()
 	_place.set_pressed_no_signal(_mode == GameSession.Mode.PLACE)
 	_cross.set_pressed_no_signal(_mode == GameSession.Mode.CROSS_OUT)
 
 
-## Undo and Erase put the icon over the caption on their small faces beside
-## the mode buttons, and to the left of it, as the mode buttons do, on the
-## tall faces they get when the mode buttons hide (DESIGN_SYSTEM.md 7.5).
-func _align_actions() -> void:
-	for button: Button in [_undo, _erase]:
-		if _mode_visible:
-			button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-			button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+## The look of a digit key: Place or Cross Out, done or not, held or not
+## (DESIGN_SYSTEM.md 12.2).
+func _key_variation(cross: bool, done: bool, held: bool) -> StringName:
+	if cross:
+		if held:
+			return ThemeFactory.PAD_KEY_CROSS_DONE_HELD if done else ThemeFactory.PAD_KEY_CROSS_HELD
+		return ThemeFactory.PAD_KEY_CROSS_DONE if done else ThemeFactory.PAD_KEY_CROSS
+	if held:
+		return ThemeFactory.PAD_KEY_PLACE_DONE_HELD if done else ThemeFactory.PAD_KEY_PLACE_HELD
+	return ThemeFactory.PAD_KEY_PLACE_DONE if done else ThemeFactory.PAD_KEY_PLACE
+
+
+## The tools' content (DESIGN_SYSTEM.md 12.2). In the third row beside the mode
+## buttons they are icon only, 24 dp. On the tall faces (mode buttons hidden,
+## or the entry screen) UNDO and REDO put the icon over the caption and ERASE
+## puts it left of the caption on one line.
+func _style_tools() -> void:
+	var tall: bool = not _mode_visible or _entry
+	var tools: Array[Dictionary] = [
+		{"button": _undo, "icon": Icons.UNDO, "caption": "Undo", "stack": true},
+		{"button": _redo, "icon": Icons.REDO, "caption": "Redo", "stack": true},
+		{"button": _erase, "icon": Icons.ERASE, "caption": "Erase", "stack": false},
+	]
+	for tool: Dictionary in tools:
+		var button: Button = tool["button"]
+		var caption: String = ThemeFactory.display_text(ThemeFactory.PAD_ACTION, tool["caption"])
+		button.tooltip_text = caption
+		if tall:
+			button.text = caption
+			button.icon = Icons.texture(tool["icon"])
+			button.remove_theme_constant_override(&"icon_max_width")
+			if tool["stack"]:
+				button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+				button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			else:
+				button.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+				button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		else:
+			button.text = ""
+			button.icon = Icons.texture(tool["icon"], Icons.SIZE_ICON_BUTTON)
+			button.add_theme_constant_override(&"icon_max_width", roundi(Icons.SIZE_ICON_BUTTON))
 			button.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
-			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
-## Places every face from the pad's size (DESIGN_SYSTEM.md 4.7 widths): the
+## Places every face from the pad's size (DESIGN_SYSTEM.md 4.7 and 12.2): the
 ## three digit columns, the group gap and the right column share the width,
-## the right column ACTION_RATIO times a key, clamped to ACTION_MIN and
-## ACTION_MAX. Three rows of keys with space_s between them. With the mode
-## buttons hidden, UNDO and ERASE split the right column's height instead.
+## the right column Layout.action_width(rest) wide. Three rows of keys with
+## space_s between them. With the mode buttons hidden (and on the entry
+## screen) the right column holds two tall faces instead.
 func _layout() -> void:
 	var current: GameSkin = Support.skin_for(self, skin)
 	if current == null or _place == null:
@@ -370,11 +483,8 @@ func _layout() -> void:
 	var faces_w: float = maxf(0.0, size.x - 2.0 * inset - current.shadow_offset)
 	var key_h: float = maxf(0.0, (size.y - 2.0 * inset - 2.0 * gap) / 3.0)
 	var rest: float = maxf(0.0, faces_w - 2.0 * gap - current.group_gap)
-	var key_w: float = rest / (3.0 + Layout.ACTION_RATIO)
-	var action_w: float = Layout.ACTION_RATIO * key_w
-	if action_w < Layout.ACTION_MIN or action_w > Layout.ACTION_MAX:
-		action_w = minf(clampf(action_w, Layout.ACTION_MIN, Layout.ACTION_MAX), rest)
-		key_w = (rest - action_w) / 3.0
+	var action_w: float = minf(Layout.action_width(rest), rest)
+	var key_w: float = maxf(0.0, (rest - action_w) / 3.0)
 	_faces.clear()
 	_touch.clear()
 	for i: int in 9:
@@ -383,30 +493,43 @@ func _layout() -> void:
 		_faces[StringName("pad:%d" % (i + 1))] = face
 		_touch[StringName("pad:%d" % (i + 1))] = face.grow(inset)
 	var right_x: float = inset + 3.0 * key_w + 2.0 * gap + current.group_gap
-	var half_w: float = maxf(0.0, (action_w - gap) * 0.5)
 	var faces: Dictionary[StringName, Rect2] = {}
-	if _mode_visible:
+	var tall: float = 1.5 * key_h + 0.5 * gap
+	if _entry:
+		faces[ERASE] = Rect2(right_x, inset, action_w, tall)
+		_faces[START] = Rect2(right_x, inset + tall + gap, action_w, tall)
+	elif _mode_visible:
+		var tool_w: float = maxf(0.0, (action_w - 2.0 * gap) / 3.0)
+		var row_y: float = inset + 2.0 * (key_h + gap)
 		faces[PLACE] = Rect2(right_x, inset, action_w, key_h)
 		faces[CROSS_OUT] = Rect2(right_x, inset + key_h + gap, action_w, key_h)
-		faces[UNDO] = Rect2(right_x, inset + 2.0 * (key_h + gap), half_w, key_h)
-		faces[ERASE] = Rect2(right_x + half_w + gap, inset + 2.0 * (key_h + gap), half_w, key_h)
+		faces[UNDO] = Rect2(right_x, row_y, tool_w, key_h)
+		faces[REDO] = Rect2(right_x + tool_w + gap, row_y, tool_w, key_h)
+		faces[ERASE] = Rect2(right_x + 2.0 * (tool_w + gap), row_y, tool_w, key_h)
 	else:
-		var tall: float = 1.5 * key_h + 0.5 * gap
-		faces[UNDO] = Rect2(right_x, inset, action_w, tall)
+		var half_w: float = maxf(0.0, (action_w - gap) * 0.5)
+		faces[UNDO] = Rect2(right_x, inset, half_w, tall)
+		faces[REDO] = Rect2(right_x + half_w + gap, inset, half_w, tall)
 		faces[ERASE] = Rect2(right_x, inset + tall + gap, action_w, tall)
-	var buttons: Dictionary[StringName, Button] = {PLACE: _place, CROSS_OUT: _cross, UNDO: _undo, ERASE: _erase}
+	var buttons: Dictionary[StringName, Button] = {PLACE: _place, CROSS_OUT: _cross, UNDO: _undo, REDO: _redo, ERASE: _erase}
 	for control: StringName in faces:
 		_place_button(buttons[control], faces[control])
 		_faces[control] = faces[control]
 		_touch[control] = faces[control].grow(inset)
 
 
+## How far a digit key's face is sunk into its shadow now (the held look is
+## sunk for good, a press moves it for a moment).
+func _sink_of(digit: int) -> float:
+	var key: Button = _digits[digit - 1]
+	var box: PopBox = key.get_theme_stylebox(&"normal", key.theme_type_variation) as PopBox
+	return box.shadow_offset * box.press if box != null else 0.0
+
+
 ## The ink of the count on a face (the 7.8 dp tall number, or the check's
 ## square), moved with the face while the key sinks.
 func _count_rect(digit: int, face: Rect2) -> Rect2:
-	var key: Button = _digits[digit - 1]
-	var box: PopBox = key.get_theme_stylebox(&"normal") as PopBox
-	var shift: float = box.shadow_offset * box.press if box != null else 0.0
+	var shift: float = _sink_of(digit)
 	var origin: Vector2 = face.position + Vector2(shift, shift)
 	if _remaining[digit - 1] == 0:
 		var centre: float = COUNT_INK_TOP + COUNT_INK_HEIGHT * 0.5
@@ -418,9 +541,16 @@ func _count_rect(digit: int, face: Rect2) -> Rect2:
 
 func _draw_counts() -> void:
 	var current: GameSkin = Support.skin_for(self, skin)
-	if current == null or _remaining.size() != 9:
+	if current == null:
 		return
 	_ensure_layout()
+	if _remaining.size() == 9:
+		_draw_remaining(current)
+	if _held != 0:
+		_draw_held_bar(current)
+
+
+func _draw_remaining(current: GameSkin) -> void:
 	var font: Font = ThemeFactory.role_font(ThemeFactory.ROLE_PAD_COUNT)
 	var font_size: int = ThemeFactory.role_size(ThemeFactory.ROLE_PAD_COUNT)
 	var count_color: Color = current.pad_count_cross if _mode == GameSession.Mode.CROSS_OUT else current.pad_count_place
@@ -434,6 +564,38 @@ func _draw_counts() -> void:
 		else:
 			_overlay.draw_string(font, Vector2(ink.position.x, ink.position.y + COUNT_BASELINE - COUNT_INK_TOP),
 				str(_remaining[digit - 1]), HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size, count_color)
+
+
+## The bar under the held digit, in the digit's own color, on the face as the
+## held look sinks it.
+func _draw_held_bar(current: GameSkin) -> void:
+	var face: Rect2 = _held_bar_rect(_held)
+	if not face.has_area():
+		return
+	var done: bool = _remaining.size() == 9 and _remaining[_held - 1] == 0
+	var color: Color = current.pad_done_text if done else (current.pad_key_cross_text if _mode == GameSession.Mode.CROSS_OUT else current.pad_key_place_text)
+	_overlay.draw_rect(face, color)
+
+
+## Where the held key's bar is, in local coordinates: centered on the sunk
+## face, its top BAR_GAP under the digit's ink. An empty Rect2 for no hold.
+func _held_bar_rect(digit: int) -> Rect2:
+	if digit < 1 or digit > 9:
+		return Rect2()
+	var face: Rect2 = _faces.get(StringName("pad:%d" % digit), Rect2())
+	if not face.has_area():
+		return Rect2()
+	var shift: float = _sink_of(digit)
+	var centre: Vector2 = face.get_center() + Vector2(shift, shift)
+	return Rect2(centre.x - BAR_WIDTH * 0.5, centre.y + DIGIT_INK_HEIGHT * 0.5 + BAR_GAP, BAR_WIDTH, BAR_THICKNESS)
+
+
+## The held bar on screen, for tests and captures; empty while nothing is held.
+func held_bar_rect_global() -> Rect2:
+	if _held == 0:
+		return Rect2()
+	_ensure_layout()
+	return get_global_transform() * _held_bar_rect(_held)
 
 
 func _ensure_layout() -> void:

@@ -184,6 +184,25 @@ const SKIN_RULES: Array = [
 	["outline", ["pad_done_bg"], 3.0, "UI outline on a done key"],
 	["outline", DIGIT_FILLS, 4.5, "group flash block on a cell fill"],
 	["cell_bg", ["outline"], 4.5, "digit on a group flash"],
+	# Version 1.2 (DESIGN_SYSTEM.md section 12)
+	["pad_key_place_text", ["pad_key_held_bg"], 4.5, "digit on a held Place key"],
+	["pad_count_place", ["pad_key_held_bg"], 4.5, "count on a held Place key"],
+	["outline", ["pad_key_held_bg"], 3.0, "heavy outline of a held key"],
+	["pad_key_cross_text", ["pad_key_cross_bg"], 4.5, "underline of a held Cross Out key"],
+	["pad_done_text", ["pad_done_bg"], 4.5, "underline of a held done key"],
+	["mistake_mark", DIGIT_FILLS, 3.0, "mistake corner mark on every cell fill"],
+	["mistake_mark", PAGE_BGS, 3.0, "mistake mark in the band, on the page and on cards"],
+	["mistake_mark_ink", ["mistake_mark"], 4.5, "X on a filled mistake mark"],
+	["outline", PAGE_BGS, 3.0, "empty mistake mark ring, outline of a star group"],
+	["button_disabled_outline", ["page_bg", "surface_bg"], 3.0, "outline of an empty star"],
+	["button_disabled_hatch", ["button_disabled_bg"], 1.15, "hatch of an empty star"],
+	["chart_bar", ["surface_alt_bg"], 3.0, "chart line and dots on the plot"],
+	["text", ["surface_alt_bg"], 4.5, "code on its plate"],
+	["text_muted", ["surface_bg"], 4.5, "code field hint"],
+	["sticker_text", ["sticker_bg"], 4.5, "Copied button"],
+	["conflict_mark", ["page_bg", "surface_bg"], 3.0, "message mark on the code and entry screens"],
+	["text", ["page_bg"], 4.5, "message text on the code and entry screens"],
+	["medal_ink", ["medal_gold", "medal_silver", "medal_bronze"], 4.5, "rank emblem chevrons on their metals"],
 ]
 
 ## [token, other tokens, minimum color distance, what it is]. Marks that touch
@@ -200,6 +219,10 @@ const SKIN_TOLD_APART: Array = [
 	["faint_cross_mark_auto", ["faint_cross_mark_hand"], 0.2, "light ring: slash and hand X"],
 	["medal_gold", ["medal_silver", "medal_bronze"], 0.15, "medals"],
 	["medal_silver", ["medal_bronze"], 0.15, "medals"],
+	# Version 1.2
+	["mistake_mark", ["conflict_mark", "digit_conflict", "hint_target_mark", "digit_placed"], 0.3, "mistake mark and the marks beside it"],
+	["pad_key_held_bg", ["pad_key_place_bg"], 0.1, "held Place key and a normal one"],
+	["medal_gold", ["button_disabled_bg"], 0.15, "filled star and empty star"],
 ]
 
 ## The light ring (Settings: Light candidates, DESIGN_SYSTEM.md 11.8) is an
@@ -218,10 +241,10 @@ const LIGHT_RING_RULES: Array = [
 	["faint_cross_mark_auto", RING_FILLS, LIGHT_RING_FLOOR, "light ring: Auto Cross slash"],
 	["faint_cross_mark_auto", ["faint_candidate_crossed"], 1.2, "light ring: slash on its digit"],
 ]
-## A medal sits on surface_bg and surface_alt_bg; its edge shows by the outline
+## A medal, star or rank emblem sits on surface_bg, surface_alt_bg and page_bg; its edge shows by the outline
 ## in medal_ink or by its own fill, whichever is stronger, at least 3:1.
 const MEDALS: Array[String] = ["medal_gold", "medal_silver", "medal_bronze"]
-const MEDAL_EDGE_BGS: Array[String] = ["surface_bg", "surface_alt_bg"]
+const MEDAL_EDGE_BGS: Array[String] = ["surface_bg", "surface_alt_bg", "page_bg"]
 const MEDAL_EDGE_MIN: float = 3.0
 const DARK_SKINS: Array[String] = ["pop_dark", "pop_ocean"]
 const SKIN_IDS: Array[String] = ["pop_light", "pop_dark", "pop_mint", "pop_grape", "pop_ocean"]

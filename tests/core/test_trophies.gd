@@ -209,3 +209,35 @@ func test_descriptions_are_short_sentences() -> void:
 		var text: String = row[2]
 		assert_true(text.length() <= 60, "%s is %d characters" % [row[0], text.length()])
 		assert_true(text.ends_with("."), "%s ends with a full stop" % row[0])
+
+
+func test_graduate_text_and_lessons_one_to_five_only() -> void:
+	# GDD 22.1, 32.9, AT-127.
+	assert_eq(Trophies.description_of(&"graduate"), "Finish lessons 1 to 5.")
+	assert_eq(TrophyRules.GRADUATE_LESSONS, 5)
+	var lessons: LessonProgress = LessonProgress.new()
+	# Lessons 8, 7 and 6 first give nothing.
+	for id: String in ["lesson_08", "lesson_07", "lesson_06"]:
+		lessons.mark_finished(id)
+	var got: Array[StringName] = TrophyRules.earned_now(Stats.new(), DailyLog.new(), lessons.finished_among(1, 5), TrophyRules.GRADUATE_LESSONS, null)
+	assert_false(_has(got, &"graduate"), "6 to 8 alone never give Graduate")
+	for id: String in ["lesson_01", "lesson_02", "lesson_03", "lesson_04"]:
+		lessons.mark_finished(id)
+		got = TrophyRules.earned_now(Stats.new(), DailyLog.new(), lessons.finished_among(1, 5), TrophyRules.GRADUATE_LESSONS, null)
+		assert_false(_has(got, &"graduate"), "still locked at %s" % id)
+	lessons.mark_finished("lesson_05")
+	got = TrophyRules.earned_now(Stats.new(), DailyLog.new(), lessons.finished_among(1, 5), TrophyRules.GRADUATE_LESSONS, null)
+	assert_true(_has(got, &"graduate"))
+
+
+func test_streak_trophies_count_the_saver() -> void:
+	# GDD 31.5 and AT-158: 20 to 24 Nov, 25 Nov saved, 26 to 30 Nov: best 10.
+	var daily: DailyLog = DailyLog.new()
+	for day: int in range(20, 31):
+		if day != 25:
+			daily.record(CalDate.make(2026, 11, day), Levels.EASY, 300, 150, CalDate.make(2026, 11, day))
+	assert_eq(daily.best_streak(), 10)
+	var got: Array[StringName] = TrophyRules.earned_now(Stats.new(), daily, 0, TrophyRules.GRADUATE_LESSONS, null)
+	assert_true(_has(got, &"streak_3"))
+	assert_true(_has(got, &"streak_7"))
+	assert_false(_has(got, &"streak_30"))

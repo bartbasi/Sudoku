@@ -1,12 +1,12 @@
 # Lessons
 
-Owner: lesson-designer. Status: Phase 2. All five v1 lessons are written in full in section 7. Bart approved docs/GDD.md at Hard Stop 1 on 2026-10-11 and decided that v1 has lessons 1 to 5 only. The lesson data files in src/lessons/data/ come next, in the format of docs/ARCHITECTURE.md section 10.
+Owner: lesson-designer. Status: version 1.2. Lessons 1 to 5 were written for v1. On 2026-12-05 Bart approved lessons 6 to 8, for the three Medium techniques (Pointing, Claiming, Naked pair). All eight lessons are written in full in section 7, and their data files are in src/lessons/data/, in the format of docs/ARCHITECTURE.md section 10.
 
 Read with docs/BRIEF.md sections 3, 4 and 7, and docs/GDD.md sections 2, 3, 4, 10.2, 11.2, 11.3 and 15.
 
 ## 1. Who the lessons are for
 
-The lessons are for someone who has never played Sudoku. They may not know what a row, a column or a box is, and they have never seen the candidate ring. After lesson 4 they can solve every Beginner puzzle without a hint. After lesson 5 they can solve every Easy puzzle too.
+The lessons are for someone who has never played Sudoku. They may not know what a row, a column or a box is, and they have never seen the candidate ring. After lesson 4 they can solve every Beginner puzzle without a hint. After lesson 5 they can solve every Easy puzzle too. After lessons 6 to 8 they know the three techniques Medium needs.
 
 A player who already knows Sudoku can skip lesson 1 and start with lesson 2, which shows how the ring and Cross Out mode work in this game. Lesson 2 repeats the rule for rows, columns and boxes in one line each, so it works without lesson 1.
 
@@ -34,7 +34,7 @@ Section 8 lists these rules as decided, with their sources.
 
 ## 4. Outline
 
-> **Matches docs/GDD.md section 11.2.** Beginner needs the hidden single and allows the last empty cell. Easy adds the naked single. So lessons 3 and 4 teach everything Beginner uses, and lesson 5 adds what Easy needs. Medium, Hard and Expert have no lessons in v1.
+> **Matches docs/GDD.md section 11.2.** Beginner needs the hidden single and allows the last empty cell. Easy adds the naked single. So lessons 3 and 4 teach everything Beginner uses, and lesson 5 adds what Easy needs. Lessons 6 to 8 (version 1.2) teach the three Medium techniques. Hard and Expert have no lessons.
 
 | # | Title | Subtitle | Skill or technique it teaches | Level (GDD 11.2) | Goal | Screens |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -43,8 +43,11 @@ Section 8 lists these rules as decided, with their sources.
 | 3 | Last empty cell | When a row, column or box has one cell left | Last empty cell in a row, column or box, and how one placed digit can open up the next. | Allowed at every level, needed at none | The player can spot a row, column or box with only one empty cell and fill in its missing digit. | 5 |
 | 4 | Hidden single | The only spot for a digit | Hidden single, in a box, a row and a column. Tapping a digit to light up all its copies. | Beginner | The player can find the only cell in a row, column or box where a digit can go. | 6 |
 | 5 | Naked single | The last digit in the ring | Naked single. | Easy | The player can cross out a cell's ring until one digit is left, then place that digit. | 6 |
+| 6 | Pointing | When a box points along a row or column | Pointing, in a row and in a column. Crossing out in several cells, then the single it uncovers. | Medium | The player can cross a digit out of the rest of a row or column when a box can only put it there. | 6 |
+| 7 | Claiming | When a row or column claims a digit for its box | Claiming, in a row and in a column. Crossing out in several cells, then the single it uncovers. | Medium | The player can cross a digit out of the rest of a box when a row or column can only put it there. | 6 |
+| 8 | Naked pair | Two cells with the same two digits | Naked pair, in a column. | Medium | The player can spot two cells with the same two digits and cross those digits out of the rest of their column. | 5 |
 
-v1 has lessons 1 to 5, as Bart decided at Hard Stop 1 on 2026-10-11. Together they have 31 screens. Section 5 notes the lessons that were left out.
+Lessons 1 to 5 were the whole of v1 (Bart, Hard Stop 1, 2026-10-11). Bart added lessons 6 to 8 for version 1.2 on 2026-12-05. Together the eight lessons have 48 screens. Section 5 says how lessons 6 to 8 work.
 
 Notes on the plan:
 
@@ -55,9 +58,15 @@ Notes on the plan:
 - **Lesson 5.** Builds directly on the ring from lesson 2. The player crosses out what the row, then the column, then the box rule out, sees one digit left, switches to Place mode and places it. Its first screen sets it beside lesson 4: there a digit had one cell left; here a cell has one digit left.
 - **Titles.** Hints name the lesson for Beginner and Easy techniques as "Lesson: Last empty cell", "Lesson: Hidden single" and "Lesson: Naked single" (GDD 10.2 and 11.2). So lessons 3 to 5 use exactly those titles. The subtitle shows under the title on the Lessons screen. "Hidden single" and "Naked single" are new words for a beginner, so the first screen of lessons 4 and 5 says what the name means in plain words.
 
-## 5. Lessons for Medium techniques: not in v1
+## 5. Lessons for Medium techniques (version 1.2)
 
-Three more lessons were considered, for the techniques Medium needs: Pointing, Claiming and Naked pair. Bart decided at Hard Stop 1, on 2026-10-11, that v1 has lessons 1 to 5 only, so they are left out. As GDD 11.2 says, a Medium hint explains its technique in place and names no lesson. These lessons could come in a later version.
+Bart decided at Hard Stop 1, on 2026-10-11, that v1 has lessons 1 to 5 only. On 2026-12-05 he approved lessons for the three techniques Medium needs, and that ends the "lessons 1 to 5 only" decision. Lessons 6 to 8 are Pointing, Claiming and Naked pair, taught exactly as GDD 11.3 defines techniques 4, 5 and 6. Their titles are the ones a hint names ("Lesson: Pointing", "Lesson: Claiming", "Lesson: Naked pair").
+
+These techniques place nothing by themselves. They cross candidates out, and that uncovers a single. So each lesson does the same three things: it shows the pattern on a board where the ring makes it plain, it has the player cross out what the pattern rules out in Cross Out mode, and it ends with the single the crossing out uncovered, placed by the player. Pointing and Claiming each show a row case and a column case. Naked pair shows one case, in a column.
+
+After the last screen of each of these lessons, the game offers Practice, an ordinary Medium puzzle that needs the technique (GDD). The last screen's praise line leads into it: "Now try it in a real puzzle." on lessons 6 and 7, and "A naked pair led to a single. Now try it in a real puzzle." on lesson 8.
+
+**What the data test cannot check yet.** Lessons 6 to 8 need two things the data format and the test do not have today. They are listed in section 9. Everything else uses the existing format.
 
 ## 6. How a screen is written in this file
 
@@ -86,7 +95,7 @@ Three rules hold on every screen:
 
 ## 7. The lessons
 
-The five lessons, in order. Every board in them completes to the same full grid, the one below. Lesson 2's board was built on it first, and lessons 1, 3, 4 and 5 take their given digits from it too. So every board is legal by construction: its digits are part of a finished grid, so no digit repeats in a row, column or box, and the board can be completed. Each board is still checked group by group, by hand, in its own lesson, and each lesson repeats the grid as its solution.
+The eight lessons, in order (lessons 6 to 8 are in sections 7.6 to 7.8). Every board in them completes to the same full grid, the one below. Lesson 2's board was built on it first, and lessons 1, 3, 4 and 5 take their given digits from it too. So every board is legal by construction: its digits are part of a finished grid, so no digit repeats in a row, column or box, and the board can be completed. Each board is still checked group by group, by hand, in its own lesson, and each lesson repeats the grid as its solution.
 
 ```
 314752698
@@ -1752,6 +1761,490 @@ The rows, the columns and the boxes each add up to 34 givens.
 
 **Author's note:** row 4 holds 8, 3, 5. Column 7 holds 6, 2, 7, 8. Box 6 holds 4, 1, 6. So r4c7 has every digit but 9 ruled out: a naked single. As the board section shows, 9 is not a hidden single in row 4, column 7 or box 6, so the naked single is what proves it. The "{d} has an X" message is true at both stages, because 1 to 8 are all crossed. The solution has 9 in r4c7.
 
+### 7.6 Lesson 6: Pointing
+
+**Teaches:** Pointing (GDD 11.3, technique 4). In a box, every cell that can hold a digit lies in one row (or one column), so the digit is crossed out in the rest of that row (or column). A row case, a column case, and the single each one uncovers.
+
+**Goal:** the player can cross a digit out of the rest of a row or column when a box can only put it there.
+
+**Screens:** 6. Screens 1 to 3 use board A (a row), screens 4 to 6 use board B (a column). The boards differ, so no digit is placed on one screen and carried to the next.
+
+**Uses from earlier lessons:** rules, Cross Out mode, the ring, naked single (lessons 1, 2 and 5).
+
+**Solution.** The grid from the start of section 7.
+
+#### The boards
+
+Board A (screens 1 to 3):
+
+```
+3147.2...
+968......
+......134
+.....5...
+...6.....
+.........
+.........
+...9.....
+.........
+```
+
+Board B (screens 4 to 6):
+
+```
+.14......
+.68......
+.27......
+.3.14.972
+.........
+4........
+........5
+..5......
+6........
+```
+
+Every given digit is read off the solution grid. Legality, by hand. Board A: row 1 holds 3, 1, 4, 7, 2. Row 2 holds 9, 6, 8. Row 3 holds 1, 3, 4. Row 4 holds 5. Row 5 holds 6. Row 8 holds 9. Columns: column 1 holds 3, 9. Column 2 holds 1, 6. Column 3 holds 4, 8. Column 4 holds 7, 6, 9. Column 6 holds 2, 5. Column 7 holds 1. Column 8 holds 3. Column 9 holds 4. Boxes: box 1 holds 3, 1, 4, 9, 6, 8. Box 2 holds 7, 2. Box 3 holds 1, 3, 4. Box 5 holds 5, 6. Box 8 holds 9. No repeats. Board B: row 1 holds 1, 4. Row 2 holds 6, 8. Row 3 holds 2, 7. Row 4 holds 3, 1, 4, 9, 7, 2. Row 6 holds 4. Row 7 holds 5. Row 8 holds 5. Row 9 holds 6. Columns: column 1 holds 4, 6. Column 2 holds 1, 6, 2, 3. Column 3 holds 4, 8, 7, 5. Column 4 holds 1. Column 5 holds 4. Column 7 holds 9. Column 8 holds 7. Column 9 holds 2, 5. Boxes: box 1 holds 1, 4, 6, 8, 2, 7. Box 4 holds 3, 4. Box 5 holds 1, 4. Box 6 holds 9, 7, 2. Box 7 holds 5, 6. Box 9 holds 5. No repeats.
+
+**Proof that the pattern is there and the single is forced (board A, 5 in box 1).**
+
+- Box 1 holds 3, 1, 4, 9, 6, 8 in rows 1 and 2. It misses 2, 5 and 7, and its only empty cells are r3c1, r3c2 and r3c3. So its 5 goes in row 3.
+- Row 3 holds 1, 3, 4. Columns 1, 2 and 3 hold no 5. So 5 is a candidate in all three cells, and in no other cell of box 1. That is the Pointing pattern.
+- 5 is still a candidate in row 3 outside box 1 in r3c4 and r3c5 only. r3c6 has a 5 above it in column 6 (r4c6). r3c7 to r3c9 hold 1, 3, 4. So the two crosses are r3c4 and r3c5.
+- r3c4: row 3 holds 1, 3, 4. Column 4 holds 7, 6, 9. Box 2 holds 7, 2. Ruled out: 1, 2, 3, 4, 6, 7, 9. Open: 5 and 8. After the 5 is crossed, 8 is alone. The solution has 8 in r3c4.
+- Not a single before: r3c4 has two candidates. 8 is not a hidden single either: in row 3, 8 fits in r3c4, r3c5 and r3c6. So the single comes from the crossing out.
+- r3c5: row 3 holds 1, 3, 4. Column 5 holds nothing. Box 2 holds 7, 2. Open: 5, 6, 8, 9. 5 is ruled out by Pointing, so the cross is right. Ruled out by the board: 1, 2, 3, 4, 7.
+
+**Proof (board B, 5 in box 1).**
+
+- Box 1 holds 1, 4, 6, 8, 2, 7 in columns 2 and 3. It misses 3, 5 and 9, and its only empty cells are r1c1, r2c1 and r3c1. So its 5 goes in column 1. Rows 1, 2 and 3 hold no 5, and column 1 holds 4, 6, so 5 is a candidate in all three.
+- 5 is still a candidate in column 1 outside box 1 in r4c1 and r5c1 only. r6c1 is a given 4 and r9c1 a given 6. r7c1 is ruled out by row 7 (r7c9 = 5) and r8c1 by row 8 (r8c3 = 5). So the two crosses are r4c1 and r5c1.
+- r4c1: row 4 holds 3, 1, 4, 9, 7, 2. Column 1 holds 4, 6. Box 4 holds 3, 4. Ruled out: 1, 2, 3, 4, 6, 7, 9. Open: 5 and 8. After the 5 is crossed, 8 is alone. The solution has 8 in r4c1.
+- Not a single before: r4c1 has two candidates. 8 is not a hidden single: in row 4, 8 fits in r4c1 and r4c6 (r4c3 has an 8 above it in column 3); in column 1, in r4c1, r5c1, r7c1 and r8c1; in box 4 in several cells. So the single comes from the crossing out.
+- r5c1: row 5 holds nothing, column 1 holds 4, 6, box 4 holds 3, 4. Open: 1, 2, 5, 7, 8, 9. 5 is ruled out by Pointing, so the cross is right.
+
+**Rings set by the lesson.** Each screen sets the digits the board rules out in the cells it works on, as lesson 4 screen 2 does. Board A, all screens: r3c1, r3c2, r3c3 hold crosses on 1, 3, 4, 6, 8, 9, and r3c4 and r3c5 as proved above. Board B: r1c1, r2c1, r3c1 hold crosses on 1, 2, 4, 6, 7, 8, r4c1 on 1, 2, 3, 4, 6, 7, 9, and r5c1 on 3, 4, 6. The exact lists are in the data file.
+
+#### Screen 1: The box points
+
+**Board:** A. **Start state:** nothing selected. Mode: Place. **Marked:** r3c1, r3c2, r3c3.
+
+**Text:**
+
+> Sometimes a whole box gives you a clue. This top left box still needs a 5. Its top two rows are full, so the 5 must go in the bottom row of the box. Each marked cell still shows a 5. Tap the middle marked cell.
+
+**Do:** tap r3c2.
+
+**After the right tap:** "Good. The 5 is in one of these three cells. We cannot say which one yet, but we know it is in this row."
+
+**Wrong taps:**
+
+- r3c1 or r3c3: "That is one of the three cells. Tap the middle one."
+- Any other cell: "That is not one of the marked cells. Tap the middle marked cell."
+- A digit on the number pad: "First pick a cell. Tap the middle marked cell."
+- The mode switch: "That switch is for later. Tap the middle marked cell."
+- Fallback: "Tap the middle marked cell."
+
+#### Screen 2: Cross out along the row
+
+**Board:** A. **Start state:** nothing selected. Mode: Place. **Marked:** r3c4, r3c5, and the mode switch.
+
+**Text:**
+
+> That 5 uses up this row, so no other cell in the row can be 5. Two marked cells still show a 5. Cross out both. Switch to Cross Out mode, tap the left marked cell, then tap 5. Then do the other one.
+
+**Do:** five taps in this order: the mode switch, r3c4, 5 on the number pad, r3c5, 5 on the number pad.
+
+**After the right tap:** "Well done. This is called Pointing: the box points along its row, and the 5 goes out of the rest of the row."
+
+**Wrong taps.** `{next}` reads "Switch to Cross Out mode." at the start, "Tap the left marked cell." after the switch, "Now tap 5." after r3c4 or r3c5 is selected, and "Now tap the other marked cell." after the first 5.
+
+- 5: "Not yet. {next}"
+- 1, 2, 3, 4, 6, 7, 8 or 9: "We are crossing out 5 here, not {d}. {next}"
+- r3c4 or r3c5, out of turn: "Not that one right now. {next}"
+- Any other cell: "That is not one of the two marked cells. {next}"
+- The mode switch, once done: "Stay in Cross Out mode. {next}"
+- Fallback: "{next}"
+
+#### Screen 3: The single
+
+**Board:** A. **Start state:** r3c4 selected. Mode: Cross Out. Ring of r3c4: everything but 8 crossed. Ring of r3c5: 1, 2, 3, 4, 5 and 7 crossed. **Marked:** r3c4 and the mode switch.
+
+**Text:**
+
+> Look at the ring of the marked cell. Only 8 is left, so it is a naked single. Pointing uncovered it. Switch to Place mode, then place the 8.
+
+**Do:** two taps in this order: the mode switch, 8 on the number pad.
+
+**Technique:** `naked_single`, r3c4, digit 8, with the lesson's crosses as the player's marks (see section 9).
+
+**After the right tap:** "You placed it! Two crossed out 5s turned this cell into a single. That is why Pointing helps."
+
+**Wrong taps.** `{next}` reads "Switch to Place mode, then place the 8." before the switch and "Now place the 8." after it.
+
+- 8, before the switch: "In Cross Out mode, that would cross out 8. Switch to Place mode first."
+- 1 to 7 or 9: "{d} has an X, so this cell cannot be {d}. {next}"
+- The mode switch, after it: "Stay in Place mode. {next}"
+- The selected cell: "This cell is ready. {next}"
+- Another cell: "Keep this cell selected. {next}"
+- Fallback: "{next}"
+
+#### Screen 4: The box points down
+
+**Board:** B. **Start state:** nothing selected. Mode: Place. **Marked:** r1c1, r2c1, r3c1.
+
+**Text:**
+
+> Pointing works down a column too. This top left box needs a 5. Its other two columns are full, so the 5 must go in the left column of the box. Each marked cell still shows a 5. Tap the middle marked cell.
+
+**Do:** tap r2c1.
+
+**After the right tap:** "Good. The 5 is in one of these three cells, so it is in this column."
+
+**Wrong taps:**
+
+- r1c1 or r3c1: "That is one of the three cells. Tap the middle one."
+- Any other cell: "That is not one of the marked cells. Tap the middle marked cell."
+- A digit on the number pad: "First pick a cell. Tap the middle marked cell."
+- The mode switch: "That switch is for later. Tap the middle marked cell."
+- Fallback: "Tap the middle marked cell."
+
+#### Screen 5: Cross out down the column
+
+**Board:** B. **Start state:** nothing selected. Mode: Place. **Marked:** r4c1, r5c1, and the mode switch.
+
+**Text:**
+
+> That 5 uses up this column, so no other cell in the column can be 5. Two marked cells still show a 5. Cross out both. Switch to Cross Out mode, tap the upper marked cell, then tap 5. Then do the other one.
+
+**Do:** five taps in this order: the mode switch, r4c1, 5, r5c1, 5.
+
+**After the right tap:** "Good. The box pointed down its column, and the 5 went out of the rest of the column."
+
+**Wrong taps.** `{next}` reads "Switch to Cross Out mode." at the start, "Tap the upper marked cell." after the switch, "Now tap 5." after a cell is selected, and "Now tap the other marked cell." after the first 5. The list is the one on screen 2, with r4c1 and r5c1 for r3c4 and r3c5.
+
+#### Screen 6: The single
+
+**Board:** B. **Start state:** r4c1 selected. Mode: Cross Out. Ring of r4c1: everything but 8 crossed. Ring of r5c1: 3, 4, 5 and 6 crossed. **Marked:** r4c1 and the mode switch.
+
+**Text:**
+
+> Only 8 is left in the marked cell. Pointing uncovered another single. Switch to Place mode, then place the 8.
+
+**Do:** two taps in this order: the mode switch, 8 on the number pad.
+
+**Technique:** `naked_single`, r4c1, digit 8, with the lesson's crosses as the player's marks (section 9).
+
+**After the right tap:** "Pointing led to a single again. Now try it in a real puzzle."
+
+**Wrong taps:** as on screen 3, for r4c1.
+
+### 7.7 Lesson 7: Claiming
+
+**Teaches:** Claiming (GDD 11.3, technique 5). In a row (or column), every cell that can hold a digit lies in one box, so the digit is crossed out in the rest of that box. A row case, a column case, and the single each one uncovers.
+
+**Goal:** the player can cross a digit out of the rest of a box when a row or column can only put it there.
+
+**Screens:** 6. Screens 1 to 3 use board C (a row), screens 4 to 6 use board D (a column).
+
+**Uses from earlier lessons:** rules, Cross Out mode, the ring, naked single, and lesson 6 for the way the crossing screens work.
+
+**Solution.** The grid from the start of section 7.
+
+#### The boards
+
+Board C (screens 1 to 3):
+
+```
+...752.98
+..84.1...
+527......
+.........
+.........
+......3..
+.........
+.........
+6........
+```
+
+Board D (screens 4 to 6):
+
+```
+..4.5....
+..8..12..
+..7......
+83.......
+79.......
+4........
+........5
+1........
+6........
+```
+
+Both boards were rebuilt after the first machine proof (see "Singles check"). Every given is read off the solution grid.
+
+Legality, by hand. Board C: row 1 holds 7, 5, 2, 9, 8. Row 2 holds 8, 4, 1. Row 3 holds 5, 2, 7. Row 6 holds 3. Row 9 holds 6. Columns: column 1 holds 5, 6. Column 2 holds 2. Column 3 holds 8, 7. Column 4 holds 7, 4. Column 5 holds 5. Column 6 holds 2, 1. Column 7 holds 3. Column 8 holds 9. Column 9 holds 8. Boxes: box 1 holds 8, 5, 2, 7. Box 2 holds 7, 5, 2, 4, 1. Box 3 holds 9, 8. Box 6 holds 3. Box 7 holds 6. No repeats. Board D: row 1 holds 4, 5. Row 2 holds 8, 1, 2. Row 3 holds 7. Row 4 holds 8, 3. Row 5 holds 7, 9. Row 6 holds 4. Row 7 holds 5. Row 8 holds 1. Row 9 holds 6. Columns: column 1 holds 8, 7, 4, 1, 6. Column 2 holds 3, 9. Column 3 holds 4, 8, 7. Column 5 holds 5. Column 6 holds 1. Column 7 holds 2. Column 9 holds 5. Boxes: box 1 holds 4, 8, 7. Box 2 holds 5, 1. Box 3 holds 2. Box 4 holds 8, 3, 7, 9, 4. Box 7 holds 1, 6. Box 9 holds 5. No repeats.
+
+**Proof (board C, 3 in row 1).**
+
+- Row 1 holds 7, 5, 2, 9, 8. It misses 1, 3, 4 and 6, and its empty cells are r1c1, r1c2, r1c3 and r1c7. Column 7 holds a 3 (r6c7), so r1c7 cannot be 3. So 3 fits in r1c1, r1c2 and r1c3 only, all in box 1. That is the Claiming pattern.
+- 3 is a candidate in box 1 outside row 1 in r2c1 and r2c2 only. Row 3 of the box is full (5, 2, 7) and r2c3 is a given 8. So the two crosses are r2c1 and r2c2.
+- r2c1: row 2 holds 8, 4, 1. Column 1 holds 5, 6. Box 1 holds 8, 5, 2, 7. Ruled out: 1, 2, 4, 5, 6, 7, 8. Open: 3 and 9. After the 3 is crossed, 9 is alone. The solution has 9 in r2c1.
+- r2c2: row 2 holds 8, 4, 1. Column 2 holds 2. Box 1 holds 8, 5, 2, 7. Open: 3, 6, 9. 3 is ruled out by Claiming, so the cross is right.
+- Not a single before: r2c1 has two candidates. 9 is not a hidden single: in row 2, 9 fits in r2c1, r2c2 and r2c5.
+- This is not Pointing. Box 2's 3 fits in r2c5 and in r3c4 to r3c6, and box 3's 3 in rows 2 and 3, so no box points along row 2.
+
+**Proof (board D, 5 in column 1).**
+
+- Column 1 holds 8, 7, 4, 1, 6 in rows 4 to 6 and 8 to 9. It misses 2, 3, 5 and 9, and its empty cells are r1c1, r2c1, r3c1 and r7c1. Row 1 holds a 5 (r1c5) and row 7 holds a 5 (r7c9), so r1c1 and r7c1 cannot be 5. So 5 fits in r2c1 and r3c1 only, both in box 1. That is the Claiming pattern.
+- 5 is a candidate in box 1 outside column 1 in r2c2 and r3c2 only. Row 1 rules out r1c2, and column 3 of the box is full (4, 8, 7). So the two crosses are r2c2 and r3c2.
+- r2c2: row 2 holds 8, 1, 2. Column 2 holds 3, 9. Box 1 holds 4, 8, 7. Ruled out: 1, 2, 3, 4, 7, 8, 9. Open: 5 and 6. After the 5 is crossed, 6 is alone. The solution has 6 in r2c2.
+- r3c2: row 3 holds 7, column 2 holds 3, 9, box 1 holds 4, 8, 7. Open: 1, 2, 5, 6. 5 is a candidate there, so the cross is right.
+- Not a single before: r2c2 has two candidates. 6 is not a hidden single: in box 1, 6 fits in r1c2, r2c2 and r3c2.
+- This is not Pointing. Box 4's 5 fits in r6c2 and in r4c3 to r6c3, and box 7's 5 in columns 2 and 3 (r8c2, r9c2, r8c3, r9c3), so no box points along column 2.
+
+**Singles check (both boards).** The technique solver repeats last empty cell, hidden single and naked single. On board C and on board D none of the three exists at the start, so the solver stops before anything is placed, and Claiming is the only way forward. By hand, checked group by group:
+
+- Board C (13 givens). No group has one empty cell. Naked singles: the cells with the fewest candidates are r2c1 {3, 9}, r1c1 {1, 3, 4}, r1c7 {1, 4, 6}, r2c2, r2c5 {3, 6, 9} and r3c7 {1, 4, 6}. Every other empty cell has at least four. Hidden singles, in the groups with the most givens: row 1 (digits 1, 3, 4, 6 fit in three or four cells each), row 2 (2, 5, 7, 9 fit in three cells each, 3 and 6 in five), row 3 (1, 3, 4, 6, 8, 9 in three or more), box 1 (9 fits in r2c1 and r2c2, 6 in r1c2, r1c3 and r2c2, 1 and 4 in r1c1 to r1c3), box 2 (3, 6, 8, 9 each fit in at least three of its four cells r2c5, r3c4, r3c5, r3c6) and box 3 (every digit fits in three or more cells). The remaining rows, columns and boxes hold at most three givens, so no digit is limited to one cell there.
+- Board D (14 givens). No group has one empty cell. Naked singles: r2c2 {5, 6} is the shortest list. Every other empty cell has at least three candidates. Hidden singles: column 1 (5 fits in r2c1 and r3c1, 2 in r1c1, r3c1 and r7c1, 3 and 9 in four cells), box 1 (1 fits in r1c2 and r3c2, 6 in r1c2, r2c2 and r3c2, 9 and 3 in r1c1, r2c1 and r3c1, 2 in r1c1, r1c2, r3c1 and r3c2, 5 in r2c1, r2c2, r3c1 and r3c2), box 4 (1, 2, 5 and 6 each fit in all four empty cells), row 2 (5 fits in r2c1, r2c2 and r2c8). The remaining groups hold too few givens.
+- So the lesson's single cannot be reached by singles: r2c1 = 9 (board C) and r2c2 = 6 (board D) become singles only after the crosses.
+
+**Rings set by the lesson.** As in lesson 6, each screen sets what the board rules out in the cells of the box's top rows or left columns. The exact lists are in the data file.
+
+#### Screen 1: The row claims
+
+**Board:** C. **Start state:** nothing selected. Mode: Place. **Marked:** r1c1, r1c2, r1c3.
+
+**Text:**
+
+> Now the other way round. The top row still needs a 3. Only three cells in this row can be 3, the marked ones. All three are inside the top left box. Tap the middle marked cell.
+
+**Do:** tap r1c2.
+
+**After the right tap:** "Good. The 3 of this row is in the top left box. So the box gets its 3 from this row."
+
+**Wrong taps:**
+
+- r1c1 or r1c3: "That is one of the three cells. Tap the middle one."
+- Any other cell: "That is not one of the marked cells. Tap the middle marked cell."
+- A digit on the number pad: "First pick a cell. Tap the middle marked cell."
+- The mode switch: "That switch is for later. Tap the middle marked cell."
+- Fallback: "Tap the middle marked cell."
+
+#### Screen 2: Cross out in the box
+
+**Board:** C. **Start state:** nothing selected. Mode: Place. **Marked:** r2c1, r2c2, and the mode switch.
+
+**Text:**
+
+> The 3 of this box is in the top row, so no other cell in the box can be 3. Two marked cells still show a 3. Cross out both. Switch to Cross Out mode, tap the left marked cell, then tap 3. Then do the other one.
+
+**Do:** five taps in this order: the mode switch, r2c1, 3, r2c2, 3.
+
+**After the right tap:** "Well done. This is called Claiming: the row claims the 3 for its box, and the rest of the box loses it."
+
+**Wrong taps.** `{next}` reads as in lesson 6 screen 2, with "Now tap 3." and "left" for the first cell. The list is lesson 6 screen 2's, with 3 for 5, and r2c1 and r2c2 for the cells.
+
+#### Screen 3: The single
+
+**Board:** C. **Start state:** r2c1 selected. Mode: Cross Out. Ring of r2c1: everything but 9 crossed. Ring of r2c2: 1, 2, 3, 4, 5, 7 and 8 crossed. **Marked:** r2c1 and the mode switch.
+
+**Text:**
+
+> Look at the ring of the marked cell. Only 9 is left, so it is a naked single. Claiming uncovered it. Switch to Place mode, then place the 9.
+
+**Do:** two taps in this order: the mode switch, 9.
+
+**Technique:** `naked_single`, r2c1, digit 9, with the lesson's crosses as the player's marks (section 9).
+
+**After the right tap:** "You placed it! Crossing out the 3 turned this cell into a single. Next, the same trick down a column."
+
+**Wrong taps:** as lesson 6 screen 3, with 9 and r2c1.
+
+#### Screen 4: The column claims
+
+**Board:** D. **Start state:** nothing selected. Mode: Place. **Marked:** r2c1, r3c1.
+
+**Text:**
+
+> Claiming works down a column too. The left column still needs a 5. Only two cells in this column can be 5, the marked ones. Both are inside the top left box. Tap the upper marked cell.
+
+**Do:** tap r2c1.
+
+**After the right tap:** "Good. The 5 of this column is in the top left box. So the box gets its 5 from this column."
+
+**Wrong taps:**
+
+- r3c1: "That one is marked too. Tap the upper marked cell."
+- Any other cell: "That is not one of the marked cells. Tap the upper marked cell."
+- A digit on the number pad: "First pick a cell. Tap the upper marked cell."
+- The mode switch: "That switch is for later. Tap the upper marked cell."
+- Fallback: "Tap the upper marked cell."
+
+#### Screen 5: Cross out in the box
+
+**Board:** D. **Start state:** nothing selected. Mode: Place. **Marked:** r2c2, r3c2, and the mode switch.
+
+**Text:**
+
+> The 5 of this box is in the left column, so no other cell in the box can be 5. Two marked cells still show a 5. Cross out both. Switch to Cross Out mode, tap the upper marked cell, then tap 5. Then do the other one.
+
+**Do:** five taps in this order: the mode switch, r2c2, 5, r3c2, 5.
+
+**After the right tap:** "Good. The column claimed the 5 for its box, and the rest of the box lost it."
+
+**Wrong taps:** as lesson 6 screen 2, with r2c2 and r3c2, and "upper" for the first cell.
+
+#### Screen 6: The single
+
+**Board:** D. **Start state:** r2c2 selected. Mode: Cross Out. Ring of r2c2: everything but 6 crossed. Ring of r3c2: 3, 4, 5, 7, 8 and 9 crossed. **Marked:** r2c2 and the mode switch.
+
+**Text:**
+
+> Only 6 is left in the marked cell. Claiming uncovered another single. Switch to Place mode, then place the 6.
+
+**Do:** two taps in this order: the mode switch, 6.
+
+**Technique:** `naked_single`, r2c2, digit 6, with the lesson's crosses as the player's marks (section 9).
+
+**After the right tap:** "Claiming led to a single again. Now try it in a real puzzle."
+
+**Wrong taps:** as lesson 6 screen 3, with 6 and r2c2.
+
+### 7.8 Lesson 8: Naked pair
+
+**Teaches:** Naked pair (GDD 11.3, technique 6). Two cells in one group hold exactly the same two candidates, so those two digits are crossed out in every other cell of every group both cells share. One case, in a column, and the single it uncovers.
+
+**Goal:** the player can spot two cells with the same two digits and cross those digits out of the rest of their column.
+
+**Screens:** 5. All use board E.
+
+**Uses from earlier lessons:** rules, Cross Out mode, the ring, naked single.
+
+**Solution.** The grid from the start of section 7.
+
+#### The board
+
+```
+.14......
+.68......
+527......
+..614..72
+7........
+.....93..
+..93.....
+...9....3
+..3.....9
+```
+
+Legality, by hand. Rows: row 1 holds 1, 4. Row 2 holds 6, 8. Row 3 holds 5, 2, 7. Row 4 holds 6, 1, 4, 7, 2. Row 5 holds 7. Row 6 holds 9, 3. Row 7 holds 9, 3. Row 8 holds 9, 3. Row 9 holds 3, 9. Columns: column 1 holds 5, 7. Column 2 holds 1, 6, 2. Column 3 holds 4, 8, 7, 6, 9, 3. Column 4 holds 1, 3, 9. Column 5 holds 4. Column 6 holds 9. Column 7 holds 3. Column 8 holds 7. Column 9 holds 2, 3, 9. Boxes: box 1 holds 1, 4, 6, 8, 5, 2, 7. Box 4 holds 6, 7. Box 5 holds 1, 4, 9. Box 6 holds 7, 2, 3. Box 7 holds 9, 3. Box 8 holds 3, 9. Box 9 holds 3, 9. No repeats.
+
+**Proof.**
+
+- r1c1: row 1 holds 1, 4. Column 1 holds 5, 7. Box 1 holds 1, 4, 6, 8, 5, 2, 7. Ruled out: 1, 2, 4, 5, 6, 7, 8. Open: 3 and 9.
+- r2c1: row 2 holds 6, 8. Column 1 and box 1 as above. Ruled out: the same seven digits. Open: 3 and 9. So r1c1 and r2c1 are a naked pair, in column 1 (and in box 1). The solution has 3 in r1c1 and 9 in r2c1.
+- Every other cell of column 1 that could hold 3 or 9: r4c1 only. r6c1 and r7c1 and r8c1 and r9c1 are ruled out by their rows (row 6 holds 9 and 3, row 7 holds 9 and 3, row 8 holds 9 and 3, row 9 holds 3 and 9). r3c1 and r5c1 are givens. Box 1 has no other empty cell.
+- r4c1: row 4 holds 6, 1, 4, 7, 2. Column 1 holds 5, 7. Box 4 holds 6, 7. Ruled out: 1, 2, 4, 5, 6, 7. Open: 3, 8 and 9. After 3 and 9 are crossed, 8 is alone. The solution has 8 in r4c1.
+- Not a single before: r4c1 has three candidates. 8 is not a hidden single: in column 1, 8 fits in r4c1, r6c1, r7c1, r8c1 and r9c1. In row 4, it fits in r4c1, r4c2, r4c6 and r4c7. So the single comes from the crossing out.
+
+**Rings set by the lesson.** r1c1 and r2c1 hold crosses on 1, 2, 4, 5, 6, 7, 8. r4c1 holds crosses on 1, 2, 4, 5, 6, 7, and after screen 4 also on 3 and 9. The other cells of column 1 show full rings.
+
+#### Screen 1: A pair
+
+**Start state:** nothing selected. Mode: Place. **Marked:** r1c1, r2c1.
+
+**Text:**
+
+> Look at the two marked cells. Each has only two digits left in its ring: 3 and 9. Two cells with the same two digits is called a naked pair. Tap the upper marked cell.
+
+**Do:** tap r1c1.
+
+**After the right tap:** "Good. This cell can only be 3 or 9."
+
+**Wrong taps:**
+
+- r2c1: "That one is marked too, but tap the upper one first."
+- Any other cell: "That is not one of the marked cells. Tap the upper marked cell."
+- A digit on the number pad: "First pick a cell. Tap the upper marked cell."
+- The mode switch: "That switch is for later. Tap the upper marked cell."
+- Fallback: "Tap the upper marked cell."
+
+#### Screen 2: The same two digits
+
+**Start state:** r1c1 selected. Mode: Place. **Marked:** r2c1.
+
+**Text:**
+
+> Now tap the other marked cell. It has the same two digits, 3 and 9.
+
+**Do:** tap r2c1.
+
+**After the right tap:** "The same two digits again. One of these two cells is 3 and the other is 9. We cannot say which is which, but these two cells use up both digits."
+
+**Wrong taps:**
+
+- r1c1: "This cell is ready. Tap the other marked cell."
+- Any other cell: "That is not the marked cell. Tap the other marked cell."
+- A digit on the number pad: "First pick the other marked cell."
+- The mode switch: "That switch is for later. Tap the other marked cell."
+- Fallback: "Tap the other marked cell."
+
+#### Screen 3: Nothing else can be 3 or 9
+
+**Start state:** r2c1 selected. Mode: Place. **Marked:** r4c1.
+
+**Text:**
+
+> The pair uses up 3 and 9 in this column. So no other cell in the column can be 3 or 9. The marked cell still shows both. Tap it.
+
+**Do:** tap r4c1.
+
+**After the right tap:** "Yes. This cell still shows 3 and 9, but the pair means it cannot be either one."
+
+**Wrong taps:**
+
+- r1c1 or r2c1: "That is one of the pair. Tap the other marked cell, lower in the column."
+- Any other cell: "That is not the marked cell. Tap the marked cell."
+- A digit on the number pad: "First pick the marked cell."
+- The mode switch: "That switch is for later. Tap the marked cell."
+- Fallback: "Tap the marked cell."
+
+#### Screen 4: Cross out the pair's digits
+
+**Start state:** r4c1 selected. Mode: Place. **Marked:** r4c1 and the mode switch.
+
+**Text:**
+
+> Cross out 3 and 9 in the marked cell. Switch to Cross Out mode, then tap 3 and 9 on the number pad.
+
+**Do:** three taps in this order: the mode switch, 3, 9.
+
+**After the right tap:** "Well done. The pair took 3 and 9 out of the rest of the column."
+
+**Wrong taps.** `{next}` reads "Switch to Cross Out mode." at the start, "Now cross out 3." after the switch, and "Now cross out 9." after the 3.
+
+- 3 or 9, out of turn: "Not yet. {next}"
+- 1, 2, 4, 5, 6, 7 or 8: "We are crossing out 3 and 9 here, not {d}. {next}"
+- The mode switch, once done: "Stay in Cross Out mode. {next}"
+- The selected cell: "This cell is ready. {next}"
+- Another cell: "Keep this cell selected. {next}"
+- Fallback: "{next}"
+
+#### Screen 5: The single
+
+**Start state:** r4c1 selected. Mode: Cross Out. Ring of r4c1: everything but 8 crossed. **Marked:** r4c1 and the mode switch.
+
+**Text:**
+
+> Only 8 is left in the marked cell. The naked pair uncovered a single. Switch to Place mode, then place the 8.
+
+**Do:** two taps in this order: the mode switch, 8.
+
+**Technique:** `naked_single`, r4c1, digit 8, with the lesson's crosses as the player's marks (section 9).
+
+**After the right tap:** "A naked pair led to a single. Now try it in a real puzzle."
+
+**Wrong taps:** as lesson 6 screen 3, with 8 and r4c1.
+
 ## 8. Decisions on lesson behavior
 
 These shape how every lesson behaves. The Development Manager settled items 1 to 9 on 2026-10-11. Items 10 to 13 come from writing lessons 1, 3, 4 and 5 in Phase 2, and each one fits the lesson data format in docs/ARCHITECTURE.md section 10 as written.
@@ -1769,3 +2262,12 @@ These shape how every lesson behaves. The Development Manager settled items 1 to
 11. **Some screens ask for taps in a fixed order:** tap a cell, then place a digit (lessons 3 and 4), or switch modes, then place a digit (lesson 5 screen 6). The praise line shows after the last tap. A tap that belongs to a later part of the answer is a wrong tap until its turn, for example tapping the right digit before the right cell is selected.
 12. **Wrong tap texts hold at every stage of a screen.** The format has one wrong tap list per screen, and a match cannot tell whether the first tap of the answer is done yet. So each wrong tap text in this file is true both before and after that tap, and the part that changes goes in `{next}`. Where a text can only fire at one stage, the screen says so ("before r1c4 is selected", "once it is selected").
 13. **Every screen that places a digit names its technique,** as `last_empty_cell`, `hidden_single` or `naked_single`, so the lesson data test can check that `NextStep.placements_by` finds that cell and digit on the board as it stands, placed digits included. Lesson 4's targets each keep two or more open digits, so they are hidden singles and not naked singles. Lesson 5's target is a naked single and not a hidden single in any of its groups.
+
+## 9. What lessons 6 to 8 need that the data format and test do not have
+
+Lessons 6 to 8 are written with the fields that exist, and the data files load. Two checks in the lesson data test (ARCHITECTURE.md section 10) cannot pass for them as the test works today. Neither needs a new data field in the lesson files, only a smarter test, but the lessons developer decides.
+
+1. **A cross that a pattern rules out, not a single digit in a peer.** The test requires every cross step to cross a digit that a peer of the cell already holds (`Board.is_ruled_out`). The crosses in lessons 6 to 8 (the 5s in lesson 6, the 3 and 5 in lesson 7, the 3 and 9 in lesson 8) are ruled out by the pattern, not by a digit in a row, column or box. The proof for each is in sections 7.6 to 7.8. These steps would need a test that accepts a cross when the screen's technique removes that candidate (for example, by running the technique on the position and the crosses already set).
+2. **A placement after the crosses.** Each lesson's last screen places a naked single that exists only once the pattern's crosses are made. The test requires `NextStep.placements_by(grid, technique)` on the board's digits to find it, and it cannot, because on digits alone the cell still has two or three candidates. These screens name `naked_single`, the technique that proves them once the crosses are in the ring. The test would need to find the placement with the screen's `crossed` marks counted as eliminations.
+
+Until the test is extended, `test_every_answer_plays_and_is_right` fails on the cross steps and last placements of lessons 6 to 8, and the count and title tests need the new lessons added (eight lessons, screens 6, 8, 5, 6, 6, 6, 6, 5, titles "Pointing", "Claiming", "Naked pair").

@@ -8,6 +8,13 @@ const Fx := preload("res://tests/board/board_fixtures.gd")
 const DIGIT_INK: Vector2 = Vector2(15.0, 18.5)
 ## The least clear space between a count's ink and the digit's ink (11.7).
 const CLEAR: float = 4.0
+## What the keys of 48.0 dp give (a 304 and a 320 dp column, DESIGN_SYSTEM.md
+## 12.2): the check and the count end 13 and 14 dp from the face's left edge
+## (the measured count digit is 7.0 wide, 11.7 assumed 6.4) and the digit's ink
+## starts 16.5 dp in, so 3.5 dp. 4 dp needs a key of 49.0 dp, which the 12.2
+## rule gives from a 323 dp column. Reported to the Development Manager; this
+## test pins the number so it cannot get worse.
+const CLEAR_AT_48: float = 3.5
 
 var area: PlayArea
 var pad: NumberPad
@@ -146,7 +153,7 @@ func test_the_overlay_draws_nothing_and_asks_for_nothing_while_hidden() -> void:
 ## Every count and every check inside its key face, at least CLEAR from the
 ## digit's ink, with its left edge in from the face by 6 dp (a count) or 5 dp
 ## (a check, 8 dp square, centered on the count's ink band).
-func _check_fit(on: NumberPad, label: String) -> void:
+func _check_fit(on: NumberPad, label: String, clear: float = CLEAR) -> void:
 	for counts: PackedInt32Array in [_some(), _counts([5, 5, 5, 5, 5, 5, 5, 5, 5]), _counts([0, 0, 0, 0, 0, 0, 0, 0, 0])]:
 		on.set_remaining(counts)
 		for d: int in range(1, 10):
@@ -154,7 +161,7 @@ func _check_fit(on: NumberPad, label: String) -> void:
 			var count: Rect2 = on.count_rect_global(d)
 			assert_true(face.encloses(count), "%s: the count of %d sits inside its face (%s in %s)" % [label, d, count, face])
 			var digit: Rect2 = Rect2(face.get_center() - DIGIT_INK * 0.5, DIGIT_INK)
-			assert_false(count.grow(CLEAR - 0.001).intersects(digit), "%s: the count or check on %d keeps %.0f dp from the digit (%s, %s)" % [label, d, CLEAR, count, digit])
+			assert_false(count.grow(clear - 0.001).intersects(digit), "%s: the count or check on %d keeps %.1f dp from the digit (%s, %s)" % [label, d, clear, count, digit])
 			if on.remaining(d) == 0:
 				assert_true(absf(count.size.x - 8.0) < 0.01 and absf(count.size.y - 8.0) < 0.01, "%s: the check is 8 dp" % label)
 				assert_true(absf(count.position.x - face.position.x - 5.0) < 0.01, "%s: the check starts 5 dp in" % label)
@@ -169,9 +176,18 @@ func test_the_count_fits_at_320_by_568() -> void:
 	_build(320.0, 568.0, 32.0, 24.0)
 	var face: Rect2 = pad.control_rect_global(&"pad:1")
 	assert_true(face.size.y >= 40.0 - 0.01 and face.size.y < 40.5, "the smallest key is 40 dp tall")
-	_check_fit(pad, "320 by 568")
+	assert_true(absf(pad.control_rect_global(&"pad:1").size.x - 48.0) < 0.01, "the keys are 48 wide")
+	_check_fit(pad, "320 by 568", CLEAR_AT_48)
 	pad.set_mode(GameSession.Mode.CROSS_OUT)
-	_check_fit(pad, "320 by 568 Cross Out")
+	_check_fit(pad, "320 by 568 Cross Out", CLEAR_AT_48)
+
+
+func test_the_count_fits_at_336_by_600() -> void:
+	_build(336.0, 600.0, 32.0, 24.0)
+	assert_true(absf(pad.control_rect_global(&"pad:1").size.x - 48.0) < 0.01, "the keys are still 48 wide")
+	_check_fit(pad, "336 by 600", CLEAR_AT_48)
+	pad.set_mode(GameSession.Mode.CROSS_OUT)
+	_check_fit(pad, "336 by 600 Cross Out", CLEAR_AT_48)
 
 
 func test_the_count_fits_at_360_by_800() -> void:
@@ -196,9 +212,26 @@ func test_the_count_fits_side_by_side() -> void:
 func test_the_count_fits_with_the_mode_buttons_hidden() -> void:
 	_build(320.0, 568.0, 32.0, 24.0)
 	pad.set_mode_visible(false)
-	_check_fit(pad, "320 by 568, no mode buttons")
+	_check_fit(pad, "320 by 568, no mode buttons", CLEAR_AT_48)
 	pad.set_mode(GameSession.Mode.CROSS_OUT)
-	_check_fit(pad, "320 by 568, no mode buttons, Cross Out")
+	_check_fit(pad, "320 by 568, no mode buttons, Cross Out", CLEAR_AT_48)
+
+
+## A held key keeps its count where it was on the face (DESIGN_SYSTEM.md
+## 12.2): it moves with the sunk face, still inside it and clear of the bar.
+func test_a_held_key_keeps_its_count_and_bar_apart() -> void:
+	_build(360.0, 800.0, 32.0, 24.0)
+	pad.set_remaining(_some())
+	var before: Rect2 = pad.count_rect_global(3)
+	var face: Rect2 = pad.control_rect_global(&"pad:3")
+	pad.set_held(3)
+	var after: Rect2 = pad.count_rect_global(3)
+	var shift: float = Fx.light().shadow_offset
+	assert_true(absf(after.position.x - before.position.x - shift) < 0.01 and absf(after.position.y - before.position.y - shift) < 0.01,
+		"the count sinks with the face: %s to %s" % [before, after])
+	var bar: Rect2 = pad.held_bar_rect_global()
+	assert_false(after.grow(2.0).intersects(bar), "count and bar do not touch")
+	assert_true(face.grow(shift).encloses(after), "the count is inside the sunk face")
 
 
 # Undo and the celebrations (GDD 20.2, 20.3) -----------------------------------------

@@ -194,3 +194,35 @@ func test_snapshot_timing() -> void:
 		print("  save timing, %d steps: save_snapshot %.3f ms, snapshot_to_dict %.3f ms, to_dict %.3f ms" \
 			% [count, snap_us / 1000.0, convert_us / 1000.0, full_us / 1000.0])
 		_assert_exact(converted, full, "%d steps" % count)
+
+
+## 1.2: a strict session with redo in the mix. The snapshot never reads the
+## redo list, and "strict" and "mistakes" ride along.
+func test_snapshot_with_strict_and_redo() -> void:
+	var s: GameSession = GameSession.create("1.0.7", Levels.BEGINNER, F.position_b_givens(), F.solution_b(), true, true)
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 1205
+	for i: int in 120:
+		if s.is_over():
+			break
+		var roll: int = rng.randi_range(0, 99)
+		if roll < 35:
+			F.place(s, rng.randi_range(0, 80), rng.randi_range(1, 9))
+		elif roll < 55:
+			F.cross(s, rng.randi_range(0, 80), rng.randi_range(1, 9))
+		elif roll < 70:
+			s.undo()
+		elif roll < 85:
+			s.redo()
+		elif roll < 90:
+			s.press_digit_at(rng.randi_range(0, 80), rng.randi_range(1, 9))
+		elif roll < 95:
+			s.clear_selection()
+		else:
+			s.add_time(rng.randf_range(0.0, 2.0))
+		var snapshot: Dictionary = s.save_snapshot()
+		var expected: Dictionary = s.to_dict()
+		_assert_exact(GameSession.snapshot_to_dict(snapshot), expected, "step %d" % i)
+		assert_eq(expected["mistakes"], s.mistakes)
+		assert_eq(expected["strict"], true)
+		assert_false(expected.has("redo"))

@@ -94,7 +94,7 @@ func test_start_shows_the_first_screen() -> void:
 	assert_eq(player.card_text(), Lx.lesson(2).screens[0].text)
 	assert_false(player.is_showing_wrong())
 	assert_false(player.is_praise_showing())
-	assert_eq(player.card.lesson_label.text, "LESSON 2 OF 5")
+	assert_eq(player.card.lesson_label.text, "LESSON 2 OF 8")
 	assert_eq(player.card.step_label.text, "STEP 1 OF 8")
 	_free()
 
@@ -124,6 +124,120 @@ func test_wrong_taps_change_nothing_and_explain() -> void:
 	assert_true(player.is_praise_showing())
 	assert_eq(player.praise_label.text, lesson.screens[2].praise)
 	assert_false(player.is_showing_wrong(), "the step text shows again")
+	_free()
+
+
+func test_wrong_taps_never_advance_in_lessons_6_to_8() -> void:
+	# Before every step of every answer, a tap on a cell the answer never uses
+	# and a tap on Erase are wrong: nothing changes, the screen's text shows
+	# with every placeholder filled, and the right tap still works after them.
+	_build()
+	for number: int in [6, 7, 8]:
+		var lesson: Lesson = Lx.lesson(number)
+		_start(lesson)
+		for i: int in lesson.screens.size():
+			var where: String = "%s screen %d" % [lesson.id, i + 1]
+			for step: BoardAction in lesson.screens[i].steps:
+				for wrong: BoardAction in [_cell(80), _erase()]:
+					var before: Array = _state()
+					_tap(wrong)
+					assert_eq(_state(), before, where + ": a wrong tap changes nothing")
+					assert_true(player.is_showing_wrong(), where + ": the explanation shows")
+					assert_false(player.card_text().is_empty() or player.card_text().contains("{"), where + ": " + player.card_text())
+					assert_false(player.is_praise_showing(), where + ": a wrong tap does not advance")
+				_tap(step)
+				assert_false(player.is_showing_wrong(), where + ": the right tap is accepted")
+			assert_true(player.is_praise_showing(), where)
+			if i < lesson.screens.size() - 1:
+				player.press_next()
+	_free()
+
+
+var practiced: Array[StringName] = []
+
+
+func test_practice_and_next_on_the_last_screen_of_lessons_6_to_8() -> void:
+	_build()
+	player.practice_requested.connect(func(technique: StringName) -> void: practiced.append(technique))
+	var expected: Dictionary[int, StringName] = {6: &"pointing", 7: &"claiming", 8: &"naked_pair"}
+	for lesson: Lesson in LessonLibrary.load_all():
+		practiced.clear()
+		_start(lesson)
+		var last: int = lesson.screens.size() - 1
+		player.show_screen(last)
+		assert_false(player.practice_button.visible, "%s: no Practice before the answer" % lesson.id)
+		player.press_practice()
+		assert_eq(practiced.size(), 0, "a hidden Practice does nothing")
+		for step: BoardAction in lesson.screens[last].steps:
+			_tap(step)
+		assert_true(player.is_praise_showing())
+		assert_true(player.next_button.visible)
+		assert_eq(player.practice_button.visible, expected.has(lesson.number), "%s: Practice only on lessons 6 to 8" % lesson.id)
+		if not expected.has(lesson.number):
+			assert_eq(player.next_button.theme_type_variation, ThemeFactory.BUTTON_PRIMARY, "one full width Next")
+			continue
+		assert_eq(lesson.practice_technique(), expected[lesson.number])
+		assert_eq(player.next_button.theme_type_variation, ThemeFactory.BUTTON_HALF_PRIMARY)
+		practiced.clear()
+		finished_ids.clear()
+		closed_count = 0
+		player.press_practice()
+		assert_eq(practiced, [expected[lesson.number]] as Array[StringName])
+		assert_eq(player.screen_index, last, "the player stays where it is")
+		assert_true(player.is_praise_showing())
+		assert_eq(closed_count, 0)
+		player.press_next()
+		assert_eq(closed_count, 1, "Next leaves the lesson as before")
+	_free()
+
+
+func test_earlier_screens_of_lessons_6_to_8_show_only_next() -> void:
+	_build()
+	_start(Lx.lesson(6))
+	for step: BoardAction in Lx.lesson(6).screens[0].steps:
+		_tap(step)
+	assert_true(player.is_praise_showing())
+	assert_false(player.practice_button.visible)
+	assert_eq(player.next_button.theme_type_variation, ThemeFactory.BUTTON_PRIMARY)
+	_free()
+
+
+func test_redo_is_a_wrong_tap_and_changes_nothing() -> void:
+	_build()
+	var lesson: Lesson = Lx.lesson(2)
+	_start(lesson)
+	player.show_screen(2)
+	assert_false(player.area.pad.is_redo_enabled(), "Redo is always off in a lesson")
+	var before: Array = _state()
+	_press_pad(NumberPad.REDO)
+	assert_eq(_state(), before)
+	assert_true(player.is_showing_wrong())
+	assert_eq(player.card_text(), lesson.screens[2].fallback)
+	var goal: LessonGoal = LessonGoal.create(lesson.screens[2])
+	assert_eq(goal.judge(BoardAction.create(BoardAction.Kind.REDO)), LessonGoal.Verdict.WRONG)
+	_free()
+
+
+func test_lessons_are_cell_first_only() -> void:
+	_build()
+	_start(Lx.lesson(6))
+	assert_false(player.area.controller.allow_digit_first)
+	# A digit with no cell selected is a wrong tap, and nothing is held.
+	var before: Array = _state()
+	_tap(_pad(5))
+	assert_eq(_state(), before)
+	assert_true(player.is_showing_wrong())
+	assert_eq(player.area.controller.held_digit(), 0, "no digit is held")
+	# Screen 3 starts with r3c4 selected: tapping it again keeps it selected.
+	player.show_screen(2)
+	assert_false(player.area.controller.allow_digit_first, "still off on a new screen")
+	var selected: int = player.session.selected
+	assert_eq(selected, LessonLibrary.cell_from_name("r3c4"))
+	before = _state()
+	_tap(_cell(selected))
+	assert_eq(player.session.selected, selected, "the cell stays selected")
+	assert_eq(_state(), before)
+	assert_true(player.is_showing_wrong(), "it is a wrong tap, judged by the data")
 	_free()
 
 

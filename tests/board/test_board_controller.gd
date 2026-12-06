@@ -62,9 +62,19 @@ func test_cell_tap_selects() -> void:
 	assert_eq(applied[0].cell, X)
 	assert_true(results[0].applied, "a new selection is applied")
 	view.cell_pressed.emit(X)
-	assert_eq(session.selected, X, "tapping the selected cell keeps it")
-	assert_false(results[1].applied)
+	assert_eq(session.selected, -1, "tapping the selected cell unselects it (GDD 2.2)")
+	assert_true(results[1].applied)
 	assert_eq(audio.clicks, 0, "selection never clicks")
+
+
+func test_cell_tap_keeps_the_selection_when_digit_first_is_off() -> void:
+	_build(Fx.session_b())
+	controller.allow_digit_first = false
+	view.cell_pressed.emit(X)
+	view.cell_pressed.emit(X)
+	assert_eq(session.selected, X, "lessons: tapping the selected cell keeps it")
+	assert_false(results[1].applied)
+	assert_eq(applied[1].kind, BoardAction.Kind.CELL, "and it is a CELL action for the gate")
 
 
 func test_cell_tap_selects_a_given() -> void:

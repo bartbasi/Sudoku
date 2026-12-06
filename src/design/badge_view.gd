@@ -18,6 +18,13 @@ class_name BadgeView extends Control
 		earned = value
 		queue_redraw()
 
+## 0 to 9 shows that rank's emblem (Badges.draw_rank, 12.5) instead of a trophy
+## badge; -1 (the default) shows the trophy_id badge.
+@export var rank_index: int = -1:
+	set(value):
+		rank_index = value
+		queue_redraw()
+
 ## Overrides the Skins autoload when set.
 var skin: GameSkin = null:
 	set(value):
@@ -38,6 +45,9 @@ func _notification(what: int) -> void:
 func _draw() -> void:
 	var used: GameSkin = current_skin()
 	if used == null:
+		return
+	if rank_index >= 0:
+		Badges.draw_rank(self, rank_index, Rect2(Vector2.ZERO, size), used)
 		return
 	Badges.draw(self, trophy_id, Rect2(Vector2.ZERO, size), used, earned)
 

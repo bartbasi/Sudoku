@@ -53,7 +53,7 @@ func test_every_lesson_runs_start_to_finish_from_the_lessons_list() -> void:
 	var h: Ix.Harness = Ix.open_app(dir)
 	var list: LessonsScreen = _open_list(h)
 	var count: int = list.lessons.size()
-	assert_eq(count, 5, "lessons 1 to 5")
+	assert_eq(count, 8, "lessons 1 to 8")
 	for index: int in count:
 		var lesson: Lesson = list.lessons[index]
 		assert_false(list.is_marked_finished(index), "%s not yet finished" % lesson.id)
@@ -87,7 +87,7 @@ func test_every_lesson_runs_start_to_finish_from_the_lessons_list() -> void:
 	Ix.fit(h)
 	Ix.click((h.top().get(&"tab_buttons") as Dictionary)[&"stats"] as Button)
 	Ix.fit(h)
-	assert_eq((h.top().get(&"lessons_value") as Label).text, "5 of 5", "the stats screen counts them")
+	assert_eq((h.top().get(&"lessons_value") as Label).text, "8 of 8", "the stats screen counts them")
 	Ix.quit(h)
 	var again: Ix.Harness = Ix.open_app(dir)
 	assert_eq(again.app.lessons.finished_count(), count, "lesson progress is saved")

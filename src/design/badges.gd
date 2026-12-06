@@ -34,6 +34,23 @@ const _AT_LARGE: Dictionary[StringName, float] = {
 const _DIGIT_INK: float = 0.72
 ## Points on a full circle's polygon at most.
 const _CIRCLE_MAX: int = 64
+## Version 1.2 rank emblem (DESIGN_SYSTEM.md 12.5): ranks 0 (Rookie) to 9 (Grandmaster).
+const RANK_COUNT: int = 10
+const RANK_GRANDMASTER: int = 9
+## Chevron stroke, as a share of the silhouette box, and the least it gets, dp.
+const _CHEVRON_W: float = 0.09
+const _CHEVRON_MIN_W: float = 1.5
+## Top rows of the chevrons for a count of one, two and three (12.5).
+const _CHEVRON_ROWS: Array[Array] = [[0.38], [0.30, 0.47], [0.21, 0.38, 0.55]]
+## Grandmaster's three chevrons (12.5).
+const _GRANDMASTER_ROWS: Array[float] = [0.46, 0.59, 0.72]
+## Height of a chevron from its tip row to its wings, as a share of the box.
+const _CHEVRON_DROP: float = 0.12
+## Grandmaster's star: a share of the box, and where its center sits.
+const _RANK_STAR: float = 0.30
+const _RANK_STAR_AT: Vector2 = Vector2(0.50, 0.24)
+## Chevrons stay this far, dp, inside the outline (so a wing never touches it).
+const _CHEVRON_CLEAR: float = 0.5
 ## Medal on the Top 10 list: outline, label size (dp) at the 28 dp square.
 const _MEDAL_SIDE: float = 28.0
 const _MEDAL_OUTLINE: float = 2.0
@@ -76,6 +93,18 @@ static func skin_of(node: Node) -> GameSkin:
 ## id: draws nothing. Call from inside canvas's _draw().
 static func draw(canvas: CanvasItem, id: StringName, rect: Rect2, skin: GameSkin, earned: bool) -> void:
 	draw_rid(canvas.get_canvas_item(), id, rect, skin, earned)
+
+
+## The rank emblem for rank_index 0 to 9 in the square rect (12.5): a shield in
+## the metal of the rank's tier with chevrons, and for rank 9 a star over them.
+## Any other index draws nothing. Call from inside canvas's _draw().
+static func draw_rank(canvas: CanvasItem, rank_index: int, rect: Rect2, skin: GameSkin) -> void:
+	draw_rank_rid(canvas.get_canvas_item(), rank_index, rect, skin)
+
+
+## The same, onto a canvas item RID.
+static func draw_rank_rid(item: RID, rank_index: int, rect: Rect2, skin: GameSkin) -> void:
+	_render(item, rank_plan(rank_index, rect, skin))
 
 
 ## The Top 10 medal for place 1, 2 or 3; any other place draws nothing.
@@ -135,6 +164,69 @@ static func plan(id: StringName, rect: Rect2, skin: GameSkin, earned: bool) -> A
 	_stroke(ops, sil, skin.outline, outline_w, true)
 	_glyph(ops, spec, box, metrics, skin, fill, ink)
 	return ops
+
+
+## The rank emblem as drawing steps; empty for an index outside 0 to 9.
+static func rank_plan(rank_index: int, rect: Rect2, skin: GameSkin) -> Array[Op]:
+	var ops: Array[Op] = []
+	if rank_index < 0 or rank_index >= RANK_COUNT or rect.size.x <= 0.0 or rect.size.y <= 0.0:
+		return ops
+	var side: float = minf(rect.size.x, rect.size.y)
+	var metrics: Dictionary[StringName, float] = rank_metrics(side)
+	var shadow: float = metrics[&"shadow"]
+	var outline_w: float = metrics[&"outline"]
+	var origin: Vector2 = rect.get_center() - Vector2(side, side) * 0.5
+	var whole: float = side - shadow
+	var box: Rect2 = Rect2(origin + Vector2(outline_w, outline_w) * 0.5, Vector2(whole - outline_w, whole - outline_w))
+	var sil: PackedVector2Array = silhouette(SHIELD, box, side)
+	var metal: Color = skin.medal_bronze
+	if rank_index >= 6:
+		metal = skin.medal_gold
+	elif rank_index >= 3:
+		metal = skin.medal_silver
+	if shadow > 0.0:
+		_fill(ops, _shifted(sil, shadow), skin.shadow)
+	_fill(ops, sil, metal)
+	_stroke(ops, sil, skin.outline, outline_w, true)
+
+	# The chevrons are clipped to the inside of the shield: Grandmaster's lowest
+	# wing ends on the shield's edge, so a stroke there would cross the outline.
+	var keep: Array[PackedVector2Array] = Geometry2D.offset_polygon(sil, -(outline_w * 0.5 + _CHEVRON_CLEAR), Geometry2D.JOIN_MITER)
+	if keep.is_empty():
+		keep = [sil]
+	var stroke_w: float = maxf(_CHEVRON_W * box.size.x, _CHEVRON_MIN_W)
+	var rows: Array = []
+	if rank_index == RANK_GRANDMASTER:
+		rows = _GRANDMASTER_ROWS
+	else:
+		rows = _CHEVRON_ROWS[rank_index % 3]
+	for row: float in rows:
+		var path: PackedVector2Array = _map([0.28, row + _CHEVRON_DROP, 0.50, row, 0.72, row + _CHEVRON_DROP], box)
+		for piece: PackedVector2Array in Geometry2D.offset_polyline(path, stroke_w * 0.5, Geometry2D.JOIN_MITER, Geometry2D.END_SQUARE):
+			for clipped: PackedVector2Array in _clip(piece, keep):
+				_fill(ops, clipped, skin.medal_ink)
+	if rank_index == RANK_GRANDMASTER:
+		var star_side: float = _RANK_STAR * box.size.x
+		var center: Vector2 = box.position + _RANK_STAR_AT * box.size
+		var star_box: Rect2 = Rect2(center - Vector2(star_side, star_side) * 0.5, Vector2(star_side, star_side))
+		_fill(ops, silhouette(STAR, star_box, side), skin.medal_ink)
+	return ops
+
+
+## Outline and shadow of the rank emblem at this side, dp (12.5): 1.5 dp at 24 or
+## less and 2 dp at 56, then the 11.4 rule; no shadow under 32 dp, 3 dp at 56 and
+## the 11.4 shadow above.
+static func rank_metrics(side: float) -> Dictionary[StringName, float]:
+	var outline_w: float
+	var shadow: float
+	if side >= SIZE_SMALL:
+		var blended: Dictionary[StringName, float] = metrics_for(side)
+		outline_w = blended[&"outline"]
+		shadow = blended[&"shadow"]
+	else:
+		outline_w = lerpf(1.5, 2.0, clampf((side - 24.0) / (SIZE_SMALL - 24.0), 0.0, 1.0))
+		shadow = 3.0 * clampf((side - 32.0) / (SIZE_SMALL - 32.0), 0.0, 1.0)
+	return {&"outline": outline_w, &"shadow": shadow}
 
 
 ## The Top 10 medal as drawing steps: a circle in the medal color with an
@@ -497,6 +589,15 @@ static func _rounded(from: Vector2, to: Vector2, radius: float) -> PackedVector2
 			var angle: float = start + PI * 0.5 * float(i) / 6.0
 			points.append(centers[c] + Vector2(cos(angle), sin(angle)) * radius)
 	return points
+
+
+## poly clipped to every polygon of keep (the pieces that remain).
+static func _clip(poly: PackedVector2Array, keep: Array[PackedVector2Array]) -> Array[PackedVector2Array]:
+	var result: Array[PackedVector2Array] = []
+	for area: PackedVector2Array in keep:
+		for piece: PackedVector2Array in Geometry2D.intersect_polygons(poly, area):
+			result.append(piece)
+	return result
 
 
 ## The outer outline of two overlapping polygons as one.

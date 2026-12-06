@@ -1,0 +1,138 @@
+{
+  "format": 1,
+  "id": "lesson_06",
+  "number": 6,
+  "title": "Pointing",
+  "subtitle": "When a box points along a row or column",
+  "solution": "314752698968431257527896134836145972792683541451279386289364715175928463643517829",
+  "screens": [
+    {
+      "board": "3147.2...968............134.....5......6..........................9..............",
+      "start": { "selected": null, "mode": "place", "placed": {}, "crossed": { "r3c1": [1, 3, 4, 6, 8, 9], "r3c2": [1, 3, 4, 6, 8, 9], "r3c3": [1, 3, 4, 6, 8, 9], "r3c4": [1, 2, 3, 4, 6, 7, 9], "r3c5": [1, 2, 3, 4, 7] } },
+      "marked_cells": ["r3c1", "r3c2", "r3c3"],
+      "marked_controls": [],
+      "text": "Sometimes a whole box gives you a clue. This top left box still needs a 5. Its top two rows are full, so the 5 must go in the bottom row of the box. Each marked cell still shows a 5. Tap the middle marked cell.",
+      "goal": {
+        "order": "any",
+        "steps": [ { "action": "cell", "cell": "r3c2" } ],
+        "technique": ""
+      },
+      "praise": "Good. The 5 is in one of these three cells. We cannot say which one yet, but we know it is in this row.",
+      "wrong": [
+        { "match": { "action": "cell", "cells": ["r3c1", "r3c3"] }, "text": "That is one of the three cells. Tap the middle one." },
+        { "match": { "action": "cell", "cells": "other" }, "text": "That is not one of the marked cells. Tap the middle marked cell." },
+        { "match": { "action": "pad" }, "text": "First pick a cell. Tap the middle marked cell." },
+        { "match": { "action": "mode" }, "text": "That switch is for later. Tap the middle marked cell." }
+      ],
+      "fallback": "Tap the middle marked cell."
+    },
+    {
+      "board": "3147.2...968............134.....5......6..........................9..............",
+      "start": { "selected": null, "mode": "place", "placed": {}, "crossed": { "r3c1": [1, 3, 4, 6, 8, 9], "r3c2": [1, 3, 4, 6, 8, 9], "r3c3": [1, 3, 4, 6, 8, 9], "r3c4": [1, 2, 3, 4, 6, 7, 9], "r3c5": [1, 2, 3, 4, 7] } },
+      "marked_cells": ["r3c4", "r3c5"],
+      "marked_controls": ["mode"],
+      "text": "That 5 uses up this row, so no other cell in the row can be 5. Two marked cells still show a 5. Cross out both. Switch to Cross Out mode, tap the left marked cell, then tap 5. Then do the other one.",
+      "goal": {
+        "order": "sequence",
+        "steps": [ { "action": "mode" }, { "action": "cell", "cell": "r3c4" }, { "action": "pad", "digit": 5 }, { "action": "cell", "cell": "r3c5" }, { "action": "pad", "digit": 5 } ],
+        "technique": ""
+      },
+      "next": { "start": "Switch to Cross Out mode.", "after": { "mode": "Tap the left marked cell.", "cell:r3c4": "Now tap 5.", "pad:5": "Now tap the other marked cell.", "cell:r3c5": "Now tap 5." } },
+      "praise": "Well done. This is called Pointing: the box points along its row, and the 5 goes out of the rest of the row.",
+      "wrong": [
+        { "match": { "action": "pad", "digits": [5] }, "text": "Not yet. {next}" },
+        { "match": { "action": "pad", "digits": [1, 2, 3, 4, 6, 7, 8, 9] }, "text": "We are crossing out 5 here, not {d}. {next}" },
+        { "match": { "action": "cell", "cells": ["r3c4", "r3c5"] }, "text": "Not that one right now. {next}" },
+        { "match": { "action": "cell", "cells": "other" }, "text": "That is not one of the two marked cells. {next}" },
+        { "match": { "action": "mode" }, "text": "Stay in Cross Out mode. {next}" }
+      ],
+      "fallback": "{next}"
+    },
+    {
+      "board": "3147.2...968............134.....5......6..........................9..............",
+      "start": { "selected": "r3c4", "mode": "cross_out", "placed": {}, "crossed": { "r3c1": [1, 3, 4, 6, 8, 9], "r3c2": [1, 3, 4, 6, 8, 9], "r3c3": [1, 3, 4, 6, 8, 9], "r3c4": [1, 2, 3, 4, 5, 6, 7, 9], "r3c5": [1, 2, 3, 4, 5, 7] } },
+      "marked_cells": ["r3c4"],
+      "marked_controls": ["mode"],
+      "text": "Look at the ring of the marked cell. Only 8 is left, so it is a naked single. Pointing uncovered it. Switch to Place mode, then place the 8.",
+      "goal": {
+        "order": "sequence",
+        "steps": [ { "action": "mode" }, { "action": "pad", "digit": 8 } ],
+        "technique": "naked_single"
+      },
+      "next": { "start": "Switch to Place mode, then place the 8.", "after": { "mode": "Now place the 8." } },
+      "praise": "You placed it! Two crossed out 5s turned this cell into a single. That is why Pointing helps.",
+      "wrong": [
+        { "match": { "action": "pad", "digits": [8], "crossed": false }, "text": "In Cross Out mode, that would cross out 8. Switch to Place mode first." },
+        { "match": { "action": "pad", "digits": [1, 2, 3, 4, 5, 6, 7, 9], "crossed": true }, "text": "{d} has an X, so this cell cannot be {d}. {next}" },
+        { "match": { "action": "mode" }, "text": "Stay in Place mode. {next}" },
+        { "match": { "action": "cell", "cells": ["r3c4"] }, "text": "This cell is ready. {next}" },
+        { "match": { "action": "cell", "cells": "other" }, "text": "Keep this cell selected. {next}" }
+      ],
+      "fallback": "{next}"
+    },
+    {
+      "board": ".14.......68.......27.......3.14.972.........4................5..5......6........",
+      "start": { "selected": null, "mode": "place", "placed": {}, "crossed": { "r1c1": [1, 2, 4, 6, 7, 8], "r2c1": [1, 2, 4, 6, 7, 8], "r3c1": [1, 2, 4, 6, 7, 8], "r4c1": [1, 2, 3, 4, 6, 7, 9], "r5c1": [3, 4, 6] } },
+      "marked_cells": ["r1c1", "r2c1", "r3c1"],
+      "marked_controls": [],
+      "text": "Pointing works down a column too. This top left box needs a 5. Its other two columns are full, so the 5 must go in the left column of the box. Each marked cell still shows a 5. Tap the middle marked cell.",
+      "goal": {
+        "order": "any",
+        "steps": [ { "action": "cell", "cell": "r2c1" } ],
+        "technique": ""
+      },
+      "praise": "Good. The 5 is in one of these three cells, so it is in this column.",
+      "wrong": [
+        { "match": { "action": "cell", "cells": ["r1c1", "r3c1"] }, "text": "That is one of the three cells. Tap the middle one." },
+        { "match": { "action": "cell", "cells": "other" }, "text": "That is not one of the marked cells. Tap the middle marked cell." },
+        { "match": { "action": "pad" }, "text": "First pick a cell. Tap the middle marked cell." },
+        { "match": { "action": "mode" }, "text": "That switch is for later. Tap the middle marked cell." }
+      ],
+      "fallback": "Tap the middle marked cell."
+    },
+    {
+      "board": ".14.......68.......27.......3.14.972.........4................5..5......6........",
+      "start": { "selected": null, "mode": "place", "placed": {}, "crossed": { "r1c1": [1, 2, 4, 6, 7, 8], "r2c1": [1, 2, 4, 6, 7, 8], "r3c1": [1, 2, 4, 6, 7, 8], "r4c1": [1, 2, 3, 4, 6, 7, 9], "r5c1": [3, 4, 6] } },
+      "marked_cells": ["r4c1", "r5c1"],
+      "marked_controls": ["mode"],
+      "text": "That 5 uses up this column, so no other cell in the column can be 5. Two marked cells still show a 5. Cross out both. Switch to Cross Out mode, tap the upper marked cell, then tap 5. Then do the other one.",
+      "goal": {
+        "order": "sequence",
+        "steps": [ { "action": "mode" }, { "action": "cell", "cell": "r4c1" }, { "action": "pad", "digit": 5 }, { "action": "cell", "cell": "r5c1" }, { "action": "pad", "digit": 5 } ],
+        "technique": ""
+      },
+      "next": { "start": "Switch to Cross Out mode.", "after": { "mode": "Tap the upper marked cell.", "cell:r4c1": "Now tap 5.", "pad:5": "Now tap the other marked cell.", "cell:r5c1": "Now tap 5." } },
+      "praise": "Good. The box pointed down its column, and the 5 went out of the rest of the column.",
+      "wrong": [
+        { "match": { "action": "pad", "digits": [5] }, "text": "Not yet. {next}" },
+        { "match": { "action": "pad", "digits": [1, 2, 3, 4, 6, 7, 8, 9] }, "text": "We are crossing out 5 here, not {d}. {next}" },
+        { "match": { "action": "cell", "cells": ["r4c1", "r5c1"] }, "text": "Not that one right now. {next}" },
+        { "match": { "action": "cell", "cells": "other" }, "text": "That is not one of the two marked cells. {next}" },
+        { "match": { "action": "mode" }, "text": "Stay in Cross Out mode. {next}" }
+      ],
+      "fallback": "{next}"
+    },
+    {
+      "board": ".14.......68.......27.......3.14.972.........4................5..5......6........",
+      "start": { "selected": "r4c1", "mode": "cross_out", "placed": {}, "crossed": { "r1c1": [1, 2, 4, 6, 7, 8], "r2c1": [1, 2, 4, 6, 7, 8], "r3c1": [1, 2, 4, 6, 7, 8], "r4c1": [1, 2, 3, 4, 5, 6, 7, 9], "r5c1": [3, 4, 5, 6] } },
+      "marked_cells": ["r4c1"],
+      "marked_controls": ["mode"],
+      "text": "Only 8 is left in the marked cell. Pointing uncovered another single. Switch to Place mode, then place the 8.",
+      "goal": {
+        "order": "sequence",
+        "steps": [ { "action": "mode" }, { "action": "pad", "digit": 8 } ],
+        "technique": "naked_single"
+      },
+      "next": { "start": "Switch to Place mode, then place the 8.", "after": { "mode": "Now place the 8." } },
+      "praise": "Pointing led to a single again. Now try it in a real puzzle.",
+      "wrong": [
+        { "match": { "action": "pad", "digits": [8], "crossed": false }, "text": "In Cross Out mode, that would cross out 8. Switch to Place mode first." },
+        { "match": { "action": "pad", "digits": [1, 2, 3, 4, 5, 6, 7, 9], "crossed": true }, "text": "{d} has an X, so this cell cannot be {d}. {next}" },
+        { "match": { "action": "mode" }, "text": "Stay in Place mode. {next}" },
+        { "match": { "action": "cell", "cells": ["r4c1"] }, "text": "This cell is ready. {next}" },
+        { "match": { "action": "cell", "cells": "other" }, "text": "Keep this cell selected. {next}" }
+      ],
+      "fallback": "{next}"
+    }
+  ]
+}

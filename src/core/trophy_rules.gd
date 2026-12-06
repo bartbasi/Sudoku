@@ -3,6 +3,12 @@ extends RefCounted
 ## Which trophies hold right now (ARCHITECTURE 17.4). Pure: the caller awards
 ## the ones not yet earned.
 
+## Graduate is lessons 1 to 5 only (GDD 22.1). The caller passes
+## lessons.finished_among(1, 5) and lesson_count = GRADUATE_LESSONS, so lessons
+## 6 to 8 can never give it. The streak trophies read DailyLog.best_streak(),
+## which counts the streak saver.
+const GRADUATE_LESSONS := 5
+
 
 ## Every trophy whose condition holds, in Trophies.IDS order. last is the
 ## puzzle just completed, or null (after a lesson, at startup); the trophies

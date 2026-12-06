@@ -7,7 +7,14 @@ extends "res://tests/unit_test.gd"
 const DesignDoc := preload("res://tests/design/design_doc.gd")
 const LayoutModel := preload("res://tools/design/layout_model.gd")
 const SKIN_PATHS: Array[String] = ["res://src/skins/pop_light.tres", "res://src/skins/pop_dark.tres"]
-const WINDOW_CONSTANTS: Array[String] = ["COLUMN_MIN", "SIDE_MAX", "SIDE_GAP", "BOARD_MIN", "CONTENT_MIN_H", "KEY_ASPECT_MAX"]
+const WINDOW_CONSTANTS: Array[String] = [
+	"COLUMN_MIN", "SIDE_MAX", "SIDE_GAP", "BOARD_MIN", "CONTENT_MIN_H", "KEY_ASPECT_MAX",
+	"ACTION_RATIO", "ACTION_MIN", "ACTION_FLOOR", "ACTION_MAX", "KEY_W_MIN",
+]
+## The constants version 1.2 changes or adds (DESIGN_SYSTEM.md 12.2, 12.17 item 8). The 4.6
+## table keeps the 1.1 value of ACTION_MIN until its owner updates it, so these are checked
+## against 12.2 here and the table is only held to the rest.
+const V12_VALUES: Dictionary[String, float] = {"ACTION_MIN": 136.0, "ACTION_FLOOR": 116.0, "KEY_W_MIN": 48.0}
 
 
 func test_constants_match_section_4_6() -> void:
@@ -16,14 +23,44 @@ func test_constants_match_section_4_6() -> void:
 	if tables.is_empty():
 		return
 	var rows: Array = tables[0]
-	assert_eq(rows.size(), 28, "section 4.6 lists 28 Layout constants")
 	var map: Dictionary = _number_constants()
+	var listed: int = 0
 	for cells: PackedStringArray in rows:
 		var constant: String = DesignDoc.code(cells[0])
 		assert_true(map.has(constant), "Layout.%s exists" % constant)
-		if map.has(constant):
+		listed += 1
+		if map.has(constant) and not V12_VALUES.has(constant):
 			assert_eq(map[constant], cells[1].to_float(), "Layout.%s" % constant)
-	assert_eq(map.size(), rows.size(), "Layout has no constant beyond section 4.6")
+	assert_eq(map.size(), listed + V12_VALUES.size() - _listed_v12(rows), "Layout has no constant beyond section 4.6 and 12.2")
+	for constant: String in V12_VALUES:
+		assert_eq(map[constant], V12_VALUES[constant], "Layout.%s, section 12.2" % constant)
+
+
+## The right column of 12.2, by the width the keys and the column share.
+func test_action_width_follows_the_12_2_table() -> void:
+	# rest = column - shadow 4 - two gaps 16 - group_gap 20, as the table says.
+	var cases: Array = [
+		[264.0, 120.0, 48.0], # a 304 column: the narrow rule
+		[280.0, 136.0, 48.0], # 320: the wide rule at its edge
+		[288.0, 136.0, 50.67], # 328
+		[304.0, 136.0, 56.0], # 344
+		[355.0, 136.0, 73.0], # 395
+		[463.0, 160.0, 101.0], # a tablet pad
+	]
+	for entry: Array in cases:
+		var rest: float = entry[0]
+		var action: float = Layout.action_width(rest)
+		assert_true(absf(action - float(entry[1])) < 0.01, "right column at rest %s" % rest)
+		assert_true(absf((rest - action) / 3.0 - float(entry[2])) < 0.01, "digit key at rest %s" % rest)
+	assert_true(Layout.action_width(240.0) >= Layout.ACTION_FLOOR, "never under the floor")
+
+
+func _listed_v12(rows: Array) -> int:
+	var count: int = 0
+	for cells: PackedStringArray in rows:
+		if V12_VALUES.has(DesignDoc.code(cells[0])):
+			count += 1
+	return count
 
 
 func test_ui_sizes_are_not_layout_constants() -> void:

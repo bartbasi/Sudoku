@@ -97,7 +97,7 @@ func test_auto_cross_on_and_off_never_touches_hand_marks() -> void:
 	_set_auto_cross(h, false)
 	assert_false(session.auto_cross)
 	assert_eq(session.board.marks, before_off, "turning it off changes nothing on the board")
-	Ix.tap_cell(area, R5C2)
+	Ix.select_cell(area, R5C2)
 	Ix.tap_key(area, NumberPad.ERASE)
 	assert_eq(session.board.digit(R5C2), 0)
 	assert_eq(session.board.mark(X, 7), AUTO, "off: nothing reopens")

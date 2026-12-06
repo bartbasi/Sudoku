@@ -99,4 +99,6 @@ static func step_key(action: BoardAction) -> String:
 			return "erase"
 		BoardAction.Kind.UNDO:
 			return "undo"
+		BoardAction.Kind.REDO:
+			return "redo"
 	return ""

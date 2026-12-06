@@ -10,6 +10,8 @@ const TECHNIQUE_IDS: PackedStringArray = [
 	"last_empty_cell", "hidden_single", "naked_single", "pointing", "claiming",
 	"naked_pair", "hidden_pair", "naked_triple", "hidden_triple", "x_wing",
 	"y_wing", "swordfish", "xyz_wing", "wrong_digit", "fallback",
+	# GDD 27.5: an own puzzle with no step. No cells, placement or eliminations.
+	"none",
 ]
 const MAX_TEXT_LENGTH := 1000
 

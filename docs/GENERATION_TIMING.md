@@ -146,3 +146,33 @@ At 4 times slower, the worst is about 8 ms on a mid-range phone (12 ms at 6 time
 - Every level averaged about 25 givens in Phase 2, Beginner included, because grading ignores the number of givens (GDD 11.1). Bart chose a floor of 36 for Beginner and 32 for Easy at Hard Stop 2; it is built (GDD 11.4).
 - Puzzles have no symmetric pattern of givens. Symmetry is possible but lowers the hit rates.
 - Suggestion, not built: instead of a bank, the game could generate the next Expert puzzle on a worker thread in the background while the player plays, so only the very first Expert start would wait. The generator is already safe on a worker thread (tested).
+
+## Version 1.2: practice puzzles and the custom puzzle check
+
+Measured on this laptop (Windows, headless, debug build, other work running), 2026-12-05.
+
+### Practice puzzles (Pointing, Claiming, Naked pair)
+
+400 Medium puzzles from random seeds: mean 72 ms, worst 431 ms to generate. Share of puzzles that use each technique at least once:
+
+| Technique | Share of Medium puzzles |
+| --- | --- |
+| Pointing | 94.5% |
+| Claiming | 26.3% |
+| Naked pair | 32.3% |
+
+Searching from a random start (take the next seed until the puzzle uses the technique), 200 random starts each:
+
+| Technique | Puzzles generated, mean | Worst | Mean ms | Worst ms |
+| --- | --- | --- | --- | --- |
+| Pointing | 1.1 | 2 | 80 | 348 |
+| Claiming | 3.5 | 17 | 254 | 1,658 |
+| Naked pair | 3.6 | 19 | 318 | 1,583 |
+
+At 4 times slower, Claiming and Naked pair would take about 1.0 to 1.3 s on average but 6 s or more in the worst of 200 starts, so a search on the device is not reliably under 2 seconds. Chosen: tables. `src/puzzles/practice_puzzle.gd` holds 320 Medium seeds per technique, built by `tools/puzzles/build_practice_seeds.gd` (1,208 candidates, 104 s here), and `seed_for` picks one by `start`. `tests/puzzles/test_practice_puzzle.gd` generates and grades every seed in the tables. Rebuild with `timeout 1800 godot --headless --path . --script res://tools/puzzles/build_practice_seeds.gd` if Medium generation ever changes.
+
+### Custom puzzle check
+
+`CustomPuzzle.check` stops its uniqueness search after 200,000 nodes (`CustomPuzzle.MAX_NODES`) and answers TOO_LONG. One node costs about 3.5 to 4.5 microseconds here, so a search that hits the cap takes about 0.7 to 1.0 s (worst seen 0.96 s), roughly 3 to 4 s on a phone four times slower, off the main thread.
+
+Tried: 20 generated puzzles at Beginner to Hard with givens removed down to 17 to 24, and with one given changed (about 300 grids, mostly no solution or many solutions), and 150 random grids with 17 scattered givens that have no direct conflict. Without a cap, a run of these did not finish in 13 minutes, so the cap is needed. With the cap every grid ended: 631 found two solutions, 57 had none, 6 hit the cap (all random 17 given grids), and 6 had exactly one. Three of the capped grids are pinned in `tests/puzzles/test_custom_puzzle.gd`. The 6 grids with one solution took under 1 ms.
