@@ -15,8 +15,11 @@ extends RefCounted
 ## Owner: ui-systems-dev.
 
 const FORMAT: int = 1
-## 16 MiB: undo history has no limit (GDD 7).
-const MAX_BYTES_PUZZLE: int = 16777216
+## 2 MiB: undo history has no limit (GDD 7), but a real puzzle with 20,000
+## steps is under 1 MB (about 38 bytes a step). Read and write use the same
+## number, so a planted file larger than the game could write is never parsed
+## (a file of small objects costs far more memory than its size).
+const MAX_BYTES_PUZZLE: int = 2097152
 ## 256 KiB for settings, stats and lessons.
 const MAX_BYTES_OTHER: int = 262144
 const TEMP_SUFFIX: String = ".tmp"

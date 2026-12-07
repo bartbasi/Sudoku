@@ -70,7 +70,14 @@ func build() -> void:
 	field.context_menu_enabled = true
 	field.text_changed.connect(_on_text_changed)
 	field.text_submitted.connect(_on_submitted)
-	rows.add_child(field)
+	# Focus sinks the face into its shadow, one shadow offset right and down
+	# (12.8): that room is kept, so the whole frame shows inside the scroll area.
+	var room: MarginContainer = MarginContainer.new()
+	room.name = "FieldRoom"
+	room.add_theme_constant_override(&"margin_right", int(ceilf(s.shadow_offset)))
+	room.add_theme_constant_override(&"margin_bottom", int(ceilf(s.shadow_offset)))
+	room.add_child(field)
+	rows.add_child(room)
 	message = MessageLine.new()
 	message.name = "Message"
 	rows.add_child(message)

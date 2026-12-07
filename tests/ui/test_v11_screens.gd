@@ -300,7 +300,7 @@ func test_completion_trophy_stickers_come_before_the_receipt() -> void:
 	assert_eq(body.get_child(1).name, &"Trophies", "the stickers follow the stars")
 	assert_eq(body.get_child(2).name, &"Receipt", "the receipt follows")
 	var holder: VBoxContainer = body.get_child(1).get_child(0) as VBoxContainer
-	assert_eq(holder.get_theme_constant(&"separation"), roundi((screen as UiScreen).skin().space_xs), "4 dp between stickers")
+	assert_eq(holder.get_theme_constant(&"separation"), roundi((screen as UiScreen).skin().space_s), "8 dp between stickers since 1.2 (ARCHITECTURE 18.12)")
 	assert_eq(UiSizes.TROPHY_BADGE, 24.0)
 	# Sticker i slams in at TROPHY_STAGGER x (i + 1); its room is there from the first frame.
 	for sticker: Control in screen.get(&"trophy_stickers"):

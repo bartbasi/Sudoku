@@ -68,7 +68,23 @@ var footer_height: float = 0.0:
 		footer_height = maxf(0.0, value)
 		_layout()
 
+## Height of a message strip (the own puzzle entry screen's check message,
+## DESIGN_SYSTEM.md 12.9). Zero, the default, means none and changes nothing.
+## Side by side the strip takes the band's place, in the right column. Stacked
+## the band becomes note_height plus space_s tall and the board moves up into it,
+## so the strip sits under the board with space_s between. note_rect() says
+## where. While it is above zero it overrides set_band_height().
+var note_height: float = 0.0:
+	set(value):
+		note_height = maxf(0.0, value)
+		_layout()
+
+## Emitted at the end of every layout that placed things, so a screen can put its
+## own controls on the rects of the area.
+signal area_laid_out()
+
 var _band_height: float = -1.0
+var _note: Rect2 = Rect2()
 var _band: Rect2 = Rect2()
 var _header: Rect2 = Rect2()
 var _footer: Rect2 = Rect2()
@@ -155,6 +171,15 @@ func band_rect_global() -> Rect2:
 	return get_global_transform() * _band
 
 
+## The message strip in local coordinates (an empty Rect2 when note_height is 0).
+func note_rect() -> Rect2:
+	return _note
+
+
+func note_rect_global() -> Rect2:
+	return get_global_transform() * _note
+
+
 ## The footer strip in local coordinates (zero height when footer_height is 0).
 func footer_rect() -> Rect2:
 	return _footer
@@ -217,15 +242,27 @@ func _layout() -> void:
 		return
 	var full: Rect2 = _content(current)
 	var content: Rect2 = _layout_box(current)
-	if Layout.arrangement(content, current) == Layout.Arrangement.SIDE:
+	var side: bool = Layout.arrangement(content, current) == Layout.Arrangement.SIDE
+	var saved_band: float = _band_height
+	if note_height > 0.0:
+		_band_height = note_height if side else note_height + current.space_s
+	if side:
 		_layout_side(current, content)
+		_note = _band if note_height > 0.0 else Rect2()
 	else:
 		_layout_stacked(current, content)
+		_note = Rect2()
+		if note_height > 0.0:
+			var band: Rect2 = _band
+			view.position.y -= band.size.y
+			_note = Rect2(band.position.x, view.position.y + view.size.y + current.space_s, band.size.x, note_height)
+	_band_height = saved_band
 	# The strip sits at the bottom of the content box, under the column the
 	# pad is in.
 	_footer = Rect2()
 	if footer_height > 0.0:
 		_footer = Rect2(_header.position.x, full.end.y - footer_height, _header.size.x, footer_height)
+	area_laid_out.emit()
 
 
 func _layout_stacked(current: GameSkin, content: Rect2) -> void:

@@ -534,3 +534,27 @@ func test_entry_mode_never_holds() -> void:
 	pad.set_entry_mode(true)
 	pad.set_held(3)
 	assert_eq(pad.held(), 0)
+
+
+func test_entry_erase_is_one_centered_line_in_the_button_role() -> void:
+	for content_w: float in [304.0, 320.0, 344.0]:
+		_build(content_w, 40.0)
+		pad.set_entry_mode(true)
+		var button: Button = pad.find_child("Erase", true, false) as Button
+		var line: HBoxContainer = button.find_child("EraseLine", true, false) as HBoxContainer
+		var label: Label = line.find_child("Caption", true, false) as Label
+		var icon: TextureRect = line.find_child("Icon", true, false) as TextureRect
+		assert_true(line.visible, "the line shows in entry mode")
+		assert_eq(button.text, "", "the button draws nothing itself")
+		assert_eq(label.text, "ERASE")
+		assert_true(label.get_theme_font_size(&"font_size") >= ThemeFactory.role_size(ThemeFactory.ROLE_PAD_CAPTION) + 1,
+			"larger than the pad caption at %s" % content_w)
+		assert_true(label.get_theme_font_size(&"font_size") <= ThemeFactory.role_size(ThemeFactory.ROLE_BUTTON))
+		assert_true(icon.texture != null)
+		var group: float = line.get_combined_minimum_size().x
+		assert_true(group <= button.size.x, "the line fits the face at %s" % content_w)
+		assert_eq(line.size, button.size, "the line spans the face and centers its content")
+		assert_eq(line.alignment, BoxContainer.ALIGNMENT_CENTER)
+		pad.set_entry_mode(false)
+		assert_false(line.visible, "gone outside entry mode")
+		assert_eq(button.text, "", "icon only beside the mode buttons again")

@@ -365,13 +365,18 @@ func test_trophy_timings() -> void:
 	assert_false(Motion.CURVES.has(&"TROPHY_STAGGER"), "a wait has no curve")
 
 
-## The nine constants of section 12.14 and their curves.
+## The constants of section 12.14 and their curves. The doc may still list the
+## deleted MISTAKE_CELL_IN row (the Mistake cell has no motion); it must not exist.
 func test_version_1_2_constants_match_section_12_14() -> void:
 	var rows: Array[PackedStringArray] = DesignDoc.rows("### 12.14")
-	assert_eq(rows.size(), 9, "12.14 lists nine timings")
+	assert_true(rows.size() == 8 or rows.size() == 9, "12.14 lists eight timings (nine with the struck row)")
 	var map: Dictionary = (Motion as Script).get_script_constant_map()
+	assert_false(map.has("MISTAKE_CELL_IN"), "MISTAKE_CELL_IN is deleted")
+	assert_false(Motion.CURVES_V12.has(&"MISTAKE_CELL_IN"), "and has no easing")
 	for cells: PackedStringArray in rows:
 		var constant: String = DesignDoc.code(cells[0])
+		if constant == "MISTAKE_CELL_IN":
+			continue
 		assert_true(map.has(constant), "Motion.%s exists" % constant)
 		if not map.has(constant):
 			continue
@@ -386,7 +391,7 @@ func test_version_1_2_constants_match_section_12_14() -> void:
 		var ease: int = ClassDB.class_get_integer_constant(&"Tween", StringName("EASE_" + parts[1].strip_edges()))
 		assert_eq(int(Motion.trans(StringName(constant))), trans, "%s transition" % constant)
 		assert_eq(int(Motion.ease_of(StringName(constant))), ease, "%s ease" % constant)
-	assert_eq(Motion.CURVES_V12.size(), 5, "easing for the five that move")
+	assert_eq(Motion.CURVES_V12.size(), 4, "easing for the four that move")
 	assert_true(is_equal_approx(Motion.STAR_FIRST + 2.0 * Motion.STAR_STAGGER + Motion.STAR_FILL, 0.94), "three stars are done at 940 ms")
 
 

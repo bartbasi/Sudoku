@@ -163,6 +163,11 @@ var _writer: SaveWriter = SaveWriter.new()
 var _save_queued: bool = false
 ## Focus was lost while a puzzle was being made: it opens paused (GDD 8).
 var _pause_on_arrival: bool = false
+## Focus was lost while an own puzzle was checked and it passed: it opens paused.
+var _own_pause: bool = false
+## PLAY (&"play") or Continue (&"continue") was tapped while a saved own puzzle
+## was being proved: it goes on when the proof ends (_finish_proof).
+var _after_proof: StringName = &""
 ## The window is too small to play (GDD 8.1): the too small layer shows.
 var _too_small: bool = false
 var _layer: TooSmallLayer = null
@@ -363,15 +368,31 @@ func _finish_proof(proof: Puzzle) -> void:
 	var checked: GameSession = _proving
 	_proving = null
 	_job = JOB_MAKE
+	var paused_on_arrival: bool = _pause_on_arrival
 	_pause_on_arrival = false
-	if checked == null or session != checked:
-		return
-	if proof != null and proof.solution == checked.solution and proof.level == checked.level:
-		return
-	_save_queued = false
-	_writer.remove(path_of(PUZZLE_FILE))
-	_set_session(null)
-	session_changed.emit(null)
+	var leaving: Control = _overlay
+	_overlay = null
+	var proved: bool = checked != null and session == checked \
+			and proof != null and proof.solution == checked.solution and proof.level == checked.level
+	if checked != null and session == checked and not proved:
+		_save_queued = false
+		_writer.remove(path_of(PUZZLE_FILE))
+		_set_session(null)
+		session_changed.emit(null)
+	_leave_overlay(leaving)
+	# PLAY was tapped meanwhile: do what it does now. The puzzle that held goes
+	# on in; one that failed leaves PLAY to start a new puzzle.
+	var after: StringName = _after_proof
+	_after_proof = &""
+	if after != &"":
+		if after == &"play":
+			play_now()
+		elif has_puzzle_in_progress():
+			# Continue: into the puzzle that held. A failed proof leaves the
+			# main menu as it is, now without Continue (session_changed).
+			goto(PLAY)
+		if paused_on_arrival and current_screen() == PLAY:
+			_pause_play_screen()
 
 
 func path_of(file_name: String) -> String:
@@ -636,6 +657,7 @@ func start_own(givens: PackedInt32Array) -> void:
 	if is_generating():
 		return
 	_checked_own = null
+	_own_pause = false
 	_job = JOB_CHECK
 	var typed: PackedInt32Array = givens.duplicate()
 	if not use_thread:
@@ -655,6 +677,9 @@ func start_own(givens: PackedInt32Array) -> void:
 func _finish_check(check: CustomCheck) -> void:
 	var leaving: Control = _overlay
 	_overlay = null
+	# Focus lost during the check: the puzzle that passes opens paused, like
+	# every other start (start_checked_own reads this).
+	_own_pause = _pause_on_arrival
 	_pause_on_arrival = false
 	_job = JOB_MAKE
 	var status: int = CustomPuzzle.BAD_INPUT
@@ -681,10 +706,12 @@ func start_checked_own() -> void:
 		return
 	_checked_own = null
 	own_entry = PackedInt32Array()
+	var paused_on_arrival: bool = _own_pause
+	_own_pause = false
 	_open_session(created)
 	if _host != null:
 		goto(PLAY)
-		if _too_small:
+		if paused_on_arrival or _too_small:
 			_pause_play_screen()
 
 
@@ -1178,6 +1205,12 @@ func attach_host(host: Control) -> void:
 ## started. Ignored while a puzzle is being made, so one tap never starts
 ## two puzzles.
 func play_now() -> void:
+	if _proving != null:
+		# A saved own puzzle is still being proved: show the waiting card and
+		# go on when the proof ends (_finish_proof), never a silent tap.
+		_after_proof = &"play"
+		_show_overlay(-1)
+		return
 	if is_generating():
 		return
 	if not settings.first_launch_answered:
@@ -1186,6 +1219,19 @@ func play_now() -> void:
 		goto(PLAY)
 	else:
 		start_new_puzzle(settings.last_level)
+
+
+## Continue on the main menu: the puzzle in progress. While a saved own puzzle
+## is being proved it shows the same waiting card as PLAY and goes in when the
+## proof holds; when it fails the main menu stays, without Continue.
+func continue_now() -> void:
+	if _proving != null:
+		_after_proof = &"continue"
+		_show_overlay(-1)
+		return
+	if is_generating() or not has_puzzle_in_progress():
+		return
+	goto(PLAY)
 
 
 func current_screen() -> StringName:

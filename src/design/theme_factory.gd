@@ -563,6 +563,12 @@ static func _add_code_field(theme: Theme, skin: GameSkin) -> void:
 	normal.refresh()
 	var focus: PopBox = normal.duplicate() as PopBox
 	focus.set_padding(normal.pad_left, normal.pad_top, normal.pad_right, normal.pad_bottom)
+	# A LineEdit lays its text out with the normal style's margins only, never
+	# the focus style's, so the text cannot follow the face's sink by itself.
+	# The normal margins sit half the sink toward the sunk face: the text is
+	# at most half the sink off the face center, in either look, not the whole sink.
+	var half: float = normal.shadow_offset * 0.5
+	normal.set_padding(normal.pad_left + half, normal.pad_top + half, maxf(0.0, normal.pad_right - half), maxf(0.0, normal.pad_bottom - half))
 	focus.outline = skin.selection_frame_place
 	focus.outline_w = CODE_FRAME_W
 	focus.press = 1.0

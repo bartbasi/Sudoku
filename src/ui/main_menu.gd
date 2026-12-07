@@ -98,6 +98,14 @@ func build() -> void:
 	coffee_button.pressed.connect(_on_coffee)
 	second.add_child(coffee)
 	halves.arranged.connect(_on_arranged)
+	# A saved own puzzle that fails its proof ends the session while the menu
+	# may be showing: Continue goes at once.
+	if app != null:
+		app.session_changed.connect(_on_session_changed)
+	refresh()
+
+
+func _on_session_changed(_session: GameSession) -> void:
 	refresh()
 
 
@@ -204,7 +212,7 @@ static func wordmark(s: GameSkin) -> Control:
 func _continue_button() -> Button:
 	var button: Button = continue_button_with_lines()
 	continue_caption = button.get_node(^"Lines/Caption") as Label
-	button.pressed.connect(func() -> void: app.goto(AppService.PLAY))
+	button.pressed.connect(func() -> void: app.continue_now())
 	return button
 
 

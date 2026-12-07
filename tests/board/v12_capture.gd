@@ -6,11 +6,11 @@ extends SceneTree
 ##
 ##   timeout 300 godot --path . --script res://tests/board/v12_capture.gd
 ##
-## Writes build/board/v12-*.png at one pixel per dp. build/ is git ignored.
+## Writes build/v12/fix/v12-*.png at one pixel per dp. build/ is git ignored.
 
 const Fx := preload("res://tests/board/board_fixtures.gd")
 
-const OUT_DIR: String = "res://build/board/"
+const OUT_DIR: String = "res://build/v12/fix/"
 const SCREENS: Array[Vector4] = [Vector4(360, 800, 32, 24), Vector4(320, 568, 32, 24)]
 
 var _started: bool = false
@@ -29,6 +29,7 @@ func _run() -> void:
 		await _capture(screen, "place-held", false, 4, false)
 		await _capture(screen, "cross-held-done", true, 5, false)
 		await _capture(screen, "hidden-held", false, 4, true)
+		await _capture_entry(screen)
 	quit(0)
 
 
@@ -68,6 +69,51 @@ func _capture(screen: Vector4, name: String, cross: bool, held: int, hidden: boo
 		await process_frame
 	var image: Image = root.get_texture().get_image()
 	var path: String = "%sv12-%dx%d-%s.png" % [OUT_DIR, int(screen.x), int(screen.y), name]
+	image.save_png(path)
+	print("Wrote %s (%d by %d px)" % [path, image.get_width(), image.get_height()])
+	page.free()
+
+
+## The entry screen's pad with a stand-in START, a few typed digits and a message.
+func _capture_entry(screen: Vector4) -> void:
+	await _set_window(Vector2i(int(screen.x), int(screen.y)))
+	var skin: GameSkin = Fx.light()
+	var page: Panel = Panel.new()
+	page.theme = ThemeFactory.build(skin)
+	page.theme_type_variation = ThemeFactory.PAGE
+	page.size = Vector2(screen.x, screen.y)
+	root.add_child(page)
+	var area: PlayArea = PlayArea.new()
+	area.skin = skin
+	page.add_child(area)
+	area.header_height = Layout.HEADER_ROW
+	area.footer_height = 56.0
+	area.note_height = 36.0
+	area.position = Vector2(0.0, screen.z)
+	area.size = Vector2(screen.x, screen.y - screen.z - screen.w)
+	var entry: EntryController = EntryController.new()
+	area.setup_entry(entry)
+	var digits: PackedInt32Array = PackedInt32Array()
+	digits.resize(Sudoku.CELLS)
+	digits.fill(0)
+	for i: int in 12:
+		digits[i * 7] = 1 + i % 9
+	entry.set_givens(digits)
+	area.view.cell_pressed.emit(5)
+	var start: Panel = Panel.new()
+	start.theme_type_variation = ThemeFactory.PAD_ACTION
+	start.position = area.footer_rect_global().position
+	start.size = area.footer_rect_global().size
+	page.add_child(start)
+	var note: Label = Label.new()
+	note.text = "Stand-in message strip"
+	note.position = area.note_rect_global().position
+	note.size = area.note_rect_global().size
+	page.add_child(note)
+	for _i: int in 6:
+		await process_frame
+	var image: Image = root.get_texture().get_image()
+	var path: String = "%sv12-%dx%d-entry.png" % [OUT_DIR, int(screen.x), int(screen.y)]
 	image.save_png(path)
 	print("Wrote %s (%d by %d px)" % [path, image.get_width(), image.get_height()])
 	page.free()

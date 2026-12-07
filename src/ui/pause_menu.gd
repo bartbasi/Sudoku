@@ -167,6 +167,7 @@ func setup(skin: GameSkin) -> void:
 func show_for(session: GameSession, show_timer: bool = true) -> void:
 	_session = session
 	_show_timer = show_timer
+	_put_time(false)
 	for child: Node in level_box.get_children():
 		level_box.remove_child(child)
 		child.queue_free()
@@ -333,12 +334,31 @@ func _fit_own_sticker() -> void:
 		return
 	# The width the group is given, not the width it has (which grows to fit).
 	var allotted: float = (halves.size.x - halves.side_gap) * 0.5 if _side else halves.size.x
-	var room: float = allotted - 36.0
+	var alone: float = allotted - 36.0
+	var room: float = alone
 	if time_label.visible:
 		room -= PlaySizes.PAUSE_TIME_GAP + time_label.get_combined_minimum_size().x
+	# One line is the rule for every ordinary grade. When the sticker fits
+	# alone but not beside the time, the time goes under it; only a sticker
+	# too long even alone ("Beyond Expert") wraps (12.12).
+	var time_under: bool = time_label.visible and _own_full_width > room and _own_full_width <= alone
+	_put_time(time_under)
+	if time_under or not time_label.visible:
+		room = alone
 	var width: float = minf(_own_full_width, maxf(room, 1.0))
 	if not is_equal_approx(_own_label.custom_minimum_size.x, width):
 		_own_label.custom_minimum_size.x = width
+
+
+## The time beside the sticker (the usual place) or under it.
+func _put_time(under: bool) -> void:
+	var target: Control = _info if under else sticker_row
+	if time_label.get_parent() == target:
+		return
+	time_label.get_parent().remove_child(time_label)
+	target.add_child(time_label)
+	if under:
+		_info.move_child(time_label, sticker_row.get_index() + 1)
 
 
 ## The width of text on one line in the role a label variation uses, in dp.

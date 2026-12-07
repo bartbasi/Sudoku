@@ -4,6 +4,8 @@ extends SceneTree
 ##
 ##   timeout 300 godot --path . --script res://tests/ui/capture_v12_play.gd -- 360x800
 ##   timeout 300 godot --path . --script res://tests/ui/capture_v12_play.gd -- 320x568
+##   timeout 300 godot --path . --script res://tests/ui/capture_v12_play.gd -- 360x800 fix
+##   (the second argument names another folder under build/v12/)
 ##
 ## Writes build/v12/b1/<size>-<skin>-<screen>.png: the play screen in a strict
 ## puzzle with one mistake and a digit held (Pop light and Pop dark), the pause
@@ -13,9 +15,11 @@ extends SceneTree
 ## first, so real saves are untouched.
 ## Owner: ui-systems-dev.
 
-const OUT_DIR: String = "res://build/v12/b1/"
 const SAVE_DIR: String = "user://v12_play_capture"
 
+## Where the captures go; a second argument ("fix") names another folder under
+## build/v12/.
+var _out_dir: String = "res://build/v12/b1/"
 var _size: Vector2i = Vector2i(360, 800)
 var _app: AppService = null
 var _skins: Node = null
@@ -26,11 +30,13 @@ func _initialize() -> void:
 	if args.size() > 0 and args[0].contains("x"):
 		var parts: PackedStringArray = args[0].split("x")
 		_size = Vector2i(parts[0].to_int(), parts[1].to_int())
+	if args.size() > 1 and args[1].is_valid_filename():
+		_out_dir = "res://build/v12/%s/" % args[1]
 	_run.call_deferred()
 
 
 func _run() -> void:
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_out_dir))
 	if DirAccess.dir_exists_absolute(SAVE_DIR):
 		for file: String in DirAccess.get_files_at(SAVE_DIR):
 			DirAccess.remove_absolute(SAVE_DIR.path_join(file))
@@ -94,8 +100,10 @@ func _run() -> void:
 	result.points_after_hints = 420
 	result.time_bonus = 175
 	result.final_score = 595
+	# Stars come from the score and the time (GDD 29.1): two hints cost the third
+	# star, so this sample has 2 stars, as GDD 29's example does.
 	result.hints_used = 2
-	result.stars = 3
+	result.stars = 2
 	result.rank_before = 2
 	result.rank_after = 3
 	result.strict = true
@@ -108,6 +116,25 @@ func _run() -> void:
 	var scroll: ScrollContainer = _app.current_screen_node().get(&"receipt_scroll") as ScrollContainer
 	scroll.scroll_vertical = 100000
 	await _shot(&"pop_light", "completion_scrolled", 10)
+
+	# Three stars need no hint: the whole points and the bonus.
+	var clean: CompletionResult = CompletionResult.new()
+	clean.level = Levels.HARD
+	clean.seconds = 1350
+	clean.points_after_hints = 700
+	clean.time_bonus = 175
+	clean.final_score = 875
+	clean.hints_used = 0
+	clean.stars = 3
+	clean.rank_before = 2
+	clean.rank_after = 3
+	clean.strict = true
+	clean.mistakes = 1
+	clean.rank = 3
+	clean.new_trophies = [&"speedy", &"streak_3"]
+	clean.code = PuzzleCode.encode(PuzzleId.make(Levels.HARD, 12345))
+	_app.goto(AppService.COMPLETION, clean)
+	await _shot(&"pop_light", "completion_three_stars", 150)
 
 	var own: CompletionResult = CompletionResult.new()
 	own.own = true
@@ -154,6 +181,6 @@ func _shot(skin: StringName, screen: String, frames: int = 40) -> void:
 	await _frames(frames)
 	await RenderingServer.frame_post_draw
 	var image: Image = root.get_texture().get_image()
-	var path: String = OUT_DIR + "%dx%d-%s-%s.png" % [_size.x, _size.y, skin, screen]
+	var path: String = _out_dir + "%dx%d-%s-%s.png" % [_size.x, _size.y, skin, screen]
 	image.save_png(ProjectSettings.globalize_path(path))
 	print("wrote ", path)

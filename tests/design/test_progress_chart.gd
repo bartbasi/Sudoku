@@ -68,11 +68,11 @@ func test_dots_spread_from_margin_to_margin_and_by_height() -> void:
 	var plot: Vector2 = Vector2(272.0, 56.0)
 	var points: PackedVector2Array = ProgressChart.dot_positions(PackedInt32Array([540, 480, 510, 401, 300]), plot)
 	assert_eq(points.size(), 5, "five dots")
-	assert_eq(points[0].x, 8.0, "the first at the left margin")
-	assert_eq(points[4].x, 264.0, "the last at the right margin")
-	assert_true(is_equal_approx(points[1].x - points[0].x, 64.0), "even spacing")
-	assert_eq(points[0].y, 48.0, "the slowest at the bottom margin")
-	assert_eq(points[4].y, 8.0, "the fastest at the top margin")
+	assert_eq(points[0].x, 15.0, "the first at the left inset")
+	assert_eq(points[4].x, 257.0, "the last at the right inset")
+	assert_true(is_equal_approx(points[1].x - points[0].x, 60.5), "even spacing")
+	assert_eq(points[0].y, 41.0, "the slowest at the bottom inset")
+	assert_eq(points[4].y, 15.0, "the fastest at the top inset")
 	assert_true(points[3].y < points[1].y, "faster is higher")
 	var flat: PackedVector2Array = ProgressChart.dot_positions(PackedInt32Array([420, 420, 420]), plot)
 	for p: Vector2 in flat:
@@ -88,8 +88,28 @@ func test_twenty_dots_stay_clear_of_each_other() -> void:
 	for i: int in 20:
 		times.append(300 + (i * 37) % 200)
 	var points: PackedVector2Array = ProgressChart.dot_positions(times, Vector2(272.0, 56.0))
-	assert_true(absf(points[1].x - points[0].x - 13.5) < 0.05, "about 13.5 dp apart at 20 results in a 272 dp plot")
-	assert_true(13.5 - ProgressChart.DOT >= 7.5 - 0.001, "7.5 dp clear")
+	assert_true(absf(points[1].x - points[0].x - 12.74) < 0.05, "about 12.7 dp apart at 20 results in a 272 dp plot")
+	assert_true(12.73 - ProgressChart.DOT >= 6.5, "6.5 dp clear")
+
+
+## The star (the biggest mark) keeps 8 dp from the plot border in every case.
+func test_the_star_keeps_the_margin_from_the_border() -> void:
+	var plot: Vector2 = Vector2(272.0, 56.0)
+	var twenty: PackedInt32Array = PackedInt32Array()
+	for i: int in 20:
+		twenty.append(300 + (i * 37) % 200)
+	var cases: Array[PackedInt32Array] = [
+		PackedInt32Array([420]), PackedInt32Array([540, 480, 510, 401, 300]), twenty,
+		PackedInt32Array([420, 420, 420]), PackedInt32Array([300, 500, 300, 600]),
+		PackedInt32Array([300, 400, 500, 600, 700]),
+	]
+	var half: float = ProgressChart.STAR_SIDE * 0.5
+	for times: PackedInt32Array in cases:
+		for p: Vector2 in ProgressChart.dot_positions(times, plot):
+			assert_true(p.x - half >= ProgressChart.MARGIN - 0.001, "left clear at %s" % p)
+			assert_true(plot.x - p.x - half >= ProgressChart.MARGIN - 0.001, "right clear at %s" % p)
+			assert_true(p.y - half >= ProgressChart.MARGIN - 0.001, "top clear at %s" % p)
+			assert_true(plot.y - p.y - half >= ProgressChart.MARGIN - 0.001, "bottom clear at %s" % p)
 
 
 func test_more_than_twenty_keep_the_newest() -> void:

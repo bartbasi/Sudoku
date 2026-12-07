@@ -143,6 +143,7 @@ func test_stop_writes_what_is_queued_and_later_saves_write_at_once() -> void:
 
 
 func test_data_over_the_limit_is_not_written_and_the_old_file_stays() -> void:
+	print("  (expected: the next SaveWriter warning is this test refusing data over the limit on purpose)")
 	var dir: String = Fx.fresh_dir("writer_limit")
 	var path: String = dir.path_join("a.json")
 	var writer: SaveWriter = SaveWriter.new()

@@ -34,6 +34,9 @@ const TROPHY_FROM_SCALE: float = 1.5
 ## The note under an own puzzle's receipt (GDD 27.5), word for word.
 const OWN_NOTE: String = "Your own puzzles are for fun. They give no points, stars or scores, because you can type in any digits."
 const OWN_HEADING: String = "Your own puzzle"
+## The starburst shows only when it is at least this much taller than the
+## SOLVED! sticker on it (dp).
+const STAR_ROOM: float = 40.0
 
 var result: CompletionResult = null
 var time_value: Label = null
@@ -119,7 +122,11 @@ func build() -> void:
 	# The starburst may shrink to nothing, but never below the tilted SOLVED!
 	# sticker, so the level sticker under it never overlaps it.
 	var keep_room: Callable = func() -> void:
-		burst.custom_minimum_size.y = ceilf(tilted_height(solved.custom_minimum_size, s.celebrate_tilt))
+		var sticker_height: float = ceilf(tilted_height(solved.custom_minimum_size, s.celebrate_tilt))
+		burst.custom_minimum_size.y = sticker_height
+		# Squeezed to the sticker's height only scraps of spikes show, so the
+		# star is hidden until it has STAR_ROOM dp more than the sticker (7.9).
+		burst.min_height_to_show = sticker_height + STAR_ROOM
 	solved.minimum_size_changed.connect(keep_room)
 	keep_room.call()
 
@@ -362,7 +369,7 @@ func _add_trophy_stickers(body: VBoxContainer, s: GameSkin) -> void:
 	_trophy_room.name = "Trophies"
 	_trophy_room.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	body.add_child(_trophy_room)
-	var holder: VBoxContainer = UiKit.vbox(s.space_xs)
+	var holder: VBoxContainer = UiKit.vbox(s.space_s)
 	holder.name = "TrophyRows"
 	_trophy_room.add_child(holder)
 	var shown: int = result.new_trophies.size() if result.new_trophies.size() <= MAX_STICKERS else MORE_AFTER

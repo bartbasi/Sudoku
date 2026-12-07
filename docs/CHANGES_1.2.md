@@ -71,7 +71,7 @@ Everything is on the branch `v1.2`. Nothing is merged into `main`, nothing is pu
 ### Screens
 
 24. **The completion screen now leads with the stars,** then "Rank up" when it applies, then new trophies, the receipt, the Top 10 place, the daily lines and the puzzle code.
-25. **On the smallest phone only (320 dp wide), Undo, Redo and Erase have touch areas of about 43 by 48 dp** instead of 48 by 48. Five 48 dp controls do not fit that row. From 336 dp wide every touch area is full size. On those two smallest widths the count on a pad key also sits 3.5 dp from the digit instead of 4.
+25. **In a window 320 dp wide, the narrowest the game supports, Undo, Redo and Erase have touch areas of about 43 by 48 dp** instead of 48 by 48, because the row now holds three tool keys. In every window 336 dp wide or wider all touch areas are full size. Separately, in windows 320 and 336 dp wide the small count on a pad key sits 3.5 dp from the digit instead of 4.
 26. **Settings has two more rows,** Strict mode and Show timer, between Auto Cross and Skin.
 27. **Version 1.2, version code 3.**
 
@@ -82,16 +82,27 @@ None of these is built. Each needs Bart's yes.
 - A "Flawless" trophy for a strict puzzle solved with no mistakes, or a strict mark on scoreboard entries.
 - An Erase that works while a digit is held.
 - A count of digits typed so far on the own puzzle entry screen.
-- A cap on rank points from replaying the same daily or the same code, since each replay adds points and stars.
+- A cap on points from replaying a puzzle. Today a puzzle solved again (a replayed daily, or the same code entered again later) scores and counts again, so points, stars and rank can be farmed. The security review calls it a design question, not a defect. The lead game designer recommends that a repeat of a puzzle already solved adds no new lifetime points or stars, while the Top 10 and best times still update. That needs a small list of puzzle ids already credited, kept on the phone.
+- Reading a code out of a pasted sentence. Today the code field takes a code only; pasting the whole copied sentence gives "A code has eight letters and digits." The lead game designer recommends building this, since pasting a friend's whole message is how the feature will mostly be used.
 - In lessons, letting the player cross out the marked cells in any order. Today the lesson asks for them in a fixed order.
 - Lessons for the Hard techniques.
 - The four suggestions left from 1.1: a mark on the Daily button, announcing Graduate on the last lesson screen, the daily date in the pause menu, skin tinted medals.
 
 ## Before 1.2 is released
 
-- **Privacy page.** 1.2 keeps three more things on the phone: the lifetime points and stars, the times for the progress chart, and the digits of an own puzzle while it is in progress. The page on gh-pages must name them before 1.2 goes live. It is not changed yet.
+- **Privacy page.** The page on gh-pages is not changed yet and must be before 1.2 goes live. It needs, by the security review:
+  - In the list of what is kept on the phone: a puzzle you typed in yourself while it is in progress, the strict mode mistake count of the puzzle in progress, lifetime points, stars and rank, the last 20 solve times per level, the Strict mode and Show timer settings, and lessons 6 to 8.
+  - The reset sentence: Reset stats clears the solve times and keeps lifetime points, stars, rank, trophies and lesson progress.
+  - One new sentence: the Copy button puts one sentence (a score, a level name and a puzzle code) on the phone's clipboard when the player taps it. The game never reads the clipboard.
+  - One sentence that is already inaccurate today: the page says an Android phone transfer may copy the data to a new phone. The game turns Android backup off, so it does not.
 - **A phone check.** The code screen uses the phone's keyboard, which cannot be tested on the PC: check that the field and Start stay visible above it. Check the feel of digit first input and the three small tool keys on the cover screen.
 
 ## How it was checked
 
-To be filled in when the build is finished.
+- **Tests.** All 1,520 automated tests pass on the final tree, run one folder at a time: integration 16, audio 24, core 326, design 161, lessons 77, save 72, skins 50, puzzles 171, board 230, ui 393. The 1.1 change summary recorded 1,033.
+- **Window shapes.** The layout checks lay out the screens in the window shapes the game supports, from 320 by 507 dp up to the Fold's inner screen and split screen: 8,267 checks for the 1.0 screens, 315,636 for 1.1, 429,991 for the 1.2 menus and 44,488 for the 1.2 play screens. None failed.
+- **Contrast.** The design contrast checker passes all 1,805 checks over the five skins, including the three new color tokens.
+- **Design review.** The senior graphic designer reviewed screenshots of every new screen (DESIGN_SYSTEM 12.18). Nine findings: eight fixed and one left open as polish (a 2 dp gap between the message line and the pad on the own puzzle entry screen in the side by side layout).
+- **QA review** (`docs/reviews/qa-1.2.md`). No Critical or High finding. Every acceptance test AT-126 to AT-164 and the 14 older ones that 1.2 edited pass, and all 27 choices above match the code. One Medium: the privacy page, listed above. Of six Low findings, three were fixed (an own puzzle now opens paused if the app lost focus while it was checked; PLAY and Continue now wait for the check of a saved own puzzle instead of being ignored; a stale line in CLAUDE.md), one is choice 25, and two are suggestions above (replays, pasting a sentence). Measured on the PC: the own puzzle check takes at most 0.6 s, app start 0.1 s.
+- **Security review** (`docs/reviews/security-1.2.md`). No Critical, High or Medium finding. No network code, no permissions, nothing third party, no secrets. Four Low: the privacy page; the save file read limit, now lowered from 16 MiB to 2 MiB; replays, a suggestion above; and one left as it is: a code made up on purpose could make a phone spend an estimated 10 to 15 seconds building a Hard puzzle before it starts. It harms nothing and only the person typing the code waits.
+- **On the phone.** The debug build, version 1.2 code 3, installs over 1.1 on the Galaxy Z Fold5 and starts with no errors in the log. The three phone checks under "Before 1.2 is released" are Bart's to make.

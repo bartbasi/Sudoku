@@ -330,6 +330,169 @@ func test_without_a_focus_loss_the_puzzle_opens_unpaused() -> void:
 	_free(app, dir)
 
 
+func _own_givens() -> PackedInt32Array:
+	return PuzzleSource.get_puzzle(Levels.BEGINNER, 7).givens
+
+
+## QA 1.2 L1: an own puzzle checked while focus was lost opens paused too.
+func test_focus_lost_while_an_own_puzzle_is_checked_opens_it_paused() -> void:
+	var dir: String = Fx.fresh_dir("own_focus")
+	var app: AppService = _making_app(dir)
+	app.start_own(_own_givens())
+	assert_true(app.is_generating())
+	app.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	_finish_making(app)
+	assert_false(app.is_generating(), "the check is done")
+	app.start_checked_own()
+	assert_eq(app.current_screen(), AppService.PLAY, "the puzzle opens")
+	var screen: Control = app.current_screen_node()
+	assert_true(bool(screen.get(&"pause_menu").call(&"is_open")), "with the pause menu")
+	assert_false(bool(screen.call(&"is_timer_running")), "and the timer stopped")
+	_free(app, dir)
+
+
+func test_an_own_puzzle_checked_with_focus_opens_unpaused_and_an_old_loss_does_not_count() -> void:
+	var dir: String = Fx.fresh_dir("own_nofocus")
+	var app: AppService = _making_app(dir)
+	app.start_own(_own_givens())
+	_finish_making(app)
+	app.start_checked_own()
+	var screen: Control = app.current_screen_node()
+	assert_eq(app.current_screen(), AppService.PLAY)
+	assert_false(bool(screen.get(&"pause_menu").call(&"is_open")), "no pause menu")
+	# A loss during one check does not pause the next puzzle's start.
+	app.goto(AppService.LEVEL_SELECT)
+	app.start_own(_own_givens())
+	app.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	_finish_making(app)
+	app.start_own(_own_givens())
+	_finish_making(app)
+	app.abandon_puzzle()
+	app.start_checked_own()
+	screen = app.current_screen_node()
+	assert_eq(app.current_screen(), AppService.PLAY)
+	assert_false(bool(screen.get(&"pause_menu").call(&"is_open")), "starting a new check clears the old loss")
+	_free(app, dir)
+
+
+## An app whose saved puzzle is an own puzzle still being proved on the worker.
+func _proving_app(dir: String) -> AppService:
+	var check: CustomCheck = CustomPuzzle.check(_own_givens())
+	var own: GameSession = GameSession.create_own(check.puzzle.id, check.puzzle.level, check.puzzle.givens, check.puzzle.solution, false)
+	SaveStore.write(dir.path_join(AppService.PUZZLE_FILE), own.to_dict(), SaveStore.MAX_BYTES_PUZZLE)
+	var app: AppService = AppService.new()
+	app.save_dir = dir
+	app.use_thread = true
+	app.load_all()
+	app.settings.first_launch_answered = true
+	var host: Control = Control.new()
+	host.theme = ThemeFactory.build(app.current_skin())
+	host.size = Vector2(360, 800)
+	(Engine.get_main_loop() as SceneTree).root.add_child(host)
+	_hosts.append(host)
+	app.attach_host(host)
+	return app
+
+
+## QA 1.2 L2: PLAY while the saved own puzzle is proved shows the waiting card
+## and goes into the puzzle when the proof holds.
+func test_play_during_the_proof_waits_and_then_opens_the_puzzle() -> void:
+	var dir: String = Fx.fresh_dir("proof_play")
+	var app: AppService = _proving_app(dir)
+	assert_true(app.is_generating(), "being proved")
+	assert_eq(app.current_screen(), AppService.TITLE)
+	app.play_now()
+	var overlay: Control = app.get(&"_overlay") as Control
+	assert_true(overlay != null, "a waiting overlay answers the tap")
+	assert_eq(overlay.get(&"level"), -1, "the Checking your puzzle card")
+	assert_eq(app.current_screen(), AppService.TITLE, "still waiting")
+	_finish_making(app)
+	assert_false(app.is_generating())
+	assert_eq(app.current_screen(), AppService.PLAY, "and then in")
+	assert_true(app.session.is_own())
+	_free(app, dir)
+
+
+## Continue on the main menu waits the same way and goes into the puzzle.
+func test_continue_during_the_proof_waits_and_then_opens_the_puzzle() -> void:
+	var dir: String = Fx.fresh_dir("proof_continue")
+	var app: AppService = _proving_app(dir)
+	app.goto(AppService.MAIN_MENU)
+	var menu: Control = app.current_screen_node()
+	var button: Button = menu.get(&"continue_button") as Button
+	assert_true(button.visible, "Continue shows while the puzzle is proved")
+	button.pressed.emit()
+	assert_true(app.get(&"_overlay") != null, "a waiting overlay answers the tap")
+	assert_eq(app.current_screen(), AppService.MAIN_MENU, "still waiting")
+	_finish_making(app)
+	assert_eq(app.current_screen(), AppService.PLAY)
+	assert_true(app.session.is_own())
+	_free(app, dir)
+
+
+## When the proof fails Continue leaves the main menu, now without Continue.
+func test_continue_during_a_failed_proof_leaves_the_menu_without_continue() -> void:
+	var dir: String = Fx.fresh_dir("proof_continue_fail")
+	var solved: PackedInt32Array = PuzzleSource.get_puzzle(Levels.BEGINNER, 7).solution
+	var sparse: PackedInt32Array = PackedInt32Array()
+	sparse.resize(Sudoku.CELLS)
+	for i: int in 20:
+		sparse[i * 4] = solved[i * 4]
+	var own: GameSession = GameSession.create_own(CustomPuzzle.id_for(sparse), 2, sparse, solved, false)
+	SaveStore.write(dir.path_join(AppService.PUZZLE_FILE), own.to_dict(), SaveStore.MAX_BYTES_PUZZLE)
+	var app: AppService = AppService.new()
+	app.save_dir = dir
+	app.use_thread = true
+	app.load_all()
+	app.settings.first_launch_answered = true
+	var host: Control = Control.new()
+	host.theme = ThemeFactory.build(app.current_skin())
+	host.size = Vector2(360, 800)
+	(Engine.get_main_loop() as SceneTree).root.add_child(host)
+	_hosts.append(host)
+	app.attach_host(host)
+	app.goto(AppService.MAIN_MENU)
+	var menu: Control = app.current_screen_node()
+	(menu.get(&"continue_button") as Button).pressed.emit()
+	_finish_making(app)
+	assert_eq(app.current_screen(), AppService.MAIN_MENU, "the menu stays")
+	assert_false((menu.get(&"continue_button") as Button).visible, "without Continue")
+	assert_false(app.has_puzzle_in_progress())
+	_free(app, dir)
+
+
+## When the proof fails PLAY does what it does with no puzzle in progress.
+func test_play_during_a_failed_proof_starts_a_new_puzzle() -> void:
+	var dir: String = Fx.fresh_dir("proof_play_fail")
+	var solved: PackedInt32Array = PuzzleSource.get_puzzle(Levels.BEGINNER, 7).solution
+	var sparse: PackedInt32Array = PackedInt32Array()
+	sparse.resize(Sudoku.CELLS)
+	for i: int in 20:
+		sparse[i * 4] = solved[i * 4]
+	var own: GameSession = GameSession.create_own(CustomPuzzle.id_for(sparse), 2, sparse, solved, false)
+	SaveStore.write(dir.path_join(AppService.PUZZLE_FILE), own.to_dict(), SaveStore.MAX_BYTES_PUZZLE)
+	var app: AppService = AppService.new()
+	app.save_dir = dir
+	app.use_thread = true
+	app.load_all()
+	app.settings.first_launch_answered = true
+	app.settings.last_level = Levels.MEDIUM
+	var host: Control = Control.new()
+	host.theme = ThemeFactory.build(app.current_skin())
+	host.size = Vector2(360, 800)
+	(Engine.get_main_loop() as SceneTree).root.add_child(host)
+	_hosts.append(host)
+	app.attach_host(host)
+	app.play_now()
+	_finish_making(app)
+	# The proof failed, so the new puzzle at the last level is now being made.
+	_finish_making(app)
+	assert_false(app.session == null or app.session.is_own(), "the own puzzle is gone")
+	assert_eq(app.session.level, Levels.MEDIUM, "a new puzzle at the last level started")
+	assert_eq(app.current_screen(), AppService.PLAY)
+	_free(app, dir)
+
+
 # Hint panel (QA L3) ------------------------------------------------------------------
 
 func _panel_for(technique: String, lesson: String) -> HintPanel:

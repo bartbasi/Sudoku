@@ -724,7 +724,7 @@ Every file is `{"format": 1, "data": {...}}`.
 
 ```gdscript
 class_name SaveStore extends RefCounted
-const MAX_BYTES_PUZZLE := 16777216               # 16 MiB: undo history has no limit (GDD 7)
+const MAX_BYTES_PUZZLE := 2097152                # 2 MiB since 1.2 (was 16 MiB): read and write; 20,000 undo steps are about 761 KB
 const MAX_BYTES_OTHER := 262144                  # 256 KiB for settings, stats and lessons
 static func read(path: String, max_bytes: int) -> Variant   # the "data" value, or null when missing, too large, not JSON, or the wrong format
 static func write(path: String, data: Dictionary, max_bytes: int = MAX_BYTES_PUZZLE) -> bool
@@ -1434,7 +1434,7 @@ Test: tests/design/test_icons.gd (every new id has drawn pixels, in all five ski
 
 Section 12 of DESIGN_SYSTEM.md was finished after the lines above were written. Where the two differ, these lines rule, and 12.17 of DESIGN_SYSTEM.md is the list by owner:
 
-- `GameSkin` gains three colors, `pad_key_held_bg`, `mistake_mark` and `mistake_mark_ink`, after `faint_cross_mark_auto` and before `line_cell_w`. The Mistake look is a corner triangle (12.3), with `Motion.MISTAKE_CELL_IN`.
+- `GameSkin` gains three colors, `pad_key_held_bg`, `mistake_mark` and `mistake_mark_ink`, after `faint_cross_mark_auto` and before `line_cell_w`. The Mistake look is a corner triangle (12.3) that appears at once, with no motion.
 - `Icons` gains only `REDO` and `SHIELD` (21 icons). `SHIELD` is the saved day mark and the saver line's mark; wherever this section says `Icons.SAVED_DAY`, read `Icons.SHIELD`. There is no `MISTAKE`, `MISTAKE_FILLED`, `SAVED_DAY` or `STAR_OUTLINE` icon: the star is drawn by `StarRow.draw_star`, the mistake marks by `MistakeMarks`.
 - `StarRow` (src/design/star_row.gd): `func set_stars(filled: int, large: bool, animate: bool) -> void`, `signal finished()`, `static func draw_star(canvas: CanvasItem, rect: Rect2, filled: bool, skin: GameSkin, large: bool) -> void`. This replaces `set_filled`, `small` and `fill_finished` above.
 - `MistakeMarks` is a design control (src/design/mistake_marks.gd), not a ui one: `func set_count(n: int, animate: bool) -> void`, 56 by 16 dp, and a 28 dp size for the Puzzle over screen.
@@ -1659,3 +1659,27 @@ No change. Redo, Try again, a mistake, Copy and holding a digit make no new soun
 2. Wave 2, in parallel, after wave 1 is integrated and its tests pass: board (18.5, needs core's `GameSession` and `ActionResult`, the skins' draw state and the pad variations) and lessons (18.6, needs core and the lesson data).
 3. Wave 3: ui and save (18.7, needs everything above and `NextStep.find`'s new parameter).
 4. Then the QA and security reviews (docs/reviews/), the window checks, and the fixes they ask for, as in 1.1. The Development Manager commits after each wave once its tests pass.
+
+### 18.12 As built (2026-12-05)
+
+Where the build departed from the sections above. These lines win over the text they name.
+
+| Where | As built |
+| --- | --- |
+| 18.7, level select dialog | For a level row, Keep playing, Back and a tap outside return to the puzzle in progress, as GDD 15.2 says and as 1.1 did. The own puzzle, code and Practice dialogs change nothing and leave the player on the screen that asked. |
+| 18.7, main menu | The wordmark measures 73 dp, so the brand part uses gaps of 8 above the hero, 8 below it and 6 under the rank row (`MenuSizes.ROW_GAP`). `HeroIcon.gap_below` (default -1, meaning the same as `gap`) carries the lower gap. The hero is exactly 64 dp at content height 491. |
+| 18.7, own puzzle entry | The entry screen uses a plain `PlayArea` with its message strip (`note_height`, see the 18.5 row below) for the check message under the board. Start sits in the pad at `NumberPad.START`. The note uses the area's footer where that costs the board nothing (360 by 800 and taller) and otherwise sits under the fold. The message strip is 36 dp. |
+| 18.7, code screen | The content is top aligned in the top 242 dp so it clears the system keyboard; the screen does not read the keyboard's height. |
+| 18.7, new ui files | `rank_row.gd`, `rank_strip.gd`, `message_line.gd`, `menu_sizes.gd`, `play_v12_sizes.gd`, `copy_button.gd`, `code_block.gd`. |
+| 18.7, pause menu | The compact code plate has 8 dp side padding, so the widest code fits a 304 dp column. |
+| 18.5, disabled Redo | The pad drops a tap on a disabled Redo, as it does for a disabled Undo. The lesson player reads the tap from the control under the finger. |
+| 18.5, pad counts | At keys 48 dp wide (windows 320 and 336 dp wide) the count sits 3.5 dp from the digit, pinned as `CLEAR_AT_48` in tests/board/test_pad_counts.gd. |
+| 18.4, Mistake cell | The mark appears with no motion. The constant `MISTAKE_CELL_IN` was deleted after the design review, so `Motion` has eight 1.2 constants and `CURVES_V12` four entries. |
+| 18.4, `CODE_FIELD` | A LineEdit lays its text out with the normal style's margins only, so the text cannot follow the focused face exactly. The normal margins are moved half the sink (2 dp), which leaves the text at most 2 dp off the face center in either look. |
+| 12, save limits | `SaveStore.MAX_BYTES_PUZZLE` is 2 MiB, so a planted oversized puzzle file is refused before it is parsed (security review 1.2, Low 2). tests/save/test_save_limits.gd. |
+| 18.7, own puzzle and focus | An own puzzle whose check ended while the app had lost focus opens paused. PLAY and Continue during the proof of a saved own puzzle show the "Checking your puzzle" overlay and go on when the proof ends. |
+| 18.5, message strip | `PlayArea.note_height`, `note_rect()`, `note_rect_global()` and the signal `area_laid_out` place a message under the board (stacked) or in the band's place (side by side). The entry screen uses them. |
+| 18.7, completion | The starburst is hidden when it would be shorter than the tilted sticker plus 40 dp (`Starburst.min_height_to_show`). Trophy rows are `space_s` apart. |
+| 18.6, lessons list | A lesson title wraps and the row grows; it is never cut. |
+| 18.4, `ProgressChart` | Dots and the star sit at least `INSET` (15 dp) from the plot border, so the 14 dp star keeps 8 dp clear. |
+| Tests | 1,500 tests. Four window checks: `window_check`, `window_check_v11`, `window_check_v12_menus`, `window_check_v12_play`. The suite is run one folder at a time. |

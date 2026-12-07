@@ -198,7 +198,10 @@ func _add_row(lesson: Lesson) -> void:
 	words.add_theme_constant_override(&"separation", 0)
 	line.add_child(words)
 	var title: Label = _label("Title", ThemeFactory.HEADING, lesson.title)
-	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	# A title is never cut: it wraps to a second line when it does not fit and
+	# _layout grows the row (clip_text keeps the label's own minimum at one line).
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.clip_text = true
 	title.custom_minimum_size.x = 1.0
 	words.add_child(title)
 	# The subtitle wraps rather than being cut off; _layout measures it and
@@ -302,8 +305,10 @@ func _layout() -> void:
 	_list.add_theme_constant_override(&"separation", roundi(current.space_m))
 	for item: VBoxContainer in _items:
 		item.add_theme_constant_override(&"separation", roundi(current.space_s))
+	# The list may show its scroll bar, which takes room from the rows: measure
+	# the words as if it does, so a title or subtitle never meets a narrower row.
 	for i: int in rows.size():
-		_layout_row(rows[i], _badges[i], width, current)
+		_layout_row(rows[i], _badges[i], width - scroll.get_v_scroll_bar().get_combined_minimum_size().x, current)
 
 
 ## A row is ROW_HEIGHT tall, or taller when its subtitle needs two lines.
@@ -322,5 +327,7 @@ func _layout_row(row: Button, badge: Control, width: float, current: GameSkin) -
 	var subtitle: Label = row.get_node(^"Line/Words/Subtitle") as Label
 	var sub_h: float = Card.text_height(subtitle, subtitle.text, words_w)
 	subtitle.custom_minimum_size.y = sub_h
-	var needed: float = title.get_combined_minimum_size().y + sub_h + 2.0 * gap + current.shadow_offset
+	var title_h: float = Card.text_height(title, title.text, words_w)
+	title.custom_minimum_size.y = title_h
+	var needed: float = title_h + sub_h + 2.0 * gap + current.shadow_offset
 	row.custom_minimum_size.y = maxf(ROW_HEIGHT, ceilf(needed))

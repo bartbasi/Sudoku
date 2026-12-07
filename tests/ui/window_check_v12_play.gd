@@ -87,7 +87,7 @@ func _run() -> void:
 func _all_screens(window: Shape, skin_id: StringName) -> void:
 	for kind: StringName in [&"strict", &"daily", &"plain", &"own"]:
 		await _check_play(window, skin_id, kind)
-	for kind: StringName in [&"strict", &"own", &"hidden"]:
+	for kind: StringName in [&"strict", &"own", &"own_beginner", &"hidden"]:
 		await _check_pause(window, skin_id, kind)
 	await _check_completion(window, skin_id)
 	await _check_own_completion(window, skin_id, Levels.BEYOND)
@@ -471,11 +471,12 @@ func _check_play(window: Shape, skin_id: StringName, kind: StringName) -> void:
 func _check_pause(window: Shape, skin_id: StringName, kind: StringName) -> void:
 	_new_app(window, skin_id, kind != &"hidden")
 	match kind:
-		&"own":
+		&"own", &"own_beginner":
 			_app.start_own(_own_givens())
 			_app.start_checked_own()
 			# The longest line: "Your own puzzle: Beyond Expert" wraps to two.
-			_app.session.level = Levels.BEYOND
+			# An ordinary grade ("Beginner" is the longest) stays on one line.
+			_app.session.level = Levels.BEYOND if kind == &"own" else Levels.BEGINNER
 		_:
 			# A daily puzzle, so the code is the same on every run.
 			_app.start_daily(TODAY, Levels.HARD)
@@ -504,7 +505,17 @@ func _check_pause(window: Shape, skin_id: StringName, kind: StringName) -> void:
 	if strict:
 		_ok(pause.mistakes_label.text == "Mistakes: 2 of 3" and pause.mistake_marks.count == 2, "%s: Mistakes: 2 of 3 with two marks" % where)
 		_ok(_inside(_rect(pause.mistake_marks), window.safe) and not _overlap(_rect(pause.mistake_marks), _rect(pause.mistakes_label)), "%s: the marks sit beside the line" % where)
-	var has_code: bool = kind != &"own"
+	if kind == &"own_beginner":
+		var own_label: Label = UiKit.sticker_label(pause.level_box.get_child(0) as Control)
+		# Stacked, every window is wide enough. In the smallest side by side
+		# window the left half is a little too narrow, and the sticker may wrap.
+		if not side:
+			_ok(own_label.get_line_count() == 1, "%s: Your own puzzle: Beginner is on one line (%d)" % [where, own_label.get_line_count()])
+		var sticker_rect: Rect2 = _rect(pause.level_box)
+		var time_rect: Rect2 = _rect(pause.time_label)
+		_ok(not _overlap(sticker_rect, time_rect), "%s: the time %s and the sticker %s do not overlap" % [where, time_rect, sticker_rect])
+		_ok(_inside(time_rect, window.safe), "%s: the time is inside the safe area" % where)
+	var has_code: bool = kind != &"own" and kind != &"own_beginner"
 	_ok(pause.code_block.visible == has_code, "%s: the code row shows exactly for an ordinary puzzle" % where)
 	if has_code:
 		var plate: Rect2 = _rect(pause.code_block.plate)
@@ -585,6 +596,11 @@ func _check_completion(window: Shape, skin_id: StringName) -> void:
 	_ok(view.end.y <= buttons.position.y + SLACK, "%s: the scroll sits above the buttons" % where)
 	var burst: Rect2 = _rect(screen.find_child("Starburst", true, false) as Control)
 	_ok(not _overlap(burst, view), "%s: the starburst stays off the scroll" % where)
+	# Design finding B: shown with room, hidden when squeezed to the sticker.
+	var burst_node: Starburst = screen.find_child("Starburst", true, false) as Starburst
+	var solved_rect: Rect2 = _tilted(screen.find_child("Solved", true, false).get_node(^"Face") as Control)
+	_ok(not burst_node.is_star_shown() or burst.size.y >= solved_rect.size.y + 39.0, "%s: a shown starburst %s is about the sticker %s plus 40 dp tall" % [where, burst.size, solved_rect.size])
+	_ok(burst_node.is_star_shown() or burst.size.y < solved_rect.size.y + 41.0, "%s: a hidden starburst %s was too short" % [where, burst.size])
 
 
 func _check_own_completion(window: Shape, skin_id: StringName, grade: int) -> void:

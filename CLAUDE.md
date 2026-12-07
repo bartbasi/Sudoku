@@ -91,7 +91,7 @@ Sudoku (working name in older docs: bartssudoku; Bart may choose a final name la
   - Lessons for the Medium techniques (Pointing, Claiming, Naked pair), each with a practice puzzle. This ends "Lessons 1 to 5 only" from Hard Stop 1.
   - Enter your own puzzle: the player types in a puzzle from a newspaper or book and solves it with the ring, hints and conflict checks.
   - Challenge a friend with a code: a short code that rebuilds the same puzzle on another phone, typed in by hand. Still no network code.
-  - Digit first input, redo, a strict mode setting (three mistakes end the puzzle, off by default), a setting to hide the timer, a progress chart on the Stats tab, and a streak saver (one missed day forgiven per week).
+  - Digit first input, redo, a strict mode setting (three mistakes end the puzzle, off by default), a setting to hide the timer, a progress chart on the Stats tab, and a streak saver (one missed day forgiven; six solved days in a row earn the saver back).
   - Stars and a player rank (Bart chose "Stars plus a player rank"): every solved puzzle earns 1 to 3 stars, and all points and stars ever earned raise a rank with a title, shown on the menu and the Scores screen.
   - Where Bart gave no detail, the lead game designer's rule is a Development Manager choice, listed for Bart in docs/CHANGES_1.2.md.
 

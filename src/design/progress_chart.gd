@@ -15,7 +15,7 @@ class_name ProgressChart extends Control
 const MAX_TIMES: int = 20
 ## The plot's height, dp. Its width is the control's.
 const PLOT_H: float = 56.0
-## Space between the plot's edge and the dots, dp, on every side.
+## Clear space between the plot's border and any mark, dp, on every side.
 const MARGIN: float = 8.0
 const LINE_W: float = 2.0
 const DOT: float = 6.0
@@ -25,6 +25,9 @@ const NEWEST_DOT: float = 8.0
 const NEWEST_RING: float = 2.0
 const STAR_SIDE: float = 14.0
 const EDGE_W: float = 1.0
+## Where a dot's center may be, from the plot's edge: MARGIN plus the star's half
+## side, so the star (the biggest mark) keeps MARGIN clear of the border.
+const INSET: float = MARGIN + STAR_SIDE * 0.5
 const _DISC_STEPS: int = 20
 
 var _times: PackedInt32Array = PackedInt32Array()
@@ -98,7 +101,7 @@ static func fastest_index(times: PackedInt32Array) -> int:
 
 ## Where each dot's center is in a plot of this size: spread evenly from the left
 ## margin to the right margin, and by height over the space between the top and
-## the bottom margin. One time sits in the middle of the plot.
+## the bottom inset. One time sits in the middle of the plot.
 static func dot_positions(times: PackedInt32Array, plot: Vector2) -> PackedVector2Array:
 	var result: PackedVector2Array = PackedVector2Array()
 	var count: int = times.size()
@@ -108,10 +111,10 @@ static func dot_positions(times: PackedInt32Array, plot: Vector2) -> PackedVecto
 		result.append(plot * 0.5)
 		return result
 	var tall: PackedFloat32Array = heights(times)
-	var span_x: float = maxf(0.0, plot.x - 2.0 * MARGIN)
-	var span_y: float = maxf(0.0, plot.y - 2.0 * MARGIN)
+	var span_x: float = maxf(0.0, plot.x - 2.0 * INSET)
+	var span_y: float = maxf(0.0, plot.y - 2.0 * INSET)
 	for i: int in count:
-		result.append(Vector2(MARGIN + span_x * float(i) / float(count - 1), MARGIN + span_y * (1.0 - tall[i])))
+		result.append(Vector2(INSET + span_x * float(i) / float(count - 1), INSET + span_y * (1.0 - tall[i])))
 	return result
 
 

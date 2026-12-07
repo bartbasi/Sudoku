@@ -178,7 +178,7 @@ func test_write_counts_utf8_bytes_not_characters() -> void:
 func test_write_defaults_to_the_puzzle_limit() -> void:
 	var dir: String = Fx.fresh_dir("store_write_default")
 	var path: String = dir.path_join("a.json")
-	assert_false(SaveStore.write(path, {"pad": "x".repeat(SaveStore.MAX_BYTES_PUZZLE)}), "over 16 MiB")
+	assert_false(SaveStore.write(path, {"pad": "x".repeat(SaveStore.MAX_BYTES_PUZZLE)}), "over the puzzle limit")
 	assert_false(FileAccess.file_exists(path))
 	assert_true(SaveStore.write(path, {"pad": "x".repeat(1000)}))
 	Fx.wipe(dir)

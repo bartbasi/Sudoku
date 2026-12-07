@@ -107,6 +107,7 @@ func test_playing_on_while_the_worker_writes_changes_nothing_in_the_save() -> vo
 
 
 func test_a_conversion_that_gives_no_dictionary_writes_nothing() -> void:
+	print("  (expected: the next SaveWriter warning is this test giving a bad conversion on purpose)")
 	var dir: String = Fx.fresh_dir("snapshot_bad_convert")
 	var path: String = dir.path_join("a.json")
 	var writer: SaveWriter = SaveWriter.new()

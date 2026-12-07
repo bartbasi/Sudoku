@@ -8,16 +8,17 @@ extends SceneTree
 ##   timeout 300 godot --path . --script res://tests/ui/capture_v12_menus.gd -- 360x800
 ##   timeout 300 godot --path . --script res://tests/ui/capture_v12_menus.gd -- 320x568 pop_light entry,code
 ##
-## Arguments: the window size, the skin id (Pop light by default) and a
-## comma list of screens (all by default). Writes build/v12/<size>-<skin>-<screen>.png.
+## Arguments: the window size, the skin id (Pop light by default), a
+## comma list of screens (all by default) and a folder name under build/v12/
+## (none by default). Writes build/v12/[folder/]<size>-<skin>-<screen>.png.
 ## Saves go to user://v12_capture, which is wiped first.
 ## Owner: ui-systems-dev.
 
-const OUT_DIR: String = "res://build/v12/"
 const SAVE_DIR: String = "user://v12_capture"
 const TODAY: String = "2026-12-05"
 const GRID: String = "534678912672195348198342567859761423426853791713924856961537284287419635345286179"
 
+var _out_dir: String = "res://build/v12/"
 var _size: Vector2i = Vector2i(360, 800)
 var _skin_id: StringName = &"pop_light"
 var _only: PackedStringArray = PackedStringArray()
@@ -33,11 +34,13 @@ func _initialize() -> void:
 		_skin_id = StringName(args[1])
 	if args.size() > 2:
 		_only = args[2].split(",")
+	if args.size() > 3 and args[3].is_valid_filename():
+		_out_dir = "res://build/v12/%s/" % args[3]
 	_run.call_deferred()
 
 
 func _run() -> void:
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_out_dir))
 	_wipe(SAVE_DIR)
 	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
 	root.size = _size
@@ -89,6 +92,9 @@ func _run() -> void:
 	var code: Control = _app.current_screen_node()
 	code.call(&"type_text", "k7q29fxm")
 	await _shot("code")
+	(code.get(&"field") as LineEdit).grab_focus()
+	await _shot("code_focus")
+	(code.get(&"field") as LineEdit).release_focus()
 	(code.get(&"message") as MessageLine).show_text("That code does not match a puzzle. Check it and try again.")
 	await _shot("code_message")
 	_app.go_back()
@@ -147,7 +153,7 @@ func _shot(screen: String) -> void:
 	await _settle()
 	await RenderingServer.frame_post_draw
 	var image: Image = root.get_texture().get_image()
-	var path: String = OUT_DIR + "%dx%d-%s-%s.png" % [_size.x, _size.y, _skin_id, screen]
+	var path: String = _out_dir +"%dx%d-%s-%s.png" % [_size.x, _size.y, _skin_id, screen]
 	image.save_png(ProjectSettings.globalize_path(path))
 	print("wrote ", path)
 

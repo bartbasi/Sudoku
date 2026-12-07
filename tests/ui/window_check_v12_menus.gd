@@ -555,7 +555,7 @@ func _entry_all(window: Shape, skin_id: StringName) -> void:
 
 func _entry_checks(screen: Control, window: Shape, where: String) -> void:
 	var scroll: ScrollContainer = screen.get(&"scroll") as ScrollContainer
-	var area: EntryArea = screen.get(&"area") as EntryArea
+	var area: PlayArea = screen.get(&"area") as PlayArea
 	var view: Rect2 = _rect(scroll)
 	var side: bool = window.expected == Layout.Arrangement.SIDE
 	_scan([screen.get(&"host")], window, where)
@@ -657,6 +657,10 @@ func _code_checks(screen: Control, window: Shape, where: String) -> void:
 	_ok(not _overlap(field, message) and not _overlap(message, start) and not _overlap(field, start), "%s: field, message and Start do not overlap" % where)
 	_ok(field.end.y <= message.position.y + SLACK and message.end.y <= start.position.y + SLACK, "%s: field, message, Start in order" % where)
 	_ok(is_equal_approx(message.size.y, MenuSizes.MESSAGE_H), "%s: the message is 36 tall always" % where)
+	# Design finding A: focus sinks the face one shadow offset right and down, so
+	# that room is kept inside the scroll area.
+	var view: Rect2 = _rect(screen.get(&"scroll") as Control)
+	_ok(field.end.x + _skin.shadow_offset <= view.end.x + SLACK and field.end.y + _skin.shadow_offset <= view.end.y + SLACK, "%s: the focused field %s keeps its sink inside the scroll %s" % [where, field, view])
 	_ok(start.end.y <= top + CODE_HEIGHT + _skin.shadow_offset + SLACK, "%s: Start ends at %.1f, inside the top %.0f dp above the keyboard" % [where, start.end.y - top, CODE_HEIGHT])
 	_ok(start.size.y >= Layout.TOUCH_MIN - SLACK, "%s: Start is 48 tall or more" % where)
 	var text: Label = (screen.get(&"message") as MessageLine).label

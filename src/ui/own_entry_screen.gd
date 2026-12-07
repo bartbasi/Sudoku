@@ -1,7 +1,7 @@
 extends UiScreen
 ## The own puzzle entry screen (GDD 27.2, 27.3, 27.8 and 32.3, DESIGN_SYSTEM.md
 ## 12.9). The title row with Back, the help line, the board and pad of an
-## EntryArea driven by an EntryController, the check message under the board
+## PlayArea (with its note strip) driven by an EntryController, the check message under the board
 ## (at the top of the right column side by side), Start under Erase in the
 ## pad's right column, and the note under it all.
 ##
@@ -39,7 +39,7 @@ const OWN_MESSAGES: Dictionary[int, String] = {
 var host: EntryHost = null
 var scroll: ScrollContainer = null
 var content: Control = null
-var area: EntryArea = null
+var area: PlayArea = null
 var entry: EntryController = null
 var title_row: HBoxContainer = null
 var help_label: Label = null
@@ -79,9 +79,10 @@ func build() -> void:
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(content)
 
-	area = EntryArea.new()
+	area = PlayArea.new()
 	area.name = "EntryArea"
 	area.skin = s
+	area.note_height = MenuSizes.MESSAGE_H
 	content.add_child(area)
 	entry = EntryController.new()
 	entry.name = "Entry"
@@ -92,7 +93,7 @@ func build() -> void:
 	area.view.cell_pressed.connect(_on_tap)
 	area.pad.digit_pressed.connect(_on_tap)
 	area.pad.erase_pressed.connect(_on_tap)
-	area.laid_out.connect(_place)
+	area.area_laid_out.connect(_place)
 
 	title_row = UiKit.title_row(TITLE, s.space_s, _on_back_pressed)
 	title_row.name = "TitleRow"
@@ -229,7 +230,7 @@ func _place() -> void:
 	var help_h: float = help_label.get_combined_minimum_size().y
 	help_label.position = header.position + Vector2(0.0, Layout.HEADER_ROW + s.space_xs)
 	help_label.size = Vector2(header.size.x, help_h)
-	var strip: Rect2 = area.message_rect()
+	var strip: Rect2 = area.note_rect()
 	message.position = strip.position
 	message.size = strip.size
 	var face: Rect2 = area.pad.control_rect_global(NumberPad.START)

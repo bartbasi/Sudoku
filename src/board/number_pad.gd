@@ -103,6 +103,10 @@ var _cross: Button = null
 var _undo: Button = null
 var _redo: Button = null
 var _erase: Button = null
+## The entry screen's ERASE content: icon and caption on one centered line.
+var _erase_line: HBoxContainer = null
+var _erase_icon: TextureRect = null
+var _erase_label: Label = null
 ## Faces and touch areas in local coordinates, keyed by control name
 ## ("pad:4", "place"). The faces are where the layout puts the buttons; a
 ## button whose theme content needs more room still reports its face here.
@@ -139,6 +143,23 @@ func _init() -> void:
 	_redo.expand_icon = true
 	_erase = _make_button("Erase", ThemeFactory.PAD_ACTION)
 	_erase.expand_icon = true
+	_erase_line = HBoxContainer.new()
+	_erase_line.name = "EraseLine"
+	_erase_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_erase_line.alignment = BoxContainer.ALIGNMENT_CENTER
+	_erase_line.visible = false
+	_erase_icon = TextureRect.new()
+	_erase_icon.name = "Icon"
+	_erase_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_erase_icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	_erase_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_erase_line.add_child(_erase_icon)
+	_erase_label = Label.new()
+	_erase_label.name = "Caption"
+	_erase_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_erase_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_erase_line.add_child(_erase_label)
+	_erase.add_child(_erase_line)
 	_overlay = Control.new()
 	_overlay.name = "Counts"
 	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -448,7 +469,15 @@ func _style_tools() -> void:
 		var button: Button = tool["button"]
 		var caption: String = ThemeFactory.display_text(ThemeFactory.PAD_ACTION, tool["caption"])
 		button.tooltip_text = caption
-		if tall:
+		if _entry and not tool["stack"]:
+			# The entry screen's ERASE: the icon and the caption are one
+			# centered line in the button role, like START (12.9). A Button
+			# cannot center both (text draws over a centered icon), so the
+			# line is a child group; _layout centers and sizes it.
+			button.text = ""
+			button.icon = null
+			_erase_label.text = caption
+		elif tall:
 			button.text = caption
 			button.icon = Icons.texture(tool["icon"])
 			button.remove_theme_constant_override(&"icon_max_width")
@@ -464,6 +493,7 @@ func _style_tools() -> void:
 			button.add_theme_constant_override(&"icon_max_width", roundi(Icons.SIZE_ICON_BUTTON))
 			button.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
 			button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_erase_line.visible = _entry
 
 
 ## Places every face from the pad's size (DESIGN_SYSTEM.md 4.7 and 12.2): the
@@ -516,6 +546,31 @@ func _layout() -> void:
 		_place_button(buttons[control], faces[control])
 		_faces[control] = faces[control]
 		_touch[control] = faces[control].grow(inset)
+	if _entry:
+		_fit_erase(current, action_w, tall)
+
+
+## The entry screen's ERASE: the icon and the caption on one line, centered in
+## the face, the caption in the button role (the size START has). The caption
+## shrinks a point at a time only when the line would not fit the face (the
+## smallest pad), never below the pad caption role. Colors follow the button.
+func _fit_erase(current: GameSkin, face_w: float, face_h: float) -> void:
+	var font: Font = ThemeFactory.role_font(ThemeFactory.ROLE_BUTTON)
+	var wanted: int = ThemeFactory.role_size(ThemeFactory.ROLE_BUTTON)
+	var least: int = mini(wanted, ThemeFactory.role_size(ThemeFactory.ROLE_PAD_CAPTION))
+	var room: float = face_w - 2.0 * current.space_xs - Icons.SIZE_BUTTON - current.space_xs
+	var font_size: int = wanted
+	while font_size > least and font.get_string_size(_erase_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > room:
+		font_size -= 1
+	var color: Color = _erase.get_theme_color(&"font_color", ThemeFactory.PAD_ACTION)
+	_erase_label.add_theme_font_override(&"font", font)
+	_erase_label.add_theme_font_size_override(&"font_size", font_size)
+	_erase_label.add_theme_color_override(&"font_color", color)
+	_erase_line.add_theme_constant_override(&"separation", roundi(current.space_xs))
+	_erase_icon.texture = Icons.texture(Icons.ERASE)
+	_erase_icon.modulate = color
+	_erase_line.position = Vector2.ZERO
+	_erase_line.size = Vector2(face_w, face_h)
 
 
 ## How far a digit key's face is sunk into its shadow now (the held look is

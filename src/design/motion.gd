@@ -53,7 +53,6 @@ const RANK_IN: float = 0.240 ## The Rank up sticker: alpha 0 to 1 and 8 dp up.
 const COPY_FLIP: float = 0.180 ## The Copy button collapses and opens again.
 const COPIED_HOLD: float = 2.000 ## How long the button reads Copied.
 const MISTAKE_FILL: float = 0.240 ## One mistake mark: ring to disc.
-const MISTAKE_CELL_IN: float = 0.160 ## The cell's corner triangle grows from its corner.
 const PUZZLE_OVER_WAIT: float = 0.240 ## The Puzzle over screen arrives this long after the third mistake.
 
 ## Details given in the "What moves" column of the same table.
@@ -105,7 +104,6 @@ const CURVES_V12: Dictionary[StringName, Vector2i] = {
 	&"RANK_IN": Vector2i(Tween.TRANS_SINE, Tween.EASE_OUT),
 	&"COPY_FLIP": Vector2i(Tween.TRANS_SINE, Tween.EASE_IN),
 	&"MISTAKE_FILL": Vector2i(Tween.TRANS_BACK, Tween.EASE_OUT),
-	&"MISTAKE_CELL_IN": Vector2i(Tween.TRANS_BACK, Tween.EASE_OUT),
 }
 
 ## The Copy button's face is swapped while collapsed: scale y runs 1 to 0, then 0 to 1.
