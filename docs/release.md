@@ -81,7 +81,7 @@ For every new upload, raise `version/code` by 1 in both `[preset.0.options]` and
 - Version code 3 is already set in both presets. It must be higher than the code of the bundle already uploaded to Play. If a code 3 bundle was uploaded before, raise it again in both presets.
 - Same package, same upload key. No permission is added: the code screen uses the phone's keyboard, and Copy uses the clipboard, which needs none. The three new lesson files (`src/lessons/data/lesson_06.json` to `lesson_08.json`) are covered by the presets' include filter. `build_release.sh` still checks for no permissions.
 - Players who update keep their saves. The new items kept on the phone (lifetime points and stars, the progress chart times) are created on first use.
-- Before release, the privacy page must name those new items (lifetime points and stars, the progress chart times, and the digits of an own puzzle in the saved puzzle). The Development Manager updates it on Bart's word.
+- The privacy page names those new items (lifetime points and stars, the progress chart times, and the digits of an own puzzle in the saved puzzle) since 2026-12-07, updated on Bart's word.
 - Paste the 1.2 release notes and description from the end of [store/listing.md](store/listing.md) once Bart approves them. The Data safety answers stay as they are.
 - Internal testing first, then Production.
 

@@ -170,9 +170,9 @@ Sudoku is open source, free software under the GNU GPL version 3 with additional
 
 **Graphics**: the screenshots in docs/store/graphics/ are the 1.0 ones. They were not regenerated for 1.1. Consider making new ones once the 1.1 screens are final (for example the Scores screen, the Daily calendar, trophies), with the command in docs/release.md section 3.
 
-## Version 1.2 (built, waiting for Bart's review)
+## Version 1.2 (approved by Bart on 2026-12-07, not yet uploaded)
 
-Nothing here is live. The 1.0 and 1.1 texts above stay as they are until Bart approves and uploads 1.2. Version code 3, version name 1.2.
+Nothing here is live. The 1.0 and 1.1 texts above stay as they are until Bart uploads 1.2. Version code 3, version name 1.2.
 
 **What's new** (Release notes, 500 characters at most): 404 characters
 
@@ -243,6 +243,6 @@ Sudoku is open source, free software under the GNU GPL version 3 with additional
 - YOUR WAY gained Strict mode (off by default) and Show timer, and the Show candidates and Light candidates lines were merged to save room.
 - Short description, tags, FIVE LEVELS, HINTS THAT TEACH, TROPHIES and FREE AND PRIVATE are unchanged, except that TROPHIES lost its "from your first solve to a long streak" phrase to save room.
 
-**Data safety**: the answers do not change for 1.2. The game still collects nothing, shares nothing and has no network code. Before release, the privacy page must name the new items kept on the phone: lifetime points and stars, the progress chart times, and the digits of an own puzzle in the saved puzzle. The Development Manager updates it on Bart's word.
+**Data safety**: the answers do not change for 1.2. The game still collects nothing, shares nothing and has no network code. The privacy page names the new items kept on the phone (lifetime points and stars, the progress chart times, and the digits of an own puzzle in the saved puzzle) since 2026-12-07, updated on Bart's word.
 
 **Graphics**: the screenshots in docs/store/graphics/ are the 1.0 ones. Consider new ones once the 1.2 screens are final (for example the code screen, stars on the completion screen, the progress chart), with the command in docs/release.md section 3.

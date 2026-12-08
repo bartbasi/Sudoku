@@ -95,6 +95,8 @@ Sudoku (working name in older docs: bartssudoku; Bart may choose a final name la
   - Stars and a player rank (Bart chose "Stars plus a player rank"): every solved puzzle earns 1 to 3 stars, and all points and stars ever earned raise a rank with a title, shown on the menu and the Scores screen.
   - Where Bart gave no detail, the lead game designer's rule is a Development Manager choice, listed for Bart in docs/CHANGES_1.2.md.
 
+- 2026-12-07, version 1.2 approved (Bart, after playing the build on his phone: "New one is perfect"): every Development Manager choice in docs/CHANGES_1.2.md stands as built. On his word the signed release was built (version 1.2, code 3), the privacy page on gh-pages was updated for what 1.2 keeps on the phone, and the branch was merged into main and pushed. Bart uploads 1.2 to Google Play himself. The suggestions listed as not built in docs/CHANGES_1.2.md still need his yes.
+
 ## Ownership
 
 Each path has one owner. Edit only what you own.

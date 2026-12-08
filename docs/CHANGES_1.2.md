@@ -2,9 +2,9 @@
 
 Version 1.2 was started on 5 December 2026 on Bart's word: "Let's do your three top choices, the digit first input, redo, strict mode, hide the timer setting, progress chart, and streak saver. Also let's award points and stars for completed games." Asked what the last part should add, Bart chose "Stars plus a player rank".
 
-Bart named the features. The detailed rules under them were written by the lead game designer and the Development Manager. Every such rule is listed below as a **choice**, and Bart may strike or change any of them.
+Bart named the features. The detailed rules under them were written by the lead game designer and the Development Manager. Every such rule is listed below as a **choice**.
 
-Everything is on the branch `v1.2`. Nothing is merged into `main`, nothing is pushed, and nothing was uploaded anywhere.
+**Approved by Bart on 7 December 2026:** after playing the build on his phone, "New one is perfect", then yes to the privacy page update and "Yes, merge and push". That covers every choice below as built. On his word the signed release was built (`build/sudoku.aab`, version 1.2, code 3), the privacy page was updated, and the work was merged into `main` and pushed. Nothing was uploaded to Google Play; Bart does that himself.
 
 ## How to look at it
 
@@ -37,7 +37,7 @@ Everything is on the branch `v1.2`. Nothing is merged into `main`, nothing is pu
 - Mistakes show conflicts only, unless the player turns Strict mode on.
 - A 1.1 save loads as it is.
 
-## Choices Bart may strike or change
+## The choices, all approved by Bart on 7 December 2026
 
 ### How the features work
 
@@ -77,7 +77,7 @@ Everything is on the branch `v1.2`. Nothing is merged into `main`, nothing is pu
 
 ## Suggestions that were not built
 
-None of these is built. Each needs Bart's yes.
+None of these is built. Each still needs Bart's yes.
 
 - A "Flawless" trophy for a strict puzzle solved with no mistakes, or a strict mark on scoreboard entries.
 - An Erase that works while a digit is held.
@@ -90,11 +90,11 @@ None of these is built. Each needs Bart's yes.
 
 ## Before 1.2 is released
 
-- **Privacy page.** The page on gh-pages is not changed yet and must be before 1.2 goes live. It needs, by the security review:
-  - In the list of what is kept on the phone: a puzzle you typed in yourself while it is in progress, the strict mode mistake count of the puzzle in progress, lifetime points, stars and rank, the last 20 solve times per level, the Strict mode and Show timer settings, and lessons 6 to 8.
-  - The reset sentence: Reset stats clears the solve times and keeps lifetime points, stars, rank, trophies and lesson progress.
-  - One new sentence: the Copy button puts one sentence (a score, a level name and a puzzle code) on the phone's clipboard when the player taps it. The game never reads the clipboard.
-  - One sentence that is already inaccurate today: the page says an Android phone transfer may copy the data to a new phone. The game turns Android backup off, so it does not.
+- **Privacy page: done.** On Bart's word of 7 December the published privacy policy (the gh-pages branch) carries the new effective date and now says:
+  - In the list of what is kept on the phone: a puzzle you typed in yourself while it is in progress, whether the puzzle in progress is strict and its mistake count, lifetime points and stars (which set the rank), the last 20 solve times per level, the Strict mode and Show timer settings, and eight lessons.
+  - What Reset stats clears (stats, scoreboard, solve times) and what it keeps (lifetime points, stars and rank, trophies, daily results, finished lessons).
+  - A new section on puzzle codes and the Copy button: a code names only the puzzle, the game keeps no list of typed codes and sends nothing, Copy puts one sentence on the clipboard on a tap, and the game never reads the clipboard.
+  - The phone transfer sentence was not removed. The security review thought it untrue because the game turns Android backup off. Android's own documentation says that for apps like this one, on some manufacturers' phones, turning backup off stops cloud backup but not a direct phone to phone transfer. The page now says: "Sudoku asks Android not to back them up to the cloud. If you move to a new phone with Android's own phone transfer, some phones may still copy them across."
 - **A phone check.** The code screen uses the phone's keyboard, which cannot be tested on the PC: check that the field and Start stay visible above it. Check the feel of digit first input and the three small tool keys on the cover screen.
 
 ## How it was checked
